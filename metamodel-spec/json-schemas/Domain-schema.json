@@ -15,6 +15,10 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         "domainType": {},
+        "basedOn": {
+          "description": "Parent domain, defining the basic properties of the domain. More restrictions can be added for derived domains",
+          "$ref": "#/$defs/DomainRef"
+        },
         "category": {
           "description": "Category the domain is grouped in",
           "$ref": "Category-schema.json#/$defs/CategoryRef"
@@ -210,43 +214,16 @@
             }
           ]
         },
-        "exact": {
-          "description": "true: exact decimal/integer arithmetic (DECIMAL, INTEGER); false: approximate floating point (FLOAT, DOUBLE)",
-          "type": "boolean",
-          "default": true
-        },
         "floatPrecision": {
-          "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit)",
+          "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit), no floatPrecision -> exact (integer, decimal) number",
           "type": "string",
           "enum": [
             "Single",
             "Double"
-          ],
-          "default": "Double"
+          ]
         }
       },
-      "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies).",
-      "if": {
-        "properties": {
-          "exact": {
-            "const": false
-          }
-        },
-        "required": [
-          "exact"
-        ]
-      },
-      "then": {
-        "properties": {
-          "totalDigits": false,
-          "fractDigits": false
-        }
-      },
-      "else": {
-        "properties": {
-          "floatPrecision": false
-        }
-      }
+      "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies)."
     },
     "BinaryDomain": {
       "type": "object",
