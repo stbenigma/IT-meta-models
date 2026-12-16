@@ -1,0 +1,103 @@
+  {  "$id":"test-systems.json",
+  "$schema":"../../json-schemas/SystemLandscape-schema.json",
+      "name": "test system calaogue",
+      "elementId":"test system calaogue",
+      "description":"Overall system catalogue (testversion) for foryouandyourcustomers.",
+      "Categories": [
+        {
+          "elementId": "CATG0001",
+          "name": "unsere Applikationen"
+        },
+        {
+          "elementId": "TopCat",
+          "name": "Top category"
+        },
+        {
+          "elementId": "CATG0002",
+          "name": "externe Applikationen",
+          "parent": "#/Categories/CATG0001"
+        },
+        {
+          "elementId": "CATG0003",
+          "name": "interne Applikationen",
+          "parent": "#/Categories/CATG0001"
+        }
+      ],
+      "Systems": [
+        {
+          "elementId": "SYST0001",
+          "name": "System 1",
+          "description": "",
+          "systemType": "Application"
+      },
+        {
+          "elementId": "SYST0005",
+          "name": "TQMI realsystem",
+          "systemType": "Module",
+          "parent": "#/Systems/SYST0007",
+          "description": "foryouandyourcustomer TQMI Realsystem Ablage der Dokumente."
+        },
+        {
+          "elementId": "SYST0006",
+          "name": "TQMI Mgt system",
+          "systemType": "Module",
+          "parent": "#/Systems/SYST0007",
+          "description": "TQMI Management system Ablage der Dokumente in google drive"
+        },
+        {
+          "elementId": "SYST0007",
+          "name": "TQMI System",
+          "systemType": "Application",
+          "category": "#/Categories/CATG0002",
+          "description": "foryouandyourcustomers TQMI System\nWiki Beschreibung: https://foryouandyourcustomers.atlassian.net/wiki/spaces/coordination/overview?homepageId=123109383",
+          "tags": ["company"]
+        },
+        {
+          "elementId": "SYST0008",
+          "name": "Abacus",
+          "systemType": "Application",
+          "category": "#/Categories/CATG0003",
+          "tags": ["BA", "ZH"]
+        },
+        {
+          "elementId": "SYST0009",
+          "name": "mite",
+          "systemType": "Application",
+          "description": "Stundenbuchungssystem foryouandyourcustomers",
+          "tags": ["company"],
+          "additionalProps": [
+            {
+              "link": "https://foryouandyourcustomers.mite.de/"
+            }
+          ]
+        },
+        {
+          "elementId": "SYST0010",
+          "name": "personio",
+          "systemType": "Application",
+          "tags": []
+        }
+      ],
+      "Relations": [
+        {
+          "elementId": "RELA0002",
+          "names": [
+            "geleistete Stunden"
+          ],
+          "from": "#/Systems/SYST0009",
+          "to": "#/Systems/SYST0010",
+          "bidirectional": false,
+          "relationType": "dataflow"
+        },        {
+          "elementId": "RELA0003",
+          "names": [
+            "Eingehende Datenflüsse", "Ausgehende Datenflüsse"
+          ],
+          "from": "#/Categories/CATG0003",
+          "to": "#/Categories/CATG0002",
+          "bidirectional": true,
+          "relationType": "dataflow"
+        }
+      ]  }
+
+

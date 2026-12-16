@@ -1,0 +1,374 @@
+{
+  "$id": "SystemLandscape-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "System landscape is a list of systems with their categories and relations, and diagrams",
+  "license": {
+    "name": "Apache 2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+  },
+  "version": "0.9",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {
+      "properties": {
+        "modelType": {
+          "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
+          "const": "SystemModel"
+        },
+        "Categories": {
+          "description": "List of groups, grouping system or other groups",
+          "type": "array",
+          "items": {
+            "$ref": "Category-schema.json"
+          }
+        },
+        "Systems": {
+          "description": "List of systems used in the environment",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/System"
+          }
+        },
+        "DataFlows": {
+          "description": "List of relations connecting systems to each other",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataFlow"
+          }
+        },
+        "Diagrams": {}
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "required": [
+    "Systems",
+    "modelType"
+  ],
+  "$defs": {
+    "System": {
+      "type": "object",
+      "description": "A system is an identifiable unit (Application, Platform, Host), typically with an owner, a provider, a location, a responsabilty etc.",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "category": {
+              "description": "elementId of the category, categorizing this system",
+              "allOf": [
+                {
+                  "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                },
+                {
+                  "pattern": "^.*#/Categories/.*$"
+                }
+              ]
+            },
+            "systemType": {
+              "description": "**Application**: identifiable SW package from one provider, offering a bunch of business functionality.\n\n**Platform**: Basic technical functions that applications are built upon, without their own specific end-user purpose.\n\n**Host**: Machine (physical or virtual) with operation system, executing any Software. ",
+              "type": "string",
+              "enum": [
+                "Application",
+                "Platform",
+                "Host"
+              ]
+            },
+            "runsOn": {
+              "description": "elementId of system, this application runs on",
+              "$ref": "#/$defs/SystemRef"
+            },
+            "implements": {
+              "description": "List of datamodels,-objects,-attributes, implemented on this this system",
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                      },
+                      {
+                        "pattern": ".*#/(DataObjects|DataAttributes).*$"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "systemType"
+          ],
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Application"
+            },
+            {
+              "$ref": "#/$defs/Platform"
+            },
+            {
+              "$ref": "#/$defs/Host"
+            }
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        "Oracle-DB",
+        "ERP SAP",
+        "API-xyz"
+      ]
+    },
+    "SystemRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/Systens.*$"
+        }
+      ]
+    },
+    "Application": {
+      "type": "object",
+      "oneOf": [
+        {
+          "description": "",
+          "type": "object",
+          "properties": {
+            "systemType": {
+              "const": "ApplicationGroup"
+            }
+          },
+          "required": [
+            "systemType"
+          ]
+        },
+        {
+          "description": "",
+          "type": "object",
+          "properties": {
+            "systemType": {
+              "const": "Application"
+            },
+            "parent": {
+              "description": "elementId of the application this (sub-)application (function, module, usecase) runs on",
+              "$ref": "#/$defs/SystemRef"
+            }
+          },
+          "required": [
+            "systemType"
+          ]
+        },
+        {
+          "description": "",
+          "type": "object",
+          "properties": {
+            "systemType": {
+              "const": "Module"
+            },
+            "parent": {
+              "description": "elementId of the application this (sub-)application (function, module, usecase) runs on",
+              "$ref": "#/$defs/SystemRef"
+            }
+          },
+          "required": [
+            "systemType",
+            "parent"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        "ERP SAP",
+        "accounting software",
+        "online store",
+        "ERP SAP",
+        "API-xyz"
+      ]
+    },
+    "Platform": {
+      "type": "object",
+      "description": "Basic technical functions that applications are built upon, without their own specific end-user purpose.",
+      "oneOf": [
+        {
+          "description": "",
+          "type": "object",
+          "properties": {
+            "systemType": {
+              "const": "DB-server"
+            }
+          },
+          "required": [
+            "systemType"
+          ]
+        },
+        {
+          "description": "",
+          "type": "object",
+          "properties": {
+            "systemType": {
+              "const": "APP-server"
+            }
+          },
+          "required": [
+            "systemType"
+          ]
+        },
+        {
+          "description": "",
+          "type": "object",
+          "properties": {
+            "systemType": {
+              "const": "WEB-server"
+            }
+          },
+          "required": [
+            "systemType"
+          ]
+        }
+      ],
+      "properties": {
+        "systemType": {
+          "const": "Platform"
+        },
+        "platformType": {
+          "type": "string",
+          "enum": [
+            "database",
+            "application",
+            "web"
+          ]
+        }
+      },
+      "required": [
+        "systemType"
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        "Physical blade server",
+        "VMware VM",
+        "cloud instance (EC2)"
+      ]
+    },
+    "Host": {
+      "description": "Physical computers (iron) and virtual machines (VMs) running the operating system. ",
+      "properties": {
+        "systemType": {
+          "const": "Host"
+        },
+        "isVirtual": {
+          "type": "boolean"
+        },
+        "operatingSystem": {
+          "type": "string"
+        },
+        "IP": {
+          "type": "string"
+        },
+        "runsOn": {
+          "description": "elementId of host, this (virtual) host runs on",
+          "$ref": "#/$defs/SystemRef"
+        }
+      },
+      "required": [
+        "systemType"
+      ]
+    },
+    "DataFlow": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "description": "logical Relations between systems or categories",
+          "properties": {
+            "from": {
+              "description": "ID of the starting element in an other type of objects format: #<objectype>/<id>",
+              "allOf": [
+                {
+                  "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                },
+                {
+                  "pattern": "^.*#/(Systems|Categories)/.*$"
+                }
+              ]
+            },
+            "to": {
+              "description": "ID of the target element in an other type of objects format: #<objectype>/<id>",
+              "allOf": [
+                {
+                  "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                },
+                {
+                  "pattern": "^.*#/(Systems|Categories)/.*$"
+                }
+              ]
+            },
+            "bidirectional": {
+              "description": "only forward relation (false) or bidirectional (true)",
+              "type": "boolean"
+            },
+            "transformations": {
+              "description": "List of transformations making up this dataflow.\n\nThe models and dataobjects referred to in all transformations must be in the list of 'implements' of the from/to-system",
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "Mappings-schema.json.json#/$defs/Transformation"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "bwdtransformations": {
+              "description": "List of transformations making up this dataflow in reverse direction.Only makes sens if bidirectional is true",
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                      },
+                      {
+                        "pattern": ".*#/(DataObjects|DataAttributes).*$"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "elementId"
+          ],
+          "unevaluatedProperties": false,
+          "examples": [
+            "dataflow erp-pim",
+            "ETIM-API"
+          ]
+        }
+      ]
+    }
+  }
+}

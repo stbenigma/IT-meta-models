@@ -1,0 +1,87 @@
+{
+  "$id": "Quellen.json",
+  "$schema": "../../json-schemas/Sources-schema.json",
+  "name": "Beispielquellen",
+  "elementId": "SRC001",
+  "modelType": "SourceModel",
+  "Categories": [
+    {
+      "elementId": "Regulatorien",
+      "name": "Regulatorien"
+    },
+    {
+      "elementId": "Gesetze",
+      "name": "Gesetze",
+      "parent": "#/Categories/Regulatorien"
+    },
+    {
+      "elementId": "Verordnungen",
+      "name": "Verordnungen",
+      "parent": "#/Categories/Regulatorien"
+    },
+    {
+      "elementId": "Standards",
+      "name": "Standards"
+    },
+    {
+      "elementId": "Knowledge",
+      "name": "Knowledge"
+    },
+    {
+      "elementId": "ISO",
+      "name": "ISO",
+      "description": "International Organization for Standardization, is an independent, non-governmental, international standard development organization composed of representatives from the national standards organizations of member countries",
+      "parent": "#/Categories/Standards"
+    }
+  ],
+  "Sources": [
+    {
+      "elementId": "ISO-639:2023",
+      "name": "ISO language codes (ISO-639)",
+      "version": "Edition 2, 2023",
+      "description": "Code for individual languages and language groups",
+      "category": "#/Categories/ISO",
+      "externalReference": "https://www.iso.org/standard/74575.html",
+      "derivations": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "#/Sources/wiki-ISO-languages"
+        }
+      ]
+    },
+    {
+      "elementId": "Wikipedia",
+      "name": "Wikipedia",
+      "category": "#/Categories/Knowledge",
+      "externalReference": "https://www.wikipedia.org"
+    },
+    {
+      "elementId": "wiki-ISO-languages",
+      "name": "Wikipedia ISO Languages",
+      "parent": "#/Sources/Wikipedia",
+      "externalReference": "https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes"
+    },
+    {
+      "elementId": "EU-Reach",
+      "name": "Regulation (EC) No 1907/2006",
+      "version": "2006",
+      "category": "#/Categories/Verordnungen",
+      "description":"Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Text with EEA relevance)",
+      "externalReference": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R1907-20241218"
+    },
+    {
+      "elementId": "astro-units",
+      "name": "Astronomische Einheiten",
+      "category": "#/Categories/Standards",
+      "description":"The astronomical system of units, formerly called the IAU (1976) System of Astronomical Constants, is a system of measurement developed for use in astronomy. It was adopted by the International Astronomical Union (IAU) in 1976 via Resolution No. 1, and has been significantly updated in 1994 and 2009.",
+      "externalReference": "https://en.wikipedia.org/wiki/Astronomical_system_of_units",
+      "derivations": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "#/Sources/Wikipedia"
+        }
+      ]
+    }
+
+  ]
+}

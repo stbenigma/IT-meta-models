@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Diagram-schema.json",
+  "title": "Diagrams of any model",
+  "description": "Drawing data for an information model (InformationModel-schema.json). Lives next to Entities/Attributes/Relations as the top-level property \"Diagrams\". Each diagram references model elements by JSON pointer (\"#/Entities/E1\", optionally prefixed with a file name: \"verlag.json#/Entities/E1\"); it never repeats their content. Coordinates are canvas pixels, origin top-left, y downwards.",
+  "type": "object",
+  "patternProperties": {
+    "^\\$": {
+      "type": "string"
+    }
+  },
+  "properties": {
+    "elementId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "description": "text describing the diagram, its purpose, its audience",
+      "type": "string"
+    },
+    "diagramType": {
+      "description": "type of diagram, used for layout options",
+      "type": "string",
+      "enum": [
+        "Information model",
+        "Data model",
+        "System landscape model",
+        "Use case model"
+      ]
+    },
+    "scope": {
+      "description": "all: every entity of the model (new ones appear automatically). selection: only the entities in nodes; relationships to entities outside are not shown.",
+      "type": "string",
+      "enum": [
+        "all",
+        "selection"
+      ]
+    },
+    "view": {
+      "$ref": "#/$defs/View"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Edge"
+      }
+    },
+    "additionalProps": {
+      "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
+      "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+    }
+  },
+  "required": [
+    "elementId",
+    "name",
+    "scope",
+    "nodes"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "Ref": {
+      "description": "JSON pointer to a model element, e.g. \"#/Entities/E1\" or \"verlag.json#/Relations/R3\".",
+      "type": "string",
+      "pattern": "^[^#]*#/(Entities|Relations)/[^/]+$"
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "Size": {
+      "type": "object",
+      "properties": {
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "View": {
+      "description": "What entity boxes show; box sizes in this diagram were computed for it.",
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "enum": [
+            "none",
+            "mandatory",
+            "all"
+          ]
+        },
+        "examples": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Node": {
+      "description": "How one entity is drawn.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "x": {
+          "type": "number",
+          "description": "Top-left of the box as drawn (absolute, also for subtypes)."
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "description": "Box width as drawn in this diagram's view."
+        },
+        "h": {
+          "type": "number"
+        },
+        "size": {
+          "$ref": "#/$defs/Size",
+          "description": "Size set by the user; the box is never smaller than its content."
+        },
+        "collapsed": {
+          "type": "boolean",
+          "description": "Supertype drawn closed, its subtypes hidden."
+        },
+        "nested": {
+          "$ref": "#/$defs/Point",
+          "description": "Position inside the supertype's box (subtypes only), relative to its subtype area."
+        },
+        "category": {
+          "type": "string",
+          "description": "Id of a category of this diagram."
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "Anchor": {
+      "description": "Docking point on the box border: side (N, E, S, W) and position along it in percent (left→right, top→bottom). auto = chosen by the editor, not by the user.",
+      "type": "object",
+      "properties": {
+        "side": {
+          "enum": [
+            "N",
+            "E",
+            "S",
+            "W"
+          ]
+        },
+        "pos": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "auto": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "side",
+        "pos"
+      ],
+      "additionalProperties": false
+    },
+    "Edge": {
+      "description": "How one relationship is drawn. fwd/bwd correspond to the relationship's fwd/bwd ends.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/Ref"
+        },
+        "route": {
+          "enum": [
+            "straight",
+            "ortho"
+          ],
+          "description": "straight line or elbow (orthogonal) line"
+        },
+        "anchorFwd": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "anchorBwd": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "labelFwd": {
+          "$ref": "#/$defs/Point",
+          "description": "Position of the fwd verb (text anchor point)."
+        },
+        "labelBwd": {
+          "$ref": "#/$defs/Point"
+        },
+        "bends": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "description": "Elbow lines shaped by the user: corner points between the two ends."
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

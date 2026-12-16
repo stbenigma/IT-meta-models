@@ -1,0 +1,162 @@
+{
+  "$id": "testsources.json",
+  "$schema": "../../json-schemas/Sources-schema.json",
+  "elementId": "TestSources",
+  "name": "Testquellen Produktdaten und Handel",
+  "description": "Beispiel eines SourceModel: externe Standards, Gesetze und Leitfäden, auf die sich Modellelemente über derivations beziehen können.",
+  "modelType": "SourceModel",
+  "version": "0.1",
+  "status": "working",
+  "tags": [
+    "test",
+    "sources"
+  ],
+  "notes": [],
+  "Categories": [
+    {
+      "elementId": "CAT-STD",
+      "name": "Standards"
+    },
+    {
+      "elementId": "CAT-STD-ISO",
+      "name": "ISO-Normen",
+      "parent": "#/Categories/CAT-STD"
+    },
+    {
+      "elementId": "CAT-STD-GS1",
+      "name": "GS1-Standards",
+      "parent": "#/Categories/CAT-STD"
+    },
+    {
+      "elementId": "CAT-LAW",
+      "name": "Gesetze und Verordnungen"
+    },
+    {
+      "elementId": "CAT-LAW-CH",
+      "name": "Schweizer Recht",
+      "parent": "#/Categories/CAT-LAW"
+    },
+    {
+      "elementId": "CAT-ORG",
+      "name": "Herausgeber"
+    },
+    {
+      "elementId": "CAT-INT",
+      "name": "Interne Richtlinien"
+    }
+  ],
+  "Sources": [
+    {
+      "elementId": "ISO-3166-1",
+      "name": "ISO 3166-1 Ländercodes",
+      "version": "2020",
+      "description": "Codes für die Namen von Ländern und deren Untereinheiten, Teil 1: Ländercodes (alpha-2, alpha-3, numerisch).",
+      "category": "#/Categories/CAT-STD-ISO",
+      "externalReference": "https://www.iso.org/standard/72482.html",
+      "status": "published",
+      "organisation": "#/Organisations/ORG-ISO"
+    },
+    {
+      "elementId": "ISO-4217",
+      "name": "ISO 4217 Währungscodes",
+      "version": "2015",
+      "description": "Codes für Währungen und Fonds.",
+      "category": "#/Categories/CAT-STD-ISO",
+      "externalReference": "https://www.iso.org/iso-4217-currency-codes.html",
+      "organisation": "#/Organisations/ORG-ISO"
+    },
+    {
+      "elementId": "GS1-GenSpecs",
+      "name": "GS1 General Specifications",
+      "version": "24.0",
+      "description": "Grundlegendes Regelwerk für GS1-Identifikationsschlüssel (GTIN, GLN, SSCC) und Datenträger.",
+      "category": "#/Categories/CAT-STD-GS1",
+      "externalReference": "https://www.gs1.org/standards/barcodes-epcrfid-id-keys/gs1-general-specifications",
+      "organisation": "#/Organisations/ORG-GS1"
+    },
+    {
+      "elementId": "GS1-GenSpecs-Ch3",
+      "name": "GS1 General Specifications, Kapitel 3: GS1 Application Identifiers",
+      "description": "Kapitel als Unterquelle: wird über parent zugeordnet und hat deshalb keine eigene Kategorie.",
+      "parent": "#/Sources/GS1-GenSpecs"
+    },
+    {
+      "elementId": "GTIN-Check-Digit",
+      "name": "GS1 Prüfziffernrechner",
+      "description": "Online-Werkzeug zur Berechnung der GTIN-Prüfziffer, erläutert den Algorithmus aus den General Specifications.",
+      "category": "#/Categories/CAT-STD-GS1",
+      "externalReference": "https://www.gs1.org/services/check-digit-calculator",
+      "derivations": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "#/Sources/GS1-GenSpecs"
+        }
+      ],
+      "organisation": "#/Organisations/ORG-GS1"
+    },
+    {
+      "elementId": "CH-ZG",
+      "name": "Zollgesetz (ZG), SR 631.0",
+      "version": "Stand 2025",
+      "description": "Bundesgesetz über den Zoll und die Sicherheit im Grenzraum.",
+      "category": "#/Categories/CAT-LAW-CH",
+      "externalReference": "https://www.fedlex.admin.ch/eli/cc/2007/1/de",
+      "organisation": "#/Organisations/ORG-BAZG"
+    },
+    {
+      "elementId": "INT-UIX",
+      "name": "Company UIX guidelines",
+      "description": "Interne Gestaltungsrichtlinien; restringiert die Darstellung von Codes aus ISO 3166-1.",
+      "category": "#/Categories/CAT-INT",
+      "externalReference": "file:///Shared/Guidelines/UIX-guidelines.pdf",
+      "derivations": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "#/Sources/ISO-3166-1"
+        }
+      ],
+      "additionalProps": [
+        {
+          "owner": "Design Office"
+        }
+      ]
+    }
+  ],
+  "Organisations": [
+    {
+      "elementId": "ORG-ISO",
+      "name": "ISO",
+      "description": "International Organization for Standardization",
+      "category": "#/Categories/CAT-ORG",
+      "webpage": "https://www.iso.org"
+    },
+    {
+      "elementId": "ORG-GS1",
+      "name": "GS1",
+      "description": "Global Standards One, Herausgeber der GS1-Standards",
+      "category": "#/Categories/CAT-ORG",
+      "webpage": "https://www.gs1.org"
+    },
+    {
+      "elementId": "ORG-BAZG",
+      "name": "Bundesamt für Zoll und Grenzsicherheit (BAZG)",
+      "description": "Swiss Customs",
+      "category": "#/Categories/CAT-ORG",
+      "webpage": "https://www.bazg.admin.ch"
+    },
+    {
+      "elementId": "ORG-SNV",
+      "name": "Schweizerische Normen-Vereinigung (SNV)",
+      "description": "Nationales Normungsinstitut der Schweiz, ISO-Mitglied; als Unterorganisation über parent zugeordnet und deshalb ohne eigene Kategorie.",
+      "webpage": "https://www.snv.ch",
+      "parent": "#/Organisations/ORG-ISO"
+    },
+    {
+      "elementId": "ORG-GS1-CH",
+      "name": "GS1 Switzerland",
+      "description": "Nationale GS1-Mitgliedsorganisation.",
+      "webpage": "https://www.gs1.ch",
+      "parent": "#/Organisations/ORG-GS1"
+    }
+  ]
+}

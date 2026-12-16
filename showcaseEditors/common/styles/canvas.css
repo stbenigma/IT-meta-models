@@ -1,0 +1,41 @@
+/* canvas.css – Zeichenfläche, Werkzeugleiste, Tooltip und Grundformen der Diagramme aller Showcase-Editoren. */
+.canvas { position: relative; overflow: hidden; background: var(--fyayc-surface-1); min-width: 0; }
+.canvas-svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.canvas-svg.panning { cursor: grabbing; }
+.cv-tools { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; row-gap: 4px; background: #fff; border: 1px solid var(--fyayc-border); padding: 4px 8px; max-width: calc(100% - 24px); }
+.cv-zoom { font-size: 12px; width: 42px; text-align: center; font-variant-numeric: tabular-nums; }
+.chk { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding-left: 10px; border-left: 1px solid var(--fyayc-border); margin-left: 6px; cursor: pointer; white-space: nowrap; }
+.chk input { accent-color: var(--fyayc-teal); margin: 0; }
+.cv-hint { position: absolute; left: 12px; bottom: 10px; font-size: 11.5px; background: #f3f3f3eb; padding: 2px 4px; pointer-events: none; }
+.cv-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.cv-empty-box { background: #fff; border: 1px solid var(--fyayc-border); padding: 24px 28px; max-width: 440px; }
+.cv-empty-box h2 { margin: 0 0 6px; font-size: 18px; font-weight: 800; color: var(--fyayc-ink); }
+.cv-empty-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+/* Bänder */
+.d-band { font-family: var(--font-sans); font-size: 15px; font-weight: 800; fill: var(--fyayc-ink); }
+.d-band-rule { stroke: var(--fyayc-ink); stroke-width: 1.5; }
+/* Knoten */
+.d-node { cursor: pointer; transition: opacity .15s; }
+.d-name { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--fyayc-ink); }
+.d-meta { font-family: var(--font-sans); font-size: 11px; fill: var(--fyayc-fg-muted); }
+.d-mk { stroke: var(--fyayc-ink); stroke-width: 1; }
+.d-mk-error { fill: var(--fyayc-orange); }
+.d-mk-warn { fill: var(--fyayc-yellow); }
+/* Kanten */
+.d-edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
+.d-edge-line { fill: none; stroke: var(--fyayc-ink); stroke-width: 1.1; opacity: .5; pointer-events: none; }
+.d-edge.hot .d-edge-line, .d-edge.hover .d-edge-line { opacity: 1; stroke-width: 2.2; }
+.d-verb { font-family: var(--font-sans); font-size: 11.5px; font-style: italic; fill: var(--fyayc-fg); paint-order: stroke; stroke: #f3f3f3; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+/* Werkzeugleiste zweizeilig */
+.cv-tools { flex-direction: column; align-items: stretch; }
+.cv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; row-gap: 4px; }
+.cv-row + .cv-row { border-top: 1px solid var(--fyayc-surface-2); padding-top: 4px; }
+.cv-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--fyayc-fg-muted); padding: 0 4px; }
+.chk.off { opacity: .45; cursor: default; }
+/* Tooltip */
+.cv-tip { position: absolute; display: none; z-index: 30; max-width: 340px; background: #fff; border: 1px solid var(--fyayc-ink); padding: 8px 10px; font-size: 12.5px; line-height: 1.45; pointer-events: none; box-shadow: 0 6px 20px #0000001f; }
+.cv-tip p { margin: 6px 0 0; }
+.tip-k { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--fyayc-fg-muted); }
+.tip-n { font-weight: 800; color: var(--fyayc-ink); font-size: 13.5px; }
+.tip-m { font-size: 11.5px; color: var(--fyayc-fg-muted); margin-top: 4px; }
+.tip-f { margin-top: 6px; font-size: 11.5px; color: #b85f00; }

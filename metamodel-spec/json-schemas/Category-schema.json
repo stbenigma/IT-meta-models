@@ -1,0 +1,39 @@
+{
+  "$id": "Category-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "0.9",
+  "type": "object",
+  "description": "Categories, Categorysing Systems or other Categories for better overview, understanding of the whole picture",
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "description": "elementId of the category that this category belongs to",
+          "$ref": "#/$defs/CategoryRef"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "examples": [
+    "SAP-systems",
+    "Accounting",
+    "external databases"
+  ],
+  "$defs": {
+    "CategoryRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/Categories/.*$"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "$id": "test-organigram.json",
+  "$schema": "../../json-schemas/Organisation-schema.json",
+  "elementId": "Org1",
+  "name": "Test organigram json file",
+  "description": "Testdatei für Organisation-schema.json. Deckt je Elementtyp minimale und vollständige Ausprägungen ab, Hierarchien über mehrere Ebenen, alle Varianten von reportsTo (fehlt, null, Verweis), Rollen-Vererbung (keine, leer, eine, mehrere, mehrstufig), alle access- und RACI+-Werte sowie Akteure aller drei Typen.",
+  "modelType": "OrganisationModel",
+  "version": "0.2",
+  "status": "working",
+  "tags": [
+    "test",
+    "organisation"
+  ],
+  "notes": [
+    "Verweise in andere Dateien zeigen auf Elemente der Testdateien im selben Verzeichnis."
+  ],
+  "additionalProps": [
+    {
+      "owner": "IM-Standard"
+    }
+  ],
+  "OrgUnits": [
+    {
+      "elementId": "OU1",
+      "name": "Marketing&Sales"
+    },
+    {
+      "elementId": "OU2",
+      "name": "Marketing",
+      "parent": "#/OrgUnits/OU1"
+    },
+    {
+      "elementId": "OU3",
+      "name": "Online Marketing",
+      "description": "Dritte Hierarchieebene (OU1 > OU2 > OU3).",
+      "parent": "#/OrgUnits/OU2"
+    },
+    {
+      "elementId": "OU4",
+      "name": "Finance",
+      "description": "Zweite Wurzel-Einheit ohne parent.",
+      "status": "accepted"
+    },
+    {
+      "elementId": "OU5",
+      "name": "Customs & Trade Compliance",
+      "description": "Einheit mit allen MetaProperties.",
+      "parent": "#/OrgUnits/OU4",
+      "tags": [
+        "compliance",
+        "CH"
+      ],
+      "notes": [
+        "Kostenstelle klären"
+      ],
+      "version": "2026.1",
+      "status": "commited",
+      "derivations": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "testsources.json#/Sources/CH-ZG"
+        }
+      ],
+      "additionalProps": [
+        {
+          "costCenter": "4711"
+        },
+        {
+          "location": "Zürich"
+        }
+      ]
+    }
+  ],
+  "Posts": [
+    {
+      "elementId": "CFO",
+      "name": "Chief Financial Officer",
+      "eMail": "cfo@mycompany.com",
+      "phone": "+33 11312335",
+      "reportsTo": null,
+      "hasRoles": [],
+      "derivations": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "testsources.json#/Sources/ISO-3166-1"
+        }
+      ]
+    },
+    {
+      "elementId": "CEO",
+      "name": "Chief Executive Officer",
+      "description": "reportsTo fehlt (Wurzel der Berichtslinie).",
+      "eMail": "ceo@mycompany.com",
+      "hasRoles": [
+        "#/Roles/SUPER"
+      ]
+    },
+    {
+      "elementId": "CMO",
+      "name": "Chief Marketing Officer",
+      "reportsTo": "#/Posts/CEO",
+      "hasRoles": [
+        "#/Roles/MKT-ALL",
+        "#/Roles/RO"
+      ]
+    },
+    {
+      "elementId": "MKT-MGR",
+      "name": "Marketing Manager",
+      "description": "Zweite Ebene der Berichtslinie (CEO > CMO > MKT-MGR).",
+      "reportsTo": "#/Posts/CMO",
+      "phone": "+41 44 123 45 67",
+      "hasRoles": [
+        "#/Roles/MKT-ALL"
+      ]
+    },
+    {
+      "elementId": "CUSTOMS",
+      "name": "Zollverantwortliche:r",
+      "description": "Minimaler Post mit Herleitung aus einer externen Quelle.",
+      "status": "published",
+      "derivations": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/CH-ZG"
+        }
+      ]
+    }
+  ],
+  "Roles": [
+    {
+      "elementId": "RO",
+      "name": "ReadOnly",
+      "hasRoles": []
+    },
+    {
+      "elementId": "Admin",
+      "name": "Administrators",
+      "hasRoles": []
+    },
+    {
+      "elementId": "FIN-READ",
+      "name": "Finance read",
+      "description": "Rolle ohne hasRoles."
+    },
+    {
+      "elementId": "FIN-RW",
+      "name": "Finance read-write",
+      "hasRoles": [
+        "#/Roles/FIN-READ"
+      ]
+    },
+    {
+      "elementId": "MKT-ALL",
+      "name": "Marketing all",
+      "description": "Mehrere geerbte Rollen.",
+      "hasRoles": [
+        "#/Roles/RO",
+        "#/Roles/FIN-READ"
+      ]
+    },
+    {
+      "elementId": "SUPER",
+      "name": "Super user",
+      "description": "Mehrstufige Vererbung: SUPER > FIN-RW > FIN-READ und SUPER > MKT-ALL > FIN-READ (Raute, kein Zyklus).",
+      "hasRoles": [
+        "#/Roles/FIN-RW",
+        "#/Roles/MKT-ALL",
+        "#/Roles/Admin"
+      ]
+    }
+  ],
+  "Persons": [
+    {
+      "elementId": "jdoe@mail.com",
+      "name": "Doe",
+      "firstName": "Jane",
+      "alias": "janeD",
+      "eMail": "jdoe@mail.com",
+      "phone": "+33 11312335",
+      "worksIn": [
+        "#/OrgUnits/OU1"
+      ],
+      "fillsPosts": [],
+      "hasRoles": []
+    },
+    {
+      "elementId": "martin.muster@anymail.com",
+      "name": "Muster",
+      "firstName": "Martin",
+      "eMail": "martin.muster@anymail.com",
+      "phone": "+32 77 987123",
+      "worksIn": [],
+      "fillsPosts": [],
+      "hasRoles": []
+    },
+    {
+      "elementId": "P-MIN",
+      "name": "Minimal"
+    },
+    {
+      "elementId": "P-ROSSI",
+      "name": "Rossi",
+      "firstName": "Maria",
+      "alias": "mro",
+      "phone": "+41 79 555 66 77",
+      "description": "Mehrere OrgUnits, Posts und direkte Rollen; ohne eMail.",
+      "worksIn": [
+        "#/OrgUnits/OU3",
+        "#/OrgUnits/OU5"
+      ],
+      "fillsPosts": [
+        "#/Posts/MKT-MGR",
+        "#/Posts/CUSTOMS"
+      ],
+      "hasRoles": [
+        "#/Roles/FIN-RW",
+        "#/Roles/RO"
+      ],
+      "tags": [
+        "teilzeit"
+      ],
+      "status": "accepted"
+    },
+    {
+      "elementId": "P-CEO",
+      "name": "Huber",
+      "firstName": "Peter",
+      "eMail": "p.huber@mycompany.com",
+      "fillsPosts": [
+        "#/Posts/CEO"
+      ]
+    }
+  ],
+  "Rights": [
+    {
+      "roles": [
+        "#/Roles/Admin"
+      ],
+      "elements": [
+        "test-systems.json#/Systems/SYST0001",
+        "test-systems.json#/Categories/TopCat",
+        "test-systemdiagram.json",
+        "DataModelExtended-example.json#/DataObjects/Customer",
+        "DataModelExtended-example.json#/DataAttributes/*"
+      ],
+      "access": [
+        "c",
+        "r",
+        "u",
+        "d",
+        "a"
+      ]
+    },
+    {
+      "roles": [
+        "#/Roles/RO"
+      ],
+      "elements": [
+        "#/OrgUnits/OU1",
+        "testsources.json#/Sources/ISO-3166-1",
+        "testsources.json#/Organisations/ORG-GS1"
+      ],
+      "access": [
+        "r"
+      ]
+    },
+    {
+      "roles": [
+        "#/Roles/FIN-RW",
+        "#/Roles/SUPER"
+      ],
+      "elements": [
+        "testsources.json#/Sources/CH-ZG",
+        "testsources.json#/Organisations/*",
+        "#/Persons/P-ROSSI"
+      ],
+      "access": [
+        "r",
+        "u",
+        "e"
+      ]
+    }
+  ],
+  "Responsibilities": [
+    {
+      "actors": [
+        "#/Persons/jdoe@mail.com",
+        "#/Posts/CFO"
+      ],
+      "elements": [
+        "test-systems.json#/Systems/SYST0001",
+        "test-systems.json#/Categories/TopCat",
+        "test-systemdiagram.json",
+        "DataModelExtended-example.json#/DataObjects/Customer",
+        "DataModelExtended-example.json#/DataAttributes/*"
+      ],
+      "responsibilities": [
+        "R",
+        "A",
+        "C",
+        "I",
+        "S",
+        "V"
+      ]
+    },
+    {
+      "actors": [
+        "#/OrgUnits/OU4"
+      ],
+      "elements": [
+        "#/Roles/FIN-RW"
+      ],
+      "responsibilities": [
+        "A"
+      ]
+    },
+    {
+      "actors": [
+        "#/OrgUnits/OU5",
+        "#/Posts/CUSTOMS",
+        "#/Persons/P-ROSSI"
+      ],
+      "elements": [
+        "testsources.json#/Sources/CH-ZG",
+        "DataModelExtended-example.json#/DataObjects/Order"
+      ],
+      "responsibilities": [
+        "R",
+        "C"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+#!/bin/zsh
+
+#checkjsonfiles
+#
+#my parent directory
+parent="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+
+#root for json-schema, validation and testfiles
+rootdir=$parent/metamodel-spec
+
+echo "********** root directory for testing **********"
+echo "${rootdir}"
+echo
+
+TMPFILE=$(mktemp)
+
+python "${parent}/metamodel-spec/validation/validateschemata.py"\
+  "${parent}/metamodel-spec/json-schemas" > "$TMPFILE"
+STATUS=$?   
+if [ "$STATUS" -eq 0 ]; then
+    echo "json-schema files are VALID"
+else
+    echo "******* check json-schema files for compliance in directory json-schemas "
+    cat "$TMPFILE"    
+fi
+rm -f "$TMPFILE"
+
+printf "\n******* check json files in metamodel-spec/testfiles for compliance widh the definitions in directory metamodel-spec/json-schemas"
+
+okcnt=0
+nokcnt=0
+for item in "${rootdir}"/testfiles/*; do
+  if [ -d "$item" ]; then  
+    REFSCHEMA=${rootdir}/json-schemas/$(basename "$item")-schema.json        
+    echo "======checking testfiles against $(basename $REFSCHEMA) ======="
+    for TESTFILE in "$item"/*; do
+      if [[ $(basename "$TESTFILE") == *.json ]]; then  
+#        python "${rootdir}/validation/jsonvalidate.py" -v --schema="${REFSCHEMA}" "${TESTFILE}"
+        python "${rootdir}/validation/jsonvalidate.py" -v "${TESTFILE}"       
+        rc=$?
+        if (( $rc == 0 )); then
+          ((okcnt++))
+        else
+          ((nokcnt++))          
+        fi
+      fi
+    done
+  fi
+done
+echo ""
+echo "${okcnt} OK, ${nokcnt} FAILED"
+if (( ${nokcnt} == 0 )); then
+  exit 0
+else
+  exit 1
+fi

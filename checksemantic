@@ -1,0 +1,7 @@
+#!/bin/zsh
+
+#checkschemata
+#
+parent="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+echo "******* check json-schema files for compliance in directory $parent/json-schemas and with semantic rules" 
+python ${parent}/metamodel-spec/validation/validate_semantics.py -q -r ${parent}/metamodel-spec/testfiles

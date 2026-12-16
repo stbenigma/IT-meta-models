@@ -1,0 +1,18 @@
+/* tokens.css – Design-Tokens, übernommen aus Informationsmodell-Editor.html (foryouandyourcustomers). */
+:root {
+  --fyayc-teal: #3ECDBC;
+  --fyayc-teal-dark: #35b8a9;
+  --fyayc-teal-tint: rgba(62, 205, 188, .14);
+  --fyayc-orange: #F79724;
+  --fyayc-yellow: #FCCB30;
+  --fyayc-ink: #1C1B1A;
+  --fyayc-fg: #252422;
+  --fyayc-fg-muted: #9E9E9E;
+  --fyayc-border: #CECECC;
+  --fyayc-surface-1: #F3F3F3;
+  --fyayc-surface-2: #E7E7E6;
+  --fyayc-bg: #FFFFFF;
+  --font-sans: "Mulish", Arial, Helvetica, sans-serif;
+  --side-w: 300px;
+  --insp-w: 400px;
+}

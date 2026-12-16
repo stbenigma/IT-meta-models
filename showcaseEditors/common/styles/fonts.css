@@ -1,0 +1,9 @@
+/* fonts.css – Hausschrift Mulish (SIL Open Font License), variable Schrift 200–1000.
+   build.py bettet die Datei als data:-URI ein; ohne Schrift (--no-font) greift Arial. */
+@font-face {
+  font-family: Mulish;
+  src: url("../assets/fonts/Mulish-Variable.ttf") format("truetype");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: block;
+}

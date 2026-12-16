@@ -1,0 +1,119 @@
+{
+  "$id": "test-IMdiagram.json",
+  "$schema": "../../json-schemas/Diagram-schema.json",
+  "elementId": "IM-test",
+  "name": "Test diagram for an information model",
+  "diagramType": "Information model",
+  "description": "",
+  "nodes": [
+    {
+      "ref": "../InformationModel/test-entities.json#/Entities/42",
+      "overlayLevel": 1,
+      "name": "42",
+      "tooltip": "The one and only entity for everything",
+      "shape": "Rounded Rectangle",
+      "position": {
+        "x": 22,
+        "y": 24
+      },
+      "size": {
+        "width": 12,
+        "height": 15
+      },
+      "color": "A001E2"
+    },
+    {
+      "ref": "../InfomrationModel/test-entities.json#/Entities/SALPROD",
+      "overlayLevel": 0,
+      "shape": "Rounded Rectangle",
+      "position": {
+        "x": 20,
+        "y": 21
+      },
+      "size": {
+        "width": 40,
+        "height": 55
+      },
+      "color": "A001E2"
+    }
+  ],
+  "edges": [
+    { "ref": "#/Relations/R1",
+      "lineType": "solid",
+      "lineWidth": 3,
+      "fromend": {
+        "elementNo": 1,
+        "connectorType": "Crow's Foot + circle",
+        "edge": "E",
+        "position": 50
+      },
+      "toend": {
+        "elementNo": 3,
+        "connectorType": "None",
+        "edge": "W",
+        "position": 50
+      },
+      "names": [
+        {
+          "text": "sold to"
+        },
+        {
+          "text": "bought from"
+        }
+      ],
+      "elementId": "../InformationModel/test-entities.json#/Relations/R1",
+      "lineColor": "FFFFFF"
+    },
+    {"ref": "#/Relations/R2",
+      "lineType": "solid",
+      "lineWidth": 3,
+      "fromend": {
+        "elementNo": 1,
+        "connectorType": "None",
+        "edge": "S",
+        "position": 80
+      },
+      "toend": {
+        "elementNo": 1,
+        "connectorType": "Circle",
+        "edge": "N",
+        "position": 10
+      },
+      "names": [
+        {
+          "text": "is"
+        }
+      ],
+      "elementId": "../InformationModel/test-entities.json#/Relations/R2"
+    },
+    {"ref": "#/Relations/R3",
+      "lineType": "solid",
+      "lineWidth": 3,
+      "fromend": {
+        "elementNo": 3,
+        "connectorType": "Circle",
+        "edge": "S",
+        "position": 80
+      },
+      "toend": {
+        "elementNo": 1,
+        "connectorType": "Crow's Foot",
+        "edge": "N",
+        "position": 10
+      },
+      "names": [
+        {
+          "text": "defined by",
+          "position": {
+            "x": 123,
+            "y": 54
+          }
+        },
+        {
+          "text": "defines"
+        }
+      ],
+      "elementId": "../InformationModel/test-entities.json#/Relations/Ranything"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "$id": "AstronomieBeispiel.json",
+  "$schema": "../../json-schemas/InformationModel-schema.json",
+  "name": "AstronomieBeispiel",
+  "elementId": "AstronomieBeispiel",
+  "modelType": "InformationModel",
+  "Entities": [
+    {
+      "elementId": "E1",
+      "name": "Begleiter"
+    },
+    {
+      "elementId": "E2",
+      "name": "Asteroid"
+    },
+    {
+      "elementId": "E3",
+      "name": "Komet"
+    },
+    {
+      "elementId": "E4",
+      "name": "Mond"
+    },
+    {
+      "elementId": "E5",
+      "name": "Planet"
+    },
+    {
+      "elementId": "E6",
+      "name": "Stern"
+    },
+    {
+      "elementId": "E7",
+      "name": "Raumfahrtmission"
+    },
+    {
+      "elementId": "E8",
+      "name": "Bemannte Mission"
+    }
+  ],
+  "Attributes": [
+    {
+      "elementId": "A1",
+      "name": "Name",
+      "parent": "#/Entities/E1",
+      "mandatory": true
+    },
+    {
+      "elementId": "A2",
+      "name": "Durchmesser",
+      "parent": "#/Entities/E1",
+      "mandatory": true
+    },
+    {
+      "elementId": "A3",
+      "name": "Umlaufdauer",
+      "parent": "#/Entities/E1",
+      "mandatory": true
+    },
+    {
+      "elementId": "A4",
+      "name": "Entdeckungsjahr",
+      "parent": "#/Entities/E1",
+      "mandatory": true
+    },
+    {
+      "elementId": "A5",
+      "name": "Perihel",
+      "parent": "#/Entities/E1",
+      "mandatory": true
+    },
+    {
+      "elementId": "A6",
+      "name": "Aphel",
+      "parent": "#/Entities/E1",
+      "mandatory": true
+    },
+    {
+      "elementId": "A7",
+      "name": "Mittlerer Abstand",
+      "parent": "#/Entities/E1",
+      "mandatory": true
+    },
+    {
+      "elementId": "A8",
+      "name": "Oberflächentyp",
+      "parent": "#/Entities/E5",
+      "mandatory": true
+    },
+    {
+      "elementId": "A9",
+      "name": "Rotationsdauer",
+      "parent": "#/Entities/E5",
+      "mandatory": true
+    },
+    {
+      "elementId": "A10",
+      "name": "Bezeichnung",
+      "parent": "#/Entities/E6",
+      "mandatory": true
+    },
+    {
+      "elementId": "A11",
+      "name": "Leuchtklasse",
+      "parent": "#/Entities/E6",
+      "mandatory": true
+    },
+    {
+      "elementId": "A12",
+      "name": "Durchmesser",
+      "parent": "#/Entities/E6",
+      "mandatory": true
+    },
+    {
+      "elementId": "A13",
+      "name": "Entdeckungsjahr",
+      "parent": "#/Entities/E6",
+      "mandatory": true
+    },
+    {
+      "elementId": "A14",
+      "name": "Missionstyp",
+      "parent": "#/Entities/E7",
+      "mandatory": true
+    },
+    {
+      "elementId": "A15",
+      "name": "Zeitraum",
+      "parent": "#/Entities/E7",
+      "mandatory": true
+    },
+    {
+      "elementId": "A16",
+      "name": "Crew",
+      "parent": "#/Entities/E8",
+      "mandatory": true
+    }
+  ],
+  "Relations": [
+    {
+      "elementId": "R1",
+      "fwd": {
+        "entity": "#/Entities/E5",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "bwd": {
+        "entity": "#/Entities/E4",
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      }
+    },
+    {
+      "elementId": "R2",
+      "fwd": {
+        "entity": "#/Entities/E2",
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E2",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R3",
+      "fwd": {
+        "entity": "#/Entities/E2",
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "unkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R4",
+      "fwd": {
+        "entity": "#/Entities/E5",
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-1",
+      "fwd": {
+        "entity": "#/Entities/E2",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-2",
+      "fwd": {
+        "entity": "#/Entities/E3",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-3",
+      "fwd": {
+        "entity": "#/Entities/E4",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-4",
+      "fwd": {
+        "entity": "#/Entities/E5",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+
+    {
+      "elementId": "R5",
+      "fwd": {
+        "entity": "#/Entities/E8",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E7",
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R6",
+      "fwd": {
+        "entity": "#/Entities/E7",
+        "assocText": "führte zu",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "assocText": "besucht von",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    }
+  ]
+}

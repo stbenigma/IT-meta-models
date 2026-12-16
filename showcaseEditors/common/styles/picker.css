@@ -1,0 +1,24 @@
+/* picker.css – Auswahl Modell → Elementtyp → Element (FY.picker) */
+.pick-box > summary { cursor: pointer; font-size: 12px; font-weight: 700; padding: 4px 0; list-style: none; }
+.pick-box > summary::-webkit-details-marker { display: none; }
+.pick-box[open] > summary { color: var(--fyayc-teal-dark); }
+.pick { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--fyayc-border); padding: 8px; background: #fff; }
+.pick-step { display: flex; flex-direction: column; gap: 4px; }
+.pick-h { display: flex; align-items: baseline; gap: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--fyayc-fg-muted); }
+.pick-h b { text-transform: none; letter-spacing: 0; color: var(--fyayc-ink); font-size: 12px; margin-left: auto; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-n { display: inline-grid; place-items: center; width: 16px; height: 16px; background: var(--fyayc-ink); color: #fff; font-size: 10px; font-weight: 800; }
+.pick-q { padding: 5px 6px; font-size: 12px; }
+.pick-list { max-height: 168px; overflow-y: auto; border: 1px solid var(--fyayc-surface-2, #eee); }
+.pick-row { display: flex; width: 100%; justify-content: space-between; gap: 8px; align-items: baseline; text-align: left; border: 0; border-bottom: 1px solid var(--fyayc-surface-2, #eee); background: #fff; padding: 4px 8px; font: inherit; font-size: 12px; cursor: pointer; color: var(--fyayc-ink); }
+.pick-row:hover { background: var(--fyayc-teal-tint); }
+.pick-row.on { background: var(--fyayc-teal-tint); font-weight: 700; box-shadow: inset 3px 0 0 var(--fyayc-teal); }
+.pick-row.done { color: var(--fyayc-fg-muted); cursor: default; background: #fff; }
+.pick-row.special .pick-t { font-weight: 700; }
+.pick-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-s { flex: none; font-size: 11px; color: var(--fyayc-fg-muted); max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-whole { border: 1px dashed var(--fyayc-border); }
+.pick-none { padding: 6px 8px; font-size: 12px; color: var(--fyayc-fg-muted); }
+.pick-manual { margin-top: 6px; font-size: 12px; }
+.pick-manual > summary { cursor: pointer; color: var(--fyayc-fg-muted); padding: 2px 0; }
+.pick-manual .inp { margin-top: 4px; padding: 5px 6px; font-size: 12px; width: 100%; }
+.pick-hint { margin-top: 6px; }

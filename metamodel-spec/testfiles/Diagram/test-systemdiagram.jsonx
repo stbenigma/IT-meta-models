@@ -1,0 +1,78 @@
+{
+  "$id":"test-systemdiagram.json",
+  "$schema":"../../json-schemas/Diagram-schema.json",
+  "elementId": "DIAG0001",
+  "name": "Test Systemlandscape 4y",
+  "diagramType": "System landscape model",
+  "description": "",
+  "Elements": [
+    {
+      "elementNo": 1,
+      "elementId": "4y-systesm.json#/Systems/SYST0015",
+      "overlayLevel": 1,
+      "name": "internal Webserver",
+      "shape": "Rounded Rectangle",
+      "position": {
+        "x": 22,
+        "y": 24
+      },
+      "size": {
+        "width": 12,
+        "height": 15
+      },
+      "color": "A001E2"
+    },
+    {
+      "elementNo": 3,
+      "elementId": "4y-systems.json#/Categories/CATG0001",
+      "overlayLevel": 0,
+      "shape": "Rectangle",
+      "position": {
+        "x": 20,
+        "y": 21
+      },
+      "size": {
+        "width": 40,
+        "height": 55
+      },
+      "color": "A001E2"
+    }
+  ],
+  "Connections": [
+    {
+      "lineType": "solid",
+      "lineWidth": 3,
+      "fromend": {
+        "elementNo": 1,
+        "connectorType": "Arrow",
+        "edge": "E",
+        "position": 50
+      },
+      "toend": {
+        "elementNo": 1,
+        "connectorType": "None",
+        "edge": "W",
+        "position": 50
+      },
+      "elementId": "test-systems.json#/Relations/RELA0002",
+      "lineColor": "FFFFFF"
+    },
+    {
+      "lineType": "solid",
+      "lineWidth": 3,
+      "fromend": {
+        "elementNo": 1,
+        "connectorType": "Arrow",
+        "edge": "S",
+        "position": 80
+      },
+      "toend": {
+        "elementNo": 1,
+        "connectorType": "Arrow",
+        "edge": "N",
+        "position": 10
+      },
+      "elementId": "test-systems.json#/Relations/RELA0004"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+#!/bin/zsh
+
+#checkjsonfile
+#
+#my parent directory
+parent="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+
+#root for json-schema, validation and testfiles
+rootdir=$parent/metamodel-spec
+
+echo "********** root directory for testing **********"
+echo "${rootdir}"
+echo
+
+TMPFILE=$(mktemp)
+
+
+printf "\n******* check json file $1"
+
+    python ${rootdir}/validation/jsonvalidate.py -v $1
+        rc=$?
+        if (( $rc == 0 )); then
+          exit 0
+        else
+          exit 1
+        fi

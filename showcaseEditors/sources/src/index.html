@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sources-Editor</title>
+  <!-- Entwicklungsversion: direkt im Browser öffnen. build.py setzt alles unten inline ein → dist/Sources-Editor.html -->
+  <link rel="stylesheet" href="styles/fonts.css" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+  <link rel="stylesheet" href="styles/diagram.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top" id="top"></header>
+    <div class="main">
+      <aside class="side" id="side"></aside>
+      <section class="canvas" id="canvas"></section>
+      <aside class="insp" id="insp"></aside>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="generated/schemas.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/schemaValidator.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/checks.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/diagram.js"></script>
+  <script src="js/sidebar.js"></script>
+  <script src="js/inspector.js"></script>
+  <script src="js/refscan.js"></script>
+  <script src="js/fileio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

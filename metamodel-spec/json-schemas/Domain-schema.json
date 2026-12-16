@@ -1,0 +1,463 @@
+{
+  "$id": "Domain-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "0.9",
+  "description": "Description of the value range of one (or several) attribute(s) or column(s).  \nThe types numerical, text, time or enumeration are to be understood conceptually. \nThe real data types and, if applicable, formats (for numbers dates and times) and for storage are defined in the implementation. \nValue groups are attribute groups, i.e. several attributes that occur more than once together are combined under a new name for easier handling. Example telephone number consisting of country code and telephone number\n empty properties are workaournd for unevaluatedProperties: False",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {
+      "properties": {
+        "technicalName": {
+          "description": "unique technical name of the domain, as e.g. used in the database schema",
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        "domainType": {},
+        "category": {
+          "description": "Category the domain is grouped in",
+          "$ref": "Category-schema.json#/$defs/CategoryRef"
+        },
+        "examples": {
+          "description": "some example values which are valid for this domain",
+          "$ref": "GeneralStructures-schema.json#/$defs/Examples"
+        },
+        "minValue": {},
+        "maxValue": {},
+        "totalDigits": {},
+        "fractDigits": {},
+        "roundValue": {},
+        "unit": {},
+        "minLength": {},
+        "maxLength": {},
+        "syntaxRule": {},
+        "minDate": {},
+        "maxDate": {},
+        "granularity": {},
+        "contentType": {},
+        "binaryFileType": {},
+        "values": {}
+      }
+    },
+    {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/NumericDomain"
+        },
+        {
+          "$ref": "#/$defs/TextDomain"
+        },
+        {
+          "$ref": "#/$defs/DatetimeDomain"
+        },
+        {
+          "$ref": "#/$defs/BinaryDomain"
+        },
+        {
+          "$ref": "#/$defs/LOVDomain"
+        },
+        {
+          "$ref": "#/$defs/GroupDomain"
+        },
+        {
+          "$ref": "#/$defs/BooleanDomain"
+        },
+        {
+          "$ref": "#/$defs/UUIDDomain"
+        },
+        {
+          "$ref": "#/$defs/DocumentDomain"
+        }
+      ]
+    }
+  ],
+  "required": [
+    "domainType"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "DomainRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/Domains/.*$"
+        }
+      ]
+    },
+    "DatetimeDomain": {
+      "type": "object",
+      "properties": {
+        "domainType": {
+          "const": "Datetime"
+        },
+        "minDate": {
+          "description": "minimum datetime value",
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "date-time"
+            },
+            {
+              "format": "date"
+            }
+          ]
+        },
+        "maxDate": {
+          "description": "maximum datetime value",
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "date-time"
+            },
+            {
+              "format": "date"
+            }
+          ]
+        },
+        "granularity": {
+          "description": "Granularity of a DateTime entry. Describes to what detail level a datetime-value is rounded. ",
+          "type": "string",
+          "default": "MINUTE",
+          "enum": [
+            "NANOSECOND",
+            "MICROSECOND",
+            "MILLISECOND",
+            "SECOND",
+            "MINUTE",
+            "HOUR",
+            "DAY",
+            "WEEK",
+            "MONTH",
+            "QUARTER",
+            "SEMESTER",
+            "YEAR",
+            "DECADE",
+            "CENTURY"
+          ]
+        },
+        "timezone": {
+          "description": "None: local wall-clock time without zone (default); UTC: instant, stored/normalized in UTC; Offset: value carries its own UTC offset or zone",
+          "type": "string",
+          "enum": [
+            "None",
+            "UTC",
+            "Offset"
+          ],
+          "default": "None"
+        }
+      },
+      "required": [
+        "granularity"
+      ]
+    },
+    "TextDomain": {
+      "type": "object",
+      "properties": {
+        "domainType": {
+          "const": "Text"
+        },
+        "minLength": {
+          "type": "integer",
+          "default": 0
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "syntaxRule": {
+          "description": "Rule (usually regexppattern) for the rule a string must adhere to",
+          "type": "string"
+        }
+      }
+    },
+    "NumericDomain": {
+      "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies).",
+      "type": "object",
+      "properties": {
+        "domainType": {
+          "const": "Numeric"
+        },
+        "minValue": {
+          "description": "minimum numeric value",
+          "type": "number"
+        },
+        "maxValue": {
+          "description": "maximum numeric value",
+          "type": "number"
+        },
+        "totalDigits": {
+          "description": "maximum number of overall digits allowed to express the numeric value ",
+          "type": "integer"
+        },
+        "fractDigits": {
+          "description": "number of digits after the decimal point. Part of the totaldigits number",
+          "type": "integer"
+        },
+        "roundValue": {
+          "description": "value to round the numeric value to\n1 : to the next integer\n10: to the next tenfold of the value\n100: to the next hundredfold\n0.1: to the 1 tenth of the value\n0.05: to the five hundreth of the value",
+          "type": "number"
+        },
+        "unit": {
+          "description": "short name of the physical unit the numeric value expresses",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Unit"
+            }
+          ]
+        },
+        "exact": {
+          "description": "true: exact decimal/integer arithmetic (DECIMAL, INTEGER); false: approximate floating point (FLOAT, DOUBLE)",
+          "type": "boolean",
+          "default": true
+        },
+        "floatPrecision": {
+          "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit)",
+          "type": "string",
+          "enum": [
+            "Single",
+            "Double"
+          ],
+          "default": "Double"
+        }
+      },
+      "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies).",
+      "if": {
+        "properties": {
+          "exact": {
+            "const": false
+          }
+        },
+        "required": [
+          "exact"
+        ]
+      },
+      "then": {
+        "properties": {
+          "totalDigits": false,
+          "fractDigits": false
+        }
+      },
+      "else": {
+        "properties": {
+          "floatPrecision": false
+        }
+      }
+    },
+    "BinaryDomain": {
+      "type": "object",
+      "properties": {
+        "domainType": {
+          "const": "Binary"
+        },
+        "contentType": {
+          "description": "Kind of content in binary data e.g. video, picture, sound",
+          "type": "string",
+          "examples": [
+            "video",
+            "picture",
+            "sound",
+            "MS-word",
+            "Keynote"
+          ]
+        },
+        "binaryFileType": {
+          "description": "Kind of binary data, typically the fileextension of the data",
+          "type": "string",
+          "examples": [
+            "pdf",
+            "gif",
+            "mp4",
+            "tif"
+          ]
+        }
+      }
+    },
+    "BooleanDomain": {
+      "type": "object",
+      "properties": {
+        "domainType": {
+          "const": "Boolean"
+        }
+      }
+    },
+    "GroupDomain": {
+      "type": "object",
+      "description": "Group domains have several (>1) domain attributes\nAttributes of a group domain are defined in \"Attributes\" with a parent reference do my domainId",
+      "properties": {
+        "domainType": {
+          "const": "Group"
+        },
+        "key": {
+          "description": "Key of the group: attributes (names of the group parts only) whose combination is unique within one list of groups of one owner. Required if used by a multiValue attribute.",
+          "allOf": [
+            {
+              "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+            },
+            {
+              "pattern": "^.*#/Attributes|DataAttributes/.*$"
+            }
+          ]
+        }
+      }
+    },
+    "LOVDomain": {
+      "type": "object",
+      "properties": {
+        "domainType": {
+          "const": "LOV"
+        },
+        "values": {
+          "description": "List of unique pairs of strings  (value,display).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LOVValue"
+          }
+        }
+      }
+    },
+    "Unit": {
+      "description": "Physical unit describing a typed integer value",
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "description": "value used for the naming of the unit. Can contain more than just a SI unit.",
+          "type": "string",
+          "examples": [
+            "10^6 km",
+            "mm",
+            "mile",
+            "quantity in kilo ",
+            "MB",
+            "kWh"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "siUnit": {
+          "description": "units as defined in https://en.wikipedia.org/wiki/International_System_of_Units",
+          "type": "string",
+          "examples": [
+            "kg",
+            "km",
+            "mile",
+            "quantity",
+            "kWh"
+          ]
+        }
+      },
+      "required": [
+        "symbol"
+      ]
+    },
+    "LOVValue": {
+      "description": "Value that is a valid value for an enumerated value list. The attribute value is the physical (language-independent) value, which is the actual value in the conceptual model\n\nDefault values, also known as reference data, are values that belong to the model. They are typically used to control processes (status, type, category). They are stable; any change to a default value must be considered a model change and, accordingly, checked for effects throughout the entire software that uses this model.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "Code as it is stored or transmitted. Unique value within the value list",
+          "type": "string",
+          "minLength": 1
+        },
+        "displayValue": {
+          "description": "The value displayed for users. Can be multilingual",
+          "type": "string"
+        },
+        "description": {
+          "description": "Meaning, explanation of the value",
+          "type": "string"
+        },
+        "sortOrder": {
+          "description": "Ascending sort number of this value in this enumeration",
+          "type": "integer"
+        },
+        "additionalProps": {
+          "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
+          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "examples": [
+        {
+          "value": "CH",
+          "displayValue": {
+            "de": "Schweiz",
+            "fr": "Suisse",
+            "it": "Svizzera",
+            "en": "Switzerland"
+          },
+          "sortOrder": 1
+        },
+        {
+          "value": "working"
+        }
+      ]
+    },
+    "UUIDDomain": {
+      "type": "object",
+      "description": "Universally unique identifier (RFC 9562), 128 bit.",
+      "properties": {
+        "domainType": {
+          "const": "UUID"
+        },
+        "version": {
+          "description": "UUID version (1..8), e.g. 4 random, 7 time-ordered",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "DocumentDomain": {
+      "type": "object",
+      "description": "Self-describing structured text document stored as one value (JSON, XML, YAML, ...). Differs from Binary (opaque content) and from Group (structure is modelled attribute by attribute). The structure of the content may be described by an external schema.",
+      "properties": {
+        "domainType": {
+          "const": "Document"
+        },
+        "format": {
+          "description": "serialization format",
+          "type": "string",
+          "examples": [
+            "JSON",
+            "XML",
+            "YAML",
+            "TOML",
+            "RDF/XML",
+            "Turtle",
+            "JSON-LD",
+            "CSV",
+            "MarkDown"
+          ]
+        },
+        "schemaRef": {
+          "description": "URI or file of the schema the content must adhere to (JSON Schema, XSD, SHACL, OWL ontology, ...)",
+          "type": "string"
+        },
+        "schemaType": {
+          "description": "kind of the schema in schemaRef",
+          "type": "string",
+          "examples": [
+            "JSON Schema",
+            "JSON-LD",
+            "XSD",
+            "RelaxNG",
+            "SHACL",
+            "OWL"
+          ]
+        }
+      },
+      "required": [
+        "format"
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}
