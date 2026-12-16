@@ -1,9 +1,7 @@
 {
   "$id": "Software-Engineering-Modell.json",
   "$schema": "json-schemas/InformationModel-schema.json",
-  "x-editor": {
-    "name": "Software Engineering Modell"
-  },
+  "name": "Software Engineering Modell",
   "Entities": [
     {
       "elementId": "E1",
@@ -33,33 +31,28 @@
     },
     {
       "elementId": "E6",
-      "name": "Organisation",
+      "name": "Externe Organisation",
       "description": "Körperschaft (Verein, Verband, Genossenschaft, Standardorganisation, Konsortium) die die meist nicht gewinnorientiert sind.",
       "shortDescr": "Körperschaft, Zusammenschluss von Interessierten Parteien",
       "examples": [
         "ISO",
         "CHEM-X Konsortium",
         "GS1"
-      ]
+      ],
+      "category": "#/Categories/c_ma5qw71"
     },
     {
       "elementId": "E7",
       "name": "Quellinformation",
       "description": "Irgend eine Informationsquelle die ausserhalb unserer Umgebung existiert und gepflegt wird. Standards, Regulatorien, Referenzen, Erklärungen.\n\nWIr verwalten ausser der Identifikationsinformation nur die Zuweisungen zu von uns definierten Elementen.\nD.h. wir modellieren Quellen nur rudimentär (z.B. eine Liste der Kapitel oder Paragraphen).",
-      "shortDescr": "Externe Information relevant für unsere Umgebung"
+      "shortDescr": "Externe Information relevant für unsere Umgebung",
+      "category": "#/Categories/c_ma5qw71"
     },
     {
       "elementId": "E8",
       "name": "Verantwortlichkeit",
       "description": "Festlegung der Zuständigkeit und Verantwortlichkeit von Organisationseinheiten zu einem Element gemäss der RACI Struktur.",
-      "x-editor": {
-        "category": "c_c0xy0h6"
-      }
-    },
-    {
-      "elementId": "E9",
-      "name": "Benutzerdefinierter Eigenschaftswert",
-      "description": "Wert eines benutzerdefinierten Erweiterungsmerkmals eines Elementes"
+      "category": "#/Categories/c_c0xy0h6"
     },
     {
       "elementId": "E10",
@@ -76,9 +69,14 @@
       "name": "Modellelement",
       "description": "Dies ist eine Meta-Modellinformation. Es ist ein Platzhalter für irgend ein Modellelement. Es erlaubt es, Eigenschaften und Beziehungen, die für jedes Modellelement definiert werden können (wie Änderungsinformation, zusätzliche Eigenschaften,...) zu modellieren, ohne dass hunderte von Beziehungen gezogen werden müssen.\n\nDas generische Element hat eine 1:1 Beziehung zu jedem Element im Modell (ausser zu sich selber). Dies wird im Sinne eines Fremdschlüssels durch die Attribut Elementidentifikation ausgedrückt.",
       "shortDescr": "Platzhalter für viele Zusatzinformationen",
-      "x-editor": {
-        "category": "c_ma5qw71"
-      }
+      "category": "#/Categories/c_ma5qw71",
+      "keys": [
+        {
+          "elements": [
+            "#/Attributes/A92"
+          ]
+        }
+      ]
     },
     {
       "elementId": "E13",
@@ -89,9 +87,7 @@
         "Sicherheitsstufe",
         "Referenz auf eine Quelle für das Element"
       ],
-      "x-editor": {
-        "category": "c_ma5qw71"
-      }
+      "category": "#/Categories/c_ma5qw71"
     },
     {
       "elementId": "E14",
@@ -107,9 +103,7 @@
         "Eine Mischung muss aus mindestens 2 Substanzen bestehen.",
         "A Person has a telefon-number or a mail-address or both"
       ],
-      "x-editor": {
-        "category": "c_ma5qw71"
-      }
+      "category": "#/Categories/c_ma5qw71"
     },
     {
       "elementId": "E16",
@@ -120,9 +114,7 @@
         "HR",
         "procurement"
       ],
-      "x-editor": {
-        "category": "c_ma5qw71"
-      }
+      "category": "#/Categories/c_ma5qw71"
     },
     {
       "elementId": "E17",
@@ -139,10 +131,7 @@
         "Ein virtueller Artikel ist ein Artikel",
         "Ein physikalischer Artikel ist ein Artikel"
       ],
-      "x-editor": {
-        "supertypeId": "#/Entities/E21",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E18",
@@ -154,10 +143,7 @@
         "Hotelzimmer-Nr (Stockwerk, ZimmerNr)",
         "Flugkennung (Fluggesellschaft Kürzel ,Flugnummer (LX1247))"
       ],
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E19",
@@ -167,10 +153,7 @@
         "Eine Bestellung enhält viele Artikel. - Ein Artikel wird in vielen Bestellung bestellt.",
         "Eine Person wird kontaktiert von vielen Personen - Eine Person kontaktiert viele Personen."
       ],
-      "x-editor": {
-        "supertypeId": "#/Entities/E21",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E20",
@@ -180,9 +163,7 @@
         "Informationsmodell foryouandyourcustomers",
         "IM project xyz"
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E21",
@@ -195,9 +176,17 @@
         "Ein Kunde kaufte 0 - viele Produkte.  -  Ein Produkt kann gekauft werden von 0 - vielen Kunden.",
         "A bus is a means of transport. - A means of transport can be a bus."
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1",
+      "subtypeGroups": [
+        {
+          "mainSubtype": true,
+          "subEntities": [
+            "#/Entities/E17",
+            "#/Entities/E19",
+            "#/Entities/E24"
+          ]
+        }
+      ]
     },
     {
       "elementId": "E22",
@@ -209,9 +198,7 @@
         "Ein Bus fährt optional mehre Strecken.",
         "Eine Strecke wird optional befahren von vielen Bussen."
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E23",
@@ -220,15 +207,15 @@
       "examples": [
         "eine Person ist erreichbar über Mobil-Telefon oder über Festnetz-Telefon"
       ],
-      "x-editor": {
-        "category": "c_s3czcz1",
-        "keys": [
-          [
+      "category": "#/Categories/c_s3czcz1",
+      "keys": [
+        {
+          "elements": [
             "#/Attributes/A72",
             "#/Relations/R30"
           ]
-        ]
-      }
+        }
+      ]
     },
     {
       "elementId": "E24",
@@ -239,10 +226,7 @@
         "Eine Person ist verheiratet mit 1 Person.",
         "Ein Planet umkreist eine Sonne - Eine Sonne wird umkreist von vielen Planeten."
       ],
-      "x-editor": {
-        "supertypeId": "#/Entities/E21",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E25",
@@ -256,9 +240,16 @@
         "Geo-Koordinate",
         "Hair colour"
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1",
+      "subtypeGroups": [
+        {
+          "mainSubtype": true,
+          "subEntities": [
+            "#/Entities/E28",
+            "#/Entities/E53"
+          ]
+        }
+      ]
     },
     {
       "elementId": "E26",
@@ -273,9 +264,7 @@
         "Vertrag",
         "Bank account"
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E27",
@@ -287,9 +276,7 @@
         "Produktname",
         "GSC-Identifikation"
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E28",
@@ -300,53 +287,37 @@
         "Strassenname",
         "Geo-Koordinate"
       ],
-      "x-editor": {
-        "supertypeId": "#/Entities/E25",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E29",
       "name": "Schlüsselelement",
       "description": "Attribut- oder (funktionale) Beziehung, die Teil eines Schlüssels für die Entität ist.\n\nDie Kombination Entitätsschlüssel und refereziertes Entitätsattribut bzw. Funktionalie Beziehung muss eindeutig sein.",
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E30",
       "name": "Binärer Wertebereich",
       "description": "Dokumente irgendwelcher Art, die nicht in einem als strukturiert bezeichneten Format (Text, Zahl, Boolean, Zeitpunkt) abgespeichert werden kann.  Als Dokumente im Filesystem (Formate: PDF, PNG, TIFF, XLS, DOC, kynote, etc.) oder als binäre Datenbankobjekte verwaltet.",
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E31",
       "name": "Boolean Wertebereich",
       "description": "Wahrheitswert (Boolean). Es kann es nur einen geben. Die Bedeutung von Wahr (true) und Falsch (false) ist immer dieselbe:  Die Aussage ist wahr oder sie ist falsch. Was wahr und falsch für eine Bedeutung oder Auswirkung hat, wird im Attribut festgelegt.",
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E32",
       "name": "Numerischer Wertebereich",
       "description": "Beschreibung von Zahlenwerten.",
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E33",
       "name": "Physikalische Einheit",
       "description": "Physikalische Messeinheit. Siehe dazu z.B. https://de.wikipedia.org/wiki/Liste_physikalischer_Größen #SI-Basisgrößen_und_-einheiten",
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E34",
@@ -356,10 +327,7 @@
         "Bergname, 1-100 Zeichen",
         "Mailadresse, ^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"
       ],
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E35",
@@ -371,9 +339,7 @@
         "Ok",
         "NotOk"
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E36",
@@ -387,27 +353,34 @@
         "Bearbeitungsstatus (Offen, inArbeit, abgebrochen, beendet)",
         "Geo-Koordinate (Längengrad, Breitengrad)"
       ],
-      "x-editor": {
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1",
+      "subtypeGroups": [
+        {
+          "mainSubtype": true,
+          "subEntities": [
+            "#/Entities/E18",
+            "#/Entities/E30",
+            "#/Entities/E31",
+            "#/Entities/E32",
+            "#/Entities/E34",
+            "#/Entities/E37",
+            "#/Entities/E38",
+            "#/Entities/E54"
+          ]
+        }
+      ]
     },
     {
       "elementId": "E37",
       "name": "Werteliste",
       "description": "Eine Liste (abschliessende Aufzählung) von gültigen Werten",
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E38",
       "name": "Zeitpunkt Wertebereich",
       "description": "Werte die einen Zeitpunkt beschreiben. Die Genauigkeit des Wertes  wird durch die Granularität festgelegt (Miliosekunde, Sekunde, Minute, Stunde, Tag, Woche, Monat, Quartal, Halbjahr, Jahr, Jahrhundert). Weder die Speicherung noch die textliche Darstellung des Zeitpunkts ist Teil des Informationsmodells. Dies wird in der Datenbank- oder UI-Spezifikation behandelt.  Beispiele:: 2024-06-11 15:65:13.076 Januar, 2025 Isowoche 42 2023",
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E39",
@@ -511,10 +484,7 @@
     {
       "elementId": "E53",
       "name": "Wertebereichsattribut",
-      "x-editor": {
-        "supertypeId": "#/Entities/E25",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
     },
     {
       "elementId": "E54",
@@ -524,10 +494,87 @@
         "Kundenrechnung",
         "Datenblatt"
       ],
-      "x-editor": {
-        "supertypeId": "#/Entities/E36",
-        "category": "c_s3czcz1"
-      }
+      "category": "#/Categories/c_s3czcz1"
+    },
+    {
+      "elementId": "E55",
+      "name": "Rolle",
+      "description": "Rolle die die Zugriffsberechtigungen auf Element-(inhalte) regelt.\n\nIch erbe alle Berechtigungen der Rollen , die an mich vergeben sind.",
+      "shortDescr": "Zugriffsrolle",
+      "examples": [
+        "Sachbearbeiter",
+        "FIN-BA-X-RW"
+      ],
+      "category": "#/Categories/c_uppsztl"
+    },
+    {
+      "elementId": "E56",
+      "name": "Person",
+      "category": "#/Categories/c_uppsztl"
+    },
+    {
+      "elementId": "E57",
+      "name": "Org Einheit",
+      "description": "Firmenorganisationeinheit (intern)",
+      "category": "#/Categories/c_uppsztl"
+    },
+    {
+      "elementId": "E58",
+      "name": "Posten",
+      "description": "Job, Stelle, Posten den Personen ausfüllen.",
+      "synonyms": [
+        "Job",
+        "Stelle"
+      ],
+      "examples": [
+        "CFO",
+        "Lagermitarbeiter",
+        "PIM-Betreuer"
+      ],
+      "category": "#/Categories/c_uppsztl"
+    },
+    {
+      "elementId": "E59",
+      "name": "Berechtigung",
+      "description": "Welche Rolle hat auf welche Elemente welchen zugriff",
+      "examples": [
+        "c",
+        "r",
+        "u",
+        "d",
+        "a",
+        "e"
+      ],
+      "category": "#/Categories/c_uppsztl"
+    },
+    {
+      "elementId": "E60",
+      "name": "Verantwortlichkeit",
+      "description": "Welche Verantwortung hat ein Akteur für welche Elemente.\n\n\"R(esponsible), A(ccountable), C(onsulted), I(nformed), V(erifyer), S(upporter)\n",
+      "examples": [
+        "R",
+        "A",
+        "C",
+        "I",
+        "V",
+        "S"
+      ],
+      "category": "#/Categories/c_uppsztl"
+    },
+    {
+      "elementId": "E61",
+      "name": "Akteur",
+      "category": "#/Categories/c_uppsztl",
+      "subtypeGroups": [
+        {
+          "mainSubtype": true,
+          "subEntities": [
+            "#/Entities/E56",
+            "#/Entities/E57",
+            "#/Entities/E58"
+          ]
+        }
+      ]
     }
   ],
   "Attributes": [
@@ -535,807 +582,664 @@
       "elementId": "A5",
       "name": "Beschreibung",
       "parentId": "#/Entities/E1",
-      "description": "Ohne Geschäfts semantik.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Ohne Geschäfts semantik."
     },
     {
       "elementId": "A6",
       "name": "Externer Datentyp",
       "parentId": "#/Entities/E1",
+      "mandatory": true,
       "description": "Vollständiger Name des Datentyps wie er im Zielmodell  genannt wird. string(20), NUMERIC(20,4), integer,date, etc.)",
       "examples": [
         "date",
         "integer",
         "NUMERIC(20,4)",
         "string(20)"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A7",
       "name": "ist Pflichtattribut",
       "parentId": "#/Entities/E1",
-      "description": "Constant value to be used if no source or transformation exists.",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Constant value to be used if no source or transformation exists."
     },
     {
       "elementId": "A8",
       "name": "Technischer Name",
       "parentId": "#/Entities/E1",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A9",
       "name": "Vorgabewert",
       "parentId": "#/Entities/E1",
-      "description": "Constant value to be used if no source or transformation exists.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Constant value to be used if no source or transformation exists."
     },
     {
       "elementId": "A44",
       "name": "Beschreibung",
       "parentId": "#/Entities/E2",
-      "description": "Ohne Geschäfts semantik.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Ohne Geschäfts semantik."
     },
     {
       "elementId": "A45",
       "name": "Externer Datentyp",
       "parentId": "#/Entities/E2",
+      "mandatory": true,
       "description": "Vollständiger Name des Datentyps wie er im Zielmodell  genannt wird. string(20), NUMERIC(20,4), integer,date, etc.)",
       "examples": [
         "date",
         "integer",
         "NUMERIC(20.4)",
         "string(20)"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A46",
       "name": "ist Pflichtattribut",
       "parentId": "#/Entities/E2",
-      "description": "Constant value to be used if no source or transformation exists.",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Constant value to be used if no source or transformation exists."
     },
     {
       "elementId": "A47",
       "name": "Technischer Name",
       "parentId": "#/Entities/E2",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A48",
       "name": "Vorgabewert",
       "parentId": "#/Entities/E2",
-      "description": "Constant value to be used if no source or transformation exists.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Constant value to be used if no source or transformation exists."
     },
     {
       "elementId": "A38",
       "name": "Beschreibung",
       "parentId": "#/Entities/E3",
-      "description": "Ohne Geschäfts semantik.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Ohne Geschäfts semantik."
     },
     {
       "elementId": "A39",
       "name": "Externer Datentyp",
       "parentId": "#/Entities/E3",
+      "mandatory": true,
       "description": "Vollständiger Name des Datentyps wie er im Zielmodell  genannt wird. string(20), NUMERIC(20,4), integer,date, etc.)",
       "examples": [
         "date",
         "integer",
         "NUMERIC(20,4)",
         "string(20)"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A40",
       "name": "ist obligatorisch",
       "parentId": "#/Entities/E3",
-      "description": "Indikator ob dieses Attribut einen Wert haben muss (*true*) oder ob es leer bleiben kann (\"false*)",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Indikator ob dieses Attribut einen Wert haben muss (*true*) oder ob es leer bleiben kann (\"false*)"
     },
     {
       "elementId": "A41",
       "name": "ist wiederholt",
       "parentId": "#/Entities/E3",
-      "description": "Indikator, der angibt, ob das Attribut mehrere Werte annehmen kann. \n\nAlle Werte sind aus dem gleichen Wertebereich. Wiederholte Attributwerte haben keine definierte Reihenfolge. D.h. die Position in der Liste der Wiederholungen macht keine fachliche Aussage.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Indikator, der angibt, ob das Attribut mehrere Werte annehmen kann. \n\nAlle Werte sind aus dem gleichen Wertebereich. Wiederholte Attributwerte haben keine definierte Reihenfolge. D.h. die Position in der Liste der Wiederholungen macht keine fachliche Aussage."
     },
     {
       "elementId": "A42",
       "name": "Technischer Name",
       "parentId": "#/Entities/E3",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A43",
       "name": "Vorgabewert",
       "parentId": "#/Entities/E3",
-      "description": "Constant value to be used if no source or transformation exists.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Constant value to be used if no source or transformation exists."
     },
     {
       "elementId": "A49",
       "name": "Beschreibung",
       "parentId": "#/Entities/E4",
-      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells."
     },
     {
       "elementId": "A50",
       "name": "Name",
       "parentId": "#/Entities/E4",
+      "mandatory": true,
       "description": "Name des Modells, eindeutig in der Zielumgebung (Firma, Organisation, Fachbereich...)",
       "examples": [
         "Informationsmodell foryouandyourcustomers",
         "Battery Pass Model"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A51",
       "name": "Version",
       "parentId": "#/Entities/E4",
+      "mandatory": false,
       "description": "Versionsnummer des in dieser Dokumentation dokumentierten Informationsmodells.",
       "examples": [
         "1.0",
         "0.9"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A52",
       "name": "Zielumgebung",
       "parentId": "#/Entities/E4",
+      "mandatory": false,
       "description": "Die Zielumgebung (auch als Wirkungswelt bezeichnet) ist die Gemeinschaft (Gruppe von Personen), die mithilfe der im Informationsmodell beschriebenen, genau definierten Sprache miteinander kommunizieren und zusammenarbeiten möchte, sollte oder muss.",
       "examples": [
         "Firma GutesProdukt",
         "Association of Swiss Energy Suppliers"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A53",
       "name": "Kurzname",
       "parentId": "#/Entities/E5",
-      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells."
     },
     {
       "elementId": "A54",
       "name": "Name",
       "parentId": "#/Entities/E5",
+      "mandatory": true,
       "description": "Name des Modells, eindeutig in der Zielumgebung (Firma, Organisation, Fachbereich...)",
       "examples": [
         "Informationsmodell foryouandyourcustomers",
         "Battery Pass Model"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A55",
       "name": "Präfixname",
       "parentId": "#/Entities/E5",
-      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells."
     },
     {
       "elementId": "A56",
       "name": "Version",
       "parentId": "#/Entities/E5",
+      "mandatory": false,
       "description": "Versionsnummer des in dieser Dokumentation dokumentierten Informationsmodells.",
       "examples": [
         "1.0",
         "0.9"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A101",
       "name": "eMail",
       "parentId": "#/Entities/E6",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A102",
       "name": "Name",
       "parentId": "#/Entities/E6",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A103",
       "name": "URL",
       "parentId": "#/Entities/E6",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A107",
       "name": "Beschreibung",
       "parentId": "#/Entities/E7",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A108",
       "name": "Name",
       "parentId": "#/Entities/E7",
-      "description": "Eindeutige Bezeichnung der Quelle",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Eindeutige Bezeichnung der Quelle"
     },
     {
       "elementId": "A109",
-      "name": "Uniform Resource Identifier",
+      "name": "externe Referenz",
       "parentId": "#/Entities/E7",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A119",
       "name": "Verantwortlichkeitstyp",
       "parentId": "#/Entities/E8",
-      "x-editor": {
-        "mandatory": true
-      }
-    },
-    {
-      "elementId": "A23",
-      "name": "Bezeichnung",
-      "parentId": "#/Entities/E9",
-      "x-editor": {
-        "mandatory": false
-      }
-    },
-    {
-      "elementId": "A24",
-      "name": "Wert",
-      "parentId": "#/Entities/E9",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": true
     },
     {
       "elementId": "A92",
       "name": "Elementidentifikation",
       "parentId": "#/Entities/E12",
-      "description": "Verweis auf eine Instanz irgend eines Elementes im Modell",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Verweis auf eine Instanz irgend eines Elementes im Modell"
     },
     {
       "elementId": "A95",
       "name": "Status",
       "parentId": "#/Entities/E12",
-      "description": "Status of the publication of a model",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Status of the publication of a model"
     },
     {
       "elementId": "A132",
       "name": "Letzt Änderung Datum",
       "parentId": "#/Entities/E12",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A133",
       "name": "Letzt Änderung Benutzer",
       "parentId": "#/Entities/E12",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A135",
       "name": "Beispiele",
       "parentId": "#/Entities/E12",
-      "description": "Liste von Beispielwerten für ein Element",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Liste von Beispielwerten für ein Element"
+    },
+    {
+      "elementId": "A139",
+      "name": "Tags",
+      "parentId": "#/Entities/E12",
+      "mandatory": false
+    },
+    {
+      "elementId": "A140",
+      "name": "Notizen",
+      "parentId": "#/Entities/E12",
+      "mandatory": false
+    },
+    {
+      "elementId": "A141",
+      "name": "Beschreibung",
+      "parentId": "#/Entities/E12",
+      "mandatory": false
+    },
+    {
+      "elementId": "A142",
+      "name": "Version",
+      "parentId": "#/Entities/E12",
+      "mandatory": false
+    },
+    {
+      "elementId": "A143",
+      "name": "Name",
+      "parentId": "#/Entities/E12",
+      "mandatory": true
     },
     {
       "elementId": "A130",
       "name": "Name",
       "parentId": "#/Entities/E13",
+      "mandatory": true,
       "description": "Name of the attribute that is listed as an additional property for the element.",
       "examples": [
         "SOURCE-ID",
         "Schutzstatus"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A131",
       "name": "Wert",
       "parentId": "#/Entities/E13",
-      "description": "Wert, den eine zusätzliche Eigenschaft für dieses Element hat.\n\nWerte sind Zeichenfolgen. Datentyp, Einschränkungen usw. sind von den Personen oder Tools zu handhaben, die die Werte verwalten.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Wert, den eine zusätzliche Eigenschaft für dieses Element hat.\n\nWerte sind Zeichenfolgen. Datentyp, Einschränkungen usw. sind von den Personen oder Tools zu handhaben, die die Werte verwalten."
     },
     {
       "elementId": "A31",
       "name": "Application level",
       "parentId": "#/Entities/E14",
-      "description": "Level to which a business rule is applied Value -> only 1 value is affected Tuple -> multiple values of a tuple are affected (start < end) Entity -> multiple tuples (rows) are affected (count, unique,...) DB -> multiple attributes of multiple entities (tables) are affected",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Level to which a business rule is applied Value -> only 1 value is affected Tuple -> multiple values of a tuple are affected (start < end) Entity -> multiple tuples (rows) are affected (count, unique,...) DB -> multiple attributes of multiple entities (tables) are affected"
     },
     {
       "elementId": "A32",
       "name": "Description",
       "parentId": "#/Entities/E14",
-      "description": "Description, explanation of the rule",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Description, explanation of the rule"
     },
     {
       "elementId": "A33",
       "name": "Error message",
       "parentId": "#/Entities/E14",
-      "description": "Message that is displayed when the rule is violated.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Message that is displayed when the rule is violated."
     },
     {
       "elementId": "A34",
       "name": "Name",
       "parentId": "#/Entities/E14",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A35",
       "name": "Rule",
       "parentId": "#/Entities/E14",
+      "mandatory": true,
       "description": "Rule that constrain values based on complex relationships (multiple entities, attributes, relationships). The rule can contain objects to which the rule is linked:  (ENTI)entityname (ATTR)entityname.attributename (DOMA)value range name (DEVA)value_range_name.default_value",
       "examples": [
         "calculatePrice(item.price,country.name)",
         "Item.Volume := Item.Height * Item.Width * Item.Depth"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A36",
       "name": "Rule effect",
       "parentId": "#/Entities/E14",
-      "description": "What does the rule caise  Warning Information Log entry Prevent action Save calculated value  Can be captured directly as a formula, call, code snippet.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "What does the rule caise  Warning Information Log entry Prevent action Save calculated value  Can be captured directly as a formula, call, code snippet."
     },
     {
       "elementId": "A37",
       "name": "Rule Type",
       "parentId": "#/Entities/E14",
-      "description": "indicates what it is examples:  CHECK CALCUALTE PROCESS trigger",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "indicates what it is examples:  CHECK CALCUALTE PROCESS trigger"
     },
     {
       "elementId": "A73",
       "name": "Beschreibung",
       "parentId": "#/Entities/E15",
+      "mandatory": false,
       "description": "Begründung, Erläuterung, Quellen, Konsequenzen für diese Geschäftsregel.",
       "examples": [
         "Gemäss Vorgaben ISO-xxxx",
         "According to Swiss customs tariff 2310.1900"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A74",
       "name": "Regel",
       "parentId": "#/Entities/E15",
+      "mandatory": true,
       "description": "Regel die beschreibt, wie die verknüpften Elemente voneinander abhängen.",
       "examples": [
         "Endedatum >= Startdatum",
         "A customer may have a maximum of 10 outstanding invoices."
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A90",
       "name": "Beschreibung",
       "parentId": "#/Entities/E16",
-      "description": "Grund, Gruppierunsaspekt für diese Kategorie.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Grund, Gruppierunsaspekt für diese Kategorie."
     },
     {
       "elementId": "A91",
       "name": "Name",
       "parentId": "#/Entities/E16",
+      "mandatory": true,
       "description": "Bezeichung der Kategorie, eindeutig innerhalb der Vater-Kategorie.",
       "examples": [
         "HR",
         "procurement",
         "Products",
         "Sales"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A110",
       "name": "ist hauptsubtyp",
       "parentId": "#/Entities/E17",
-      "description": "Suptypen sind exklusive Rollen. D.h. der Supertyp kann gleichzeitig nur 1 der Subtypen sein.\n\nDieses Flag zeigt an, dass dies eine grundlegende Super-Sub-Typ Beziehung ist, die oft auch als Enitäts-Kästchen innerhalb eines Entitätskästchtens angezeigt wird.",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Suptypen sind exklusive Rollen. D.h. der Supertyp kann gleichzeitig nur 1 der Subtypen sein.\n\nDieses Flag zeigt an, dass dies eine grundlegende Super-Sub-Typ Beziehung ist, die oft auch als Enitäts-Kästchen innerhalb eines Entitätskästchtens angezeigt wird."
     },
     {
       "elementId": "A76",
       "name": "Beschreibung",
       "parentId": "#/Entities/E20",
-      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Informationsmodells."
     },
     {
       "elementId": "A77",
       "name": "Hauptsprache",
       "parentId": "#/Entities/E20",
-      "description": "Sprache in der dieses Modell ursprünglich beschrieben ist.\n\nIm Zweifelsfall gilt immer die Beschreibung/Definition der Hauptsprache.\n\nDient als Standardsprache in mehrsprachigen Zeichenfolgen, wenn für eine Sprache keine Übersetzung vorhanden ist..",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Sprache in der dieses Modell ursprünglich beschrieben ist.\n\nIm Zweifelsfall gilt immer die Beschreibung/Definition der Hauptsprache.\n\nDient als Standardsprache in mehrsprachigen Zeichenfolgen, wenn für eine Sprache keine Übersetzung vorhanden ist.."
     },
     {
       "elementId": "A78",
       "name": "Name",
       "parentId": "#/Entities/E20",
+      "mandatory": true,
       "description": "Name des Modells, eindeutig in der Zielumgebung (Firma, Organisation, Fachbereich...)",
       "examples": [
         "Informationsmodell foryouandyourcustomers",
         "Battery Pass Model"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A79",
       "name": "Sprachen",
       "parentId": "#/Entities/E20",
-      "description": "Liste der Sprachen, in die Modelltextelemente übersetzt werden können. (excl. Hauptsprache)\n\nMussfelder müssen mindestens in der Hauptsprache einen Wert haben. Fehlt eine Übersetzung in eine der Sprachen, gilt als Default-Wert der Wert in der Hauptsprache.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Liste der Sprachen, in die Modelltextelemente übersetzt werden können. (excl. Hauptsprache)\n\nMussfelder müssen mindestens in der Hauptsprache einen Wert haben. Fehlt eine Übersetzung in eine der Sprachen, gilt als Default-Wert der Wert in der Hauptsprache."
     },
     {
       "elementId": "A80",
       "name": "Version",
       "parentId": "#/Entities/E20",
+      "mandatory": false,
       "description": "Versionsnummer des in dieser Dokumentation dokumentierten Informationsmodells.",
       "examples": [
         "1.0",
         "0.9"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A81",
       "name": "Zielumgebung",
       "parentId": "#/Entities/E20",
+      "mandatory": false,
       "description": "Die Zielumgebung (auch als Wirkungswelt bezeichnet) ist die Gemeinschaft (Gruppe von Personen), die mithilfe der im Informationsmodell beschriebenen, genau definierten Sprache miteinander kommunizieren und zusammenarbeiten möchte, sollte oder muss.",
       "examples": [
         "Firma GutesProdukt",
         "Association of Swiss Energy Suppliers"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A25",
       "name": "Assoziation",
       "parentId": "#/Entities/E22",
+      "mandatory": false,
       "examples": [
         "gekauft",
         "liegt auf",
         "enthält",
         "enthalten in"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A26",
       "name": "Beispiel",
       "parentId": "#/Entities/E22",
+      "mandatory": false,
       "examples": [
         "Ein Kunde kauft optional mehrere Produkte",
         "Ein Planet umkeist  zwingend einen Stern",
         "Ein Mond umkrest zwingend entweder einen Planeten oder einen Asteroiden"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A27",
       "name": "ist historisiert",
       "parentId": "#/Entities/E22",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A28",
       "name": "ist obligatorisch",
       "parentId": "#/Entities/E22",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A29",
       "name": "Kardinalität",
       "parentId": "#/Entities/E22",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A72",
       "name": "Nummer",
       "parentId": "#/Entities/E23",
-      "description": "Nummer zur Unterscheidung mehrerer exklusiver Beziehungsgruppen innerhalb einer Entität.  Sie zu einer exklusiven Beziehungsgruppe machen",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Nummer zur Unterscheidung mehrerer exklusiver Beziehungsgruppen innerhalb einer Entität.  Sie zu einer exklusiven Beziehungsgruppe machen"
     },
     {
       "elementId": "A10",
       "name": "Anzeigename",
       "parentId": "#/Entities/E25",
+      "mandatory": false,
       "description": "Möglicherweise übersetzter Name eines Attributs für die Anzeige auf Bildschirmmasken und in umgangssprachlich formulierten Dokumenten.\n\nBedeutung: siehe auch beim Attribut *Name* in dieser Entität.\n\nMuss innerhalb der Entität für jede Sprache eindeutig sein.",
       "examples": [
         "Kundennummer",
         "Product name"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A11",
       "name": "Anzeigereihenfolge",
       "parentId": "#/Entities/E25",
+      "mandatory": false,
       "description": "Reihenfolge der Darstellungs dieses Attributs innerhalb der Entität.\nSortiert nach fachlichen Aspekten (Wichtigkeit, Zusammengehörigkeit) mit dem Zweck der einfacheren Lesbarkeit.",
       "examples": [
         "1",
         "99"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A12",
       "name": "Beispiel",
       "parentId": "#/Entities/E25",
-      "description": "Beispielwerte für ein Attribut. In der Regel 1–2 Werte als Beispiele aus der realen Welt . \n\nSie helfen dabei, ein Attribut besser zu verstehen und mit bestehendem Wissen zu verknüpfen.\n\nBeispielwerte sollten wiederholt  oder über mehrere Elemente hinweg verknüpft werden (Entität, Attribut, Beziehung usw.). Auf diese Weise lassen sich konkrete *Geschichten* bilden.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beispielwerte für ein Attribut. In der Regel 1–2 Werte als Beispiele aus der realen Welt . \n\nSie helfen dabei, ein Attribut besser zu verstehen und mit bestehendem Wissen zu verknüpfen.\n\nBeispielwerte sollten wiederholt  oder über mehrere Elemente hinweg verknüpft werden (Entität, Attribut, Beziehung usw.). Auf diese Weise lassen sich konkrete *Geschichten* bilden."
     },
     {
       "elementId": "A13",
       "name": "Beschreibung",
       "parentId": "#/Entities/E25",
-      "description": "Erläuterung der Verwendung, Bedeutung die ein Wert dieses Attributs über die Entität macht.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Erläuterung der Verwendung, Bedeutung die ein Wert dieses Attributs über die Entität macht."
     },
     {
       "elementId": "A14",
       "name": "ist abgeleitet",
       "parentId": "#/Entities/E25",
-      "description": "Das Attribut ist Werten anderer Attribute in diesem Informationsmodell abgeleitet.\nEs repräsentiert keinen orginialen Wert und sollte demnach auch nicht manuell verändert werden können.\n\nFür die Vollständigkeit muss ein abgeleitetes Attribut in einer Transformation (die die Ableitungsregel definiert) als Ziel vorkommen.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Das Attribut ist Werten anderer Attribute in diesem Informationsmodell abgeleitet.\nEs repräsentiert keinen orginialen Wert und sollte demnach auch nicht manuell verändert werden können.\n\nFür die Vollständigkeit muss ein abgeleitetes Attribut in einer Transformation (die die Ableitungsregel definiert) als Ziel vorkommen."
     },
     {
       "elementId": "A15",
       "name": "ist deskriptiv",
       "parentId": "#/Entities/E25",
-      "description": "Das Attribut charakterisiert diese Entität bzw. dieses Gruppenattribut und ist wichtig für deren Verständnis.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Das Attribut charakterisiert diese Entität bzw. dieses Gruppenattribut und ist wichtig für deren Verständnis."
     },
     {
       "elementId": "A16",
       "name": "ist historisiert",
       "parentId": "#/Entities/E25",
-      "description": "Indikator, der angibt, ob Werte dieses Attributs historisiert werden. D.h. ob die Änderungsgeschichte (alte Werte + Zeitpunkt der Änderung) aus fachlicher Sicht nachgeführt und in der fachlichen Applikation angeboten wird.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Indikator, der angibt, ob Werte dieses Attributs historisiert werden. D.h. ob die Änderungsgeschichte (alte Werte + Zeitpunkt der Änderung) aus fachlicher Sicht nachgeführt und in der fachlichen Applikation angeboten wird."
     },
     {
       "elementId": "A17",
       "name": "ist mehrsprachig",
       "parentId": "#/Entities/E25",
-      "description": "Indikator, der angibt, ob der Wert des Attributs in mehreren Sprachen verwaltet werden soll.\n\nNur möglich für textbasierte Attribute.\n\nSemantisch ist es **ein** Wert. Das bedeutet, auch wenn er in verschiedenen Sprachen ausgedrückt werden kann, muss er immer dasselbe bedeuten.\n\nFalls ein ein Schlüsselattribut mehrsprachig sein kann, muss die Eindeutigkeit für jede Sprache garantiert werden.\n\nWie viele oder welche Sprachen es sind, ist nicht spezifiziert.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Indikator, der angibt, ob der Wert des Attributs in mehreren Sprachen verwaltet werden soll.\n\nNur möglich für textbasierte Attribute.\n\nSemantisch ist es **ein** Wert. Das bedeutet, auch wenn er in verschiedenen Sprachen ausgedrückt werden kann, muss er immer dasselbe bedeuten.\n\nFalls ein ein Schlüsselattribut mehrsprachig sein kann, muss die Eindeutigkeit für jede Sprache garantiert werden.\n\nWie viele oder welche Sprachen es sind, ist nicht spezifiziert."
     },
     {
       "elementId": "A18",
       "name": "ist obligatorisch",
       "parentId": "#/Entities/E25",
-      "description": "Indikator ob dieses Attribut einen Wert haben muss (*true*) oder ob es leer bleiben kann (\"false*)",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Indikator ob dieses Attribut einen Wert haben muss (*true*) oder ob es leer bleiben kann (\"false*)"
     },
     {
       "elementId": "A19",
       "name": "ist verschlüsselt",
       "parentId": "#/Entities/E25",
-      "description": "Indikator, der angibt, dass Wert in der Datenspeicherung und in gewissen Kommunikationskanälen zu verschlüsseln ist.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Indikator, der angibt, dass Wert in der Datenspeicherung und in gewissen Kommunikationskanälen zu verschlüsseln ist."
     },
     {
       "elementId": "A20",
       "name": "ist wiederholt",
       "parentId": "#/Entities/E25",
-      "description": "Indikator, der angibt, ob das Attribut mehrere Werte annehmen kann. \n\nAlle Werte sind aus dem gleichen Wertebereich. Wiederholte Attributwerte haben keine definierte Reihenfolge. D.h. die Position in der Liste der Wiederholungen macht keine fachliche Aussage.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Indikator, der angibt, ob das Attribut mehrere Werte annehmen kann. \n\nAlle Werte sind aus dem gleichen Wertebereich. Wiederholte Attributwerte haben keine definierte Reihenfolge. D.h. die Position in der Liste der Wiederholungen macht keine fachliche Aussage."
     },
     {
       "elementId": "A21",
       "name": "Kurzbeschrieb",
       "parentId": "#/Entities/E25",
-      "description": "Kurze Erläuterung zur Verwendung, Handhabung und Bedeutung des Attributs, das in Benutzeroberflächen angezeigt werden soll.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Kurze Erläuterung zur Verwendung, Handhabung und Bedeutung des Attributs, das in Benutzeroberflächen angezeigt werden soll."
     },
     {
       "elementId": "A22",
       "name": "Name",
       "parentId": "#/Entities/E25",
-      "description": "Aussagekräftige Bezeichnung des Attributs in natürlicher Sprache. Sagt etwas aus über die Rolle, Verwendung oder Herkunft der Werte die das Attribut beschriebt aussagen. Der Namen sollte in der Wirkgungswelt nicht mehrdeutig belegt sein\n\nEindeutig Innerhalb der Entität. \n\n*Offizieller* Name, der in der verbalen Kommunikation und in allen Dokumenten verwendet werden soll. Typischerweise der Name in der Hauptsprache des Modells.",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Aussagekräftige Bezeichnung des Attributs in natürlicher Sprache. Sagt etwas aus über die Rolle, Verwendung oder Herkunft der Werte die das Attribut beschriebt aussagen. Der Namen sollte in der Wirkgungswelt nicht mehrdeutig belegt sein\n\nEindeutig Innerhalb der Entität. \n\n*Offizieller* Name, der in der verbalen Kommunikation und in allen Dokumenten verwendet werden soll. Typischerweise der Name in der Hauptsprache des Modells."
     },
     {
       "elementId": "A61",
       "name": "Beispiele",
       "parentId": "#/Entities/E26",
-      "description": "Beispielwerte für eine Entität. In der Regel 1–2 Werte beschreibender Attribute aus Beispielen aus der realen Welt . \n\nSie helfen dabei, eine Entität besser zu verstehen oder sie schnell in die eigene Erfahrung zu integrieren.\n\nBeispielwerte sollten wiederholt  oder über mehrere Elemente hinweg verknüpft werden (Entität, Attribut, Beziehung usw.). Auf diese Weise lassen sich konkrete „Geschichten” bilden.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beispielwerte für eine Entität. In der Regel 1–2 Werte beschreibender Attribute aus Beispielen aus der realen Welt . \n\nSie helfen dabei, eine Entität besser zu verstehen oder sie schnell in die eigene Erfahrung zu integrieren.\n\nBeispielwerte sollten wiederholt  oder über mehrere Elemente hinweg verknüpft werden (Entität, Attribut, Beziehung usw.). Auf diese Weise lassen sich konkrete „Geschichten” bilden."
     },
     {
       "elementId": "A62",
       "name": "Beschreibung",
       "parentId": "#/Entities/E26",
-      "description": "Definition, Bedeutung, Nutzen, Verwendung der Entität.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Definition, Bedeutung, Nutzen, Verwendung der Entität."
     },
     {
       "elementId": "A64",
       "name": "expected number of tuples",
       "parentId": "#/Entities/E26",
-      "description": "Order of magnitude of the number of tuples in this entity",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Order of magnitude of the number of tuples in this entity"
     },
     {
       "elementId": "A65",
       "name": "Kurzbeschrieb",
       "parentId": "#/Entities/E26",
-      "description": "Kurzer Text, der die Bedeutung und Verwendung erklärt. Wird z. B. als Tooltip in der Benutzeroberfläche verwendet.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Kurzer Text, der die Bedeutung und Verwendung erklärt. Wird z. B. als Tooltip in der Benutzeroberfläche verwendet."
     },
     {
       "elementId": "A66",
       "name": "Kurzname",
       "parentId": "#/Entities/E26",
+      "mandatory": false,
       "description": "Abgekürzter Namen für die Entität.\nVerwendet für Erwähnungen in Diagrammen, technischen Beschreibungen etc.\n\nEindeutig in diesem Informationsmodell.",
       "examples": [
         "ISBN",
@@ -1344,440 +1248,390 @@
         "B2B",
         "CustNo",
         "KdNr"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A67",
       "name": "Name",
       "parentId": "#/Entities/E26",
+      "mandatory": true,
       "description": "Name of the entity normally used in communication.",
       "examples": [
         "Verkaufsprodukt",
         "Lieferant",
         "Supplier",
         "Hersteller"
-      ],
-      "x-editor": {
-        "mandatory": true
-      }
+      ]
     },
     {
       "elementId": "A68",
       "name": "Prefix name",
       "parentId": "#/Entities/E26",
-      "description": "Abbreviated name (3-5 characters, usually capital letters) that can be used as a prefix for implementation names.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Abbreviated name (3-5 characters, usually capital letters) that can be used as a prefix for implementation names."
     },
     {
       "elementId": "A70",
       "name": "Synonyms",
       "parentId": "#/Entities/E26",
-      "description": "Name that is also used for this entity",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Name that is also used for this entity"
     },
     {
       "elementId": "A96",
       "name": "Max Wert",
       "parentId": "#/Entities/E32",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A97",
       "name": "Min Wert",
       "parentId": "#/Entities/E32",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A98",
       "name": "Nachkommastellen",
       "parentId": "#/Entities/E32",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A99",
       "name": "Rundungseinheit",
       "parentId": "#/Entities/E32",
+      "mandatory": false,
       "examples": [
         "0.5",
         "0.25",
         "1000"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A100",
       "name": "Totalstellen",
       "parentId": "#/Entities/E32",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A104",
       "name": "Beschreibung",
       "parentId": "#/Entities/E33",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A105",
       "name": "SI-Einheit",
       "parentId": "#/Entities/E33",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A106",
       "name": "Symbol",
       "parentId": "#/Entities/E33",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A116",
       "name": "Max Länge",
       "parentId": "#/Entities/E34",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A117",
       "name": "Min Länge",
       "parentId": "#/Entities/E34",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A118",
       "name": "Werteregel",
       "parentId": "#/Entities/E34",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A120",
       "name": "Anzeigetext",
       "parentId": "#/Entities/E35",
-      "description": "Textliche Darstellung eines Vorgabewertes für das UI",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Textliche Darstellung eines Vorgabewertes für das UI"
     },
     {
       "elementId": "A121",
       "name": "Beschreibung",
       "parentId": "#/Entities/E35",
-      "description": "Langtextbeschreibung eines Vorgabewertes.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Langtextbeschreibung eines Vorgabewertes."
     },
     {
       "elementId": "A122",
       "name": "Sortierreihenfolge",
       "parentId": "#/Entities/E35",
-      "description": "Reihenfolge für die Anzeige der Vorgabewerte.\nMuss nicht unique sein.\nLeer->wird an den Schluss der Liste sortiert.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Reihenfolge für die Anzeige der Vorgabewerte.\nMuss nicht unique sein.\nLeer->wird an den Schluss der Liste sortiert."
     },
     {
       "elementId": "A123",
       "name": "Wert",
       "parentId": "#/Entities/E35",
-      "description": "Datenbankwert in der Werteliste. Eindeutig in der Liste",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Datenbankwert in der Werteliste. Eindeutig in der Liste"
     },
     {
       "elementId": "A124",
       "name": "Beispiel",
       "parentId": "#/Entities/E36",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A125",
       "name": "Beschreibung",
       "parentId": "#/Entities/E36",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A126",
       "name": "Name",
       "parentId": "#/Entities/E36",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A127",
       "name": "Granularität",
       "parentId": "#/Entities/E38",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A128",
       "name": "Max Zeitpunkt",
       "parentId": "#/Entities/E38",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A129",
       "name": "Min Zeitpunkt",
       "parentId": "#/Entities/E38",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A1",
       "name": "Typ",
       "parentId": "#/Entities/E39",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A57",
       "name": "Bedingung von-zu",
       "parentId": "#/Entities/E40",
-      "description": "Beschreibung der Bedingung(en) die ein Auslösen der Transformation von-zu ermöglichen/verbieten.\n\nKann eine Wertekombination sein , die auslöst bzw. die Auslösung verhindert\nKann ein Zeitereignis sein (täglich um 01:00)\nKann ein Event sein, dass von Prozessen oder Bedienern kommt.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung der Bedingung(en) die ein Auslösen der Transformation von-zu ermöglichen/verbieten.\n\nKann eine Wertekombination sein , die auslöst bzw. die Auslösung verhindert\nKann ein Zeitereignis sein (täglich um 01:00)\nKann ein Event sein, dass von Prozessen oder Bedienern kommt."
     },
     {
       "elementId": "A58",
       "name": "Bedingung zu-von",
       "parentId": "#/Entities/E40",
-      "description": "Beschreibung der Bedingung(en) die ein Auslösen der Transformation zu-von ermöglichen/verbieten.\n\nKann eine Wertekombination sein , die auslöst bzw. die Auslösung verhindert\nKann ein Zeitereignis sein (täglich um 01:00)\nKann ein Event sein, dass von Prozessen oder Bedienern kommt.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung der Bedingung(en) die ein Auslösen der Transformation zu-von ermöglichen/verbieten.\n\nKann eine Wertekombination sein , die auslöst bzw. die Auslösung verhindert\nKann ein Zeitereignis sein (täglich um 01:00)\nKann ein Event sein, dass von Prozessen oder Bedienern kommt."
     },
     {
       "elementId": "A59",
       "name": "Transformationsregel von-zu",
       "parentId": "#/Entities/E40",
-      "description": "Beschreibung der Regel in möglichst unmissverständlicher Form um von den Quell Datenpunkten die Ziel Datenpunkte berechnen zu können.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung der Regel in möglichst unmissverständlicher Form um von den Quell Datenpunkten die Ziel Datenpunkte berechnen zu können."
     },
     {
       "elementId": "A60",
       "name": "Transformationsregel zu-von",
       "parentId": "#/Entities/E40",
-      "description": "Beschreibung der Regel in möglichst unmissverständlicher Form um von den Quell Datenpunkten die Ziel Datenpunkte berechnen zu können.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Beschreibung der Regel in möglichst unmissverständlicher Form um von den Quell Datenpunkten die Ziel Datenpunkte berechnen zu können."
     },
     {
       "elementId": "A2",
       "name": "Applikation Typ",
       "parentId": "#/Entities/E41",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A3",
       "name": "Betriebssystem",
       "parentId": "#/Entities/E42",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A4",
       "name": "Virtuell (J/N)",
       "parentId": "#/Entities/E42",
-      "description": "Ist dies eine physische Maschine oder ein virtuelle?\n\nVirtuelle können einen Link zu einem anderen (normalerweise Hardware)Server haben",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Ist dies eine physische Maschine oder ein virtuelle?\n\nVirtuelle können einen Link zu einem anderen (normalerweise Hardware)Server haben"
     },
     {
       "elementId": "A82",
       "name": "Betriebssystem",
       "parentId": "#/Entities/E46",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A83",
       "name": "Character set",
       "parentId": "#/Entities/E46",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A84",
       "name": "Sicherheitszone",
       "parentId": "#/Entities/E46",
-      "description": "Ist dies eine physische Maschine oder ein virtuelle?\n\nVirtuelle können einen Link zu einem anderen (normalerweise Hardware)Server haben",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Ist dies eine physische Maschine oder ein virtuelle?\n\nVirtuelle können einen Link zu einem anderen (normalerweise Hardware)Server haben"
     },
     {
       "elementId": "A85",
       "name": "Virtuell (J/N)",
       "parentId": "#/Entities/E46",
-      "description": "Ist dies eine physische Maschine oder ein virtuelle?\n\nVirtuelle können einen Link zu einem anderen (normalerweise Hardware)Server haben",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Ist dies eine physische Maschine oder ein virtuelle?\n\nVirtuelle können einen Link zu einem anderen (normalerweise Hardware)Server haben"
     },
     {
       "elementId": "A86",
       "name": "Intern",
       "parentId": "#/Entities/E47",
-      "description": "Das IT-System liegt innerhalb der Unternehmens-Hoheit.&#x20;",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Das IT-System liegt innerhalb der Unternehmens-Hoheit.&#x20;"
     },
     {
       "elementId": "A87",
       "name": "Name",
       "parentId": "#/Entities/E47",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A88",
       "name": "Schutzbedarf",
       "parentId": "#/Entities/E47",
-      "description": "Welchen Schutz vor Missbrauch oder Verlust benötigt dieses System.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Welchen Schutz vor Missbrauch oder Verlust benötigt dieses System."
     },
     {
       "elementId": "A89",
       "name": "Zweck",
       "parentId": "#/Entities/E47",
-      "description": "Zweck, Funktionalität dieses Systems",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Zweck, Funktionalität dieses Systems"
     },
     {
       "elementId": "A111",
       "name": "Auslöseart",
       "parentId": "#/Entities/E49",
-      "description": "Data is transferred manually (copy-paste, file transfer)",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true,
+      "description": "Data is transferred manually (copy-paste, file transfer)"
     },
     {
       "elementId": "A112",
       "name": "Beschreibung",
       "parentId": "#/Entities/E49",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A113",
       "name": "Name",
       "parentId": "#/Entities/E49",
-      "x-editor": {
-        "mandatory": true
-      }
+      "mandatory": true
     },
     {
       "elementId": "A114",
       "name": "Richtung",
       "parentId": "#/Entities/E49",
-      "description": "Richtung in die Daten transferiert werden (aus Sicht des besitzenden (anbietenden) IT-Systems).\n\nIN: mein System ändert sich\nOUT: andere Systeme ändern sich\nINOUT: bidirektional",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Richtung in die Daten transferiert werden (aus Sicht des besitzenden (anbietenden) IT-Systems).\n\nIN: mein System ändert sich\nOUT: andere Systeme ändern sich\nINOUT: bidirektional"
     },
     {
       "elementId": "A115",
       "name": "Synchron",
       "parentId": "#/Entities/E49",
-      "description": "Synchron: Daten werde unmittelbar nach der Änderung transferiert, ausgelöst durch die Änderung selbst bzw. pseudosyhncron durch mit einen Takt mit sehr hoher Frequenz.\n\nAsynchron: Daten werde bei bestimmten Ereignissen transferiert, ausgelöst durch einen niederfrequenten Takt (täglich, monatlich), durch einen manuelle Auslöser oder durch bestimmten Zustand.",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false,
+      "description": "Synchron: Daten werde unmittelbar nach der Änderung transferiert, ausgelöst durch die Änderung selbst bzw. pseudosyhncron durch mit einen Takt mit sehr hoher Frequenz.\n\nAsynchron: Daten werde bei bestimmten Ereignissen transferiert, ausgelöst durch einen niederfrequenten Takt (täglich, monatlich), durch einen manuelle Auslöser oder durch bestimmten Zustand."
     },
     {
       "elementId": "A75",
       "name": "Typ",
       "parentId": "#/Entities/E50",
+      "mandatory": false,
       "description": "Der Typ beschreibt, wie die Quelle auf das Ziel der Herleitung wirkt.\nsiehe Beispiele.\n\nEmpfehlung: \nlegen sie eine Auswahl von sinnvollen Herleitungstypen für ihre Umgebung fest.",
       "examples": [
         "Definiert",
         "Beschreibt",
         "Defines",
         "Restricts"
-      ],
-      "x-editor": {
-        "mandatory": false
-      }
+      ]
     },
     {
       "elementId": "A136",
       "name": "Format",
       "parentId": "#/Entities/E54",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A137",
       "name": "Schemareferenz",
       "parentId": "#/Entities/E54",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
     },
     {
       "elementId": "A138",
       "name": "Schematyp",
       "parentId": "#/Entities/E54",
-      "x-editor": {
-        "mandatory": false
-      }
+      "mandatory": false
+    },
+    {
+      "elementId": "A146",
+      "name": "interne Telefon-Nr",
+      "parentId": "#/Entities/E56",
+      "mandatory": false
+    },
+    {
+      "elementId": "A147",
+      "name": "eMail",
+      "parentId": "#/Entities/E56",
+      "mandatory": false
+    },
+    {
+      "elementId": "A148",
+      "name": "Alias",
+      "parentId": "#/Entities/E56",
+      "mandatory": false
+    },
+    {
+      "elementId": "A149",
+      "name": "Vorname",
+      "parentId": "#/Entities/E56",
+      "mandatory": false
+    },
+    {
+      "elementId": "A144",
+      "name": "eMail",
+      "parentId": "#/Entities/E58",
+      "mandatory": false
+    },
+    {
+      "elementId": "A145",
+      "name": "Telefon-Nr",
+      "parentId": "#/Entities/E58",
+      "mandatory": false
+    },
+    {
+      "elementId": "A150",
+      "name": "Rechte",
+      "parentId": "#/Entities/E59",
+      "mandatory": true,
+      "examples": [
+        "c(reate), r(read), u(pdate), d(elete), a(dmin), e(xecute)"
+      ]
+    },
+    {
+      "elementId": "A151",
+      "name": "Verantwortungstypen",
+      "parentId": "#/Entities/E60",
+      "mandatory": true
     }
   ],
   "Relations": [
@@ -2522,7 +2376,8 @@
         "entityId": "#/Entities/E16",
         "assocText": "gruppiert",
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": false,
+        "arcNumber": 1
       },
       "bwd": {
         "entityId": "#/Entities/E16",
@@ -2537,7 +2392,8 @@
         "entityId": "#/Entities/E16",
         "assocText": "gruppiert",
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": false,
+        "arcNumber": 1
       },
       "bwd": {
         "entityId": "#/Entities/E36",
@@ -2552,26 +2408,12 @@
         "entityId": "#/Entities/E16",
         "assocText": "gruppiert",
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": false,
+        "arcNumber": 1
       },
       "bwd": {
         "entityId": "#/Entities/E26",
         "assocText": "gruppiert in",
-        "cardinality": "M",
-        "mandatory": false
-      }
-    },
-    {
-      "elementId": "R59",
-      "fwd": {
-        "entityId": "#/Entities/E12",
-        "assocText": "ergänzt um",
-        "cardinality": "1",
-        "mandatory": true
-      },
-      "bwd": {
-        "entityId": "#/Entities/E9",
-        "assocText": "ergänzt",
         "cardinality": "M",
         "mandatory": false
       }
@@ -2582,7 +2424,8 @@
         "entityId": "#/Entities/E12",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 7
       },
       "bwd": {
         "entityId": "#/Entities/E16",
@@ -2597,7 +2440,8 @@
         "entityId": "#/Entities/E12",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 7
       },
       "bwd": {
         "entityId": "#/Entities/E26",
@@ -2627,7 +2471,8 @@
         "entityId": "#/Entities/E12",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 7
       },
       "bwd": {
         "entityId": "#/Entities/E36",
@@ -2642,7 +2487,8 @@
         "entityId": "#/Entities/E12",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 7
       },
       "bwd": {
         "entityId": "#/Entities/E25",
@@ -2657,7 +2503,8 @@
         "entityId": "#/Entities/E12",
         "assocText": "is",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 7
       },
       "bwd": {
         "entityId": "#/Entities/E47",
@@ -2672,7 +2519,8 @@
         "entityId": "#/Entities/E12",
         "assocText": "is",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 7
       },
       "bwd": {
         "entityId": "#/Entities/E14",
@@ -2687,7 +2535,7 @@
         "entityId": "#/Entities/E6",
         "assocText": "verantwortet",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": false
       },
       "bwd": {
         "entityId": "#/Entities/E7",
@@ -2717,7 +2565,8 @@
         "entityId": "#/Entities/E29",
         "assocText": "ist",
         "cardinality": "M",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 3
       },
       "bwd": {
         "entityId": "#/Entities/E24",
@@ -2732,7 +2581,8 @@
         "entityId": "#/Entities/E29",
         "assocText": "ist",
         "cardinality": "M",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 3
       },
       "bwd": {
         "entityId": "#/Entities/E25",
@@ -2963,62 +2813,372 @@
         "entityId": "#/Entities/E12",
         "assocText": "ist",
         "cardinality": "1",
+        "mandatory": true,
+        "arcNumber": 7
+      }
+    },
+    {
+      "elementId": "R94",
+      "fwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "ist",
+        "cardinality": "1",
+        "mandatory": true,
+        "arcNumber": 7
+      },
+      "bwd": {
+        "entityId": "#/Entities/E7",
+        "assocText": null,
+        "cardinality": "1",
         "mandatory": true
+      }
+    },
+    {
+      "elementId": "R95",
+      "fwd": {
+        "entityId": "#/Entities/E16",
+        "assocText": "gruppiert",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E7",
+        "assocText": "gruppiert in",
+        "cardinality": "M",
+        "mandatory": false,
+        "arcNumber": 5
+      }
+    },
+    {
+      "elementId": "R96",
+      "fwd": {
+        "entityId": "#/Entities/E7",
+        "assocText": "gruppiert in",
+        "cardinality": "M",
+        "mandatory": false,
+        "arcNumber": 5
+      },
+      "bwd": {
+        "entityId": "#/Entities/E7",
+        "assocText": "gruppiert",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R97",
+      "fwd": {
+        "entityId": "#/Entities/E16",
+        "assocText": "gruppiert",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E6",
+        "assocText": "gruppiert in",
+        "cardinality": "M",
+        "mandatory": false,
+        "arcNumber": 6
+      }
+    },
+    {
+      "elementId": "R98",
+      "fwd": {
+        "entityId": "#/Entities/E6",
+        "assocText": "unterteilt in",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E6",
+        "assocText": "unterteilt",
+        "cardinality": "M",
+        "mandatory": false,
+        "arcNumber": 6
+      }
+    },
+    {
+      "elementId": "R99",
+      "fwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "ist",
+        "cardinality": "1",
+        "mandatory": true,
+        "arcNumber": 7
+      },
+      "bwd": {
+        "entityId": "#/Entities/E6",
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": true
+      }
+    },
+    {
+      "elementId": "R100",
+      "fwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "ist",
+        "cardinality": "1",
+        "mandatory": true,
+        "arcNumber": 7
+      },
+      "bwd": {
+        "entityId": "#/Entities/E55",
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": true
+      }
+    },
+    {
+      "elementId": "R101",
+      "fwd": {
+        "entityId": "#/Entities/E55",
+        "assocText": "umfasst",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E55",
+        "assocText": "vergeben an",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R102",
+      "fwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "ist",
+        "cardinality": "1",
+        "mandatory": true,
+        "arcNumber": 7
+      },
+      "bwd": {
+        "entityId": "#/Entities/E56",
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": true
+      }
+    },
+    {
+      "elementId": "R103",
+      "fwd": {
+        "entityId": "#/Entities/E57",
+        "assocText": "unterteilt in",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E57",
+        "assocText": "unterteilt",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R104",
+      "fwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "ist",
+        "cardinality": "1",
+        "mandatory": true,
+        "arcNumber": 7
+      },
+      "bwd": {
+        "entityId": "#/Entities/E57",
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": true
+      }
+    },
+    {
+      "elementId": "R105",
+      "fwd": {
+        "entityId": "#/Entities/E56",
+        "assocText": "arbeitet in",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E57",
+        "assocText": "beschäftigt",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R106",
+      "fwd": {
+        "entityId": "#/Entities/E56",
+        "assocText": "hat",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E55",
+        "assocText": "vergeben an",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R107",
+      "fwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "ist",
+        "cardinality": "1",
+        "mandatory": true,
+        "arcNumber": 7
+      },
+      "bwd": {
+        "entityId": "#/Entities/E58",
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": true
+      }
+    },
+    {
+      "elementId": "R108",
+      "fwd": {
+        "entityId": "#/Entities/E58",
+        "assocText": "hat",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E55",
+        "assocText": "vergeben an",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R110",
+      "fwd": {
+        "entityId": "#/Entities/E58",
+        "assocText": "berichtet an",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E58",
+        "assocText": "führt",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R111",
+      "fwd": {
+        "entityId": "#/Entities/E56",
+        "assocText": "hält",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entityId": "#/Entities/E58",
+        "assocText": "gehalten von",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R112",
+      "fwd": {
+        "entityId": "#/Entities/E59",
+        "assocText": "erteilt an",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entityId": "#/Entities/E55",
+        "assocText": "verfügt über",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R113",
+      "fwd": {
+        "entityId": "#/Entities/E59",
+        "assocText": "ist für",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "freigegeben über",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R114",
+      "fwd": {
+        "entityId": "#/Entities/E60",
+        "assocText": "gilt für",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "verantwortet durch",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R115",
+      "fwd": {
+        "entityId": "#/Entities/E60",
+        "assocText": "zugeteilt zu",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entityId": "#/Entities/E61",
+        "assocText": "hat inne",
+        "cardinality": "1",
+        "mandatory": false
       }
     }
   ],
   "Categories": [
     {
-      "id": "c_s3czcz1",
+      "elementId": "c_s3czcz1",
       "name": "Informationsmodell",
-      "description": "",
-      "color": "#3ECDBC"
+      "additionalProps": [
+        {
+          "color": "3ECDBC"
+        }
+      ]
     },
     {
-      "id": "c_ma5qw71",
+      "elementId": "c_ma5qw71",
       "name": "Metamodell",
-      "description": "",
-      "color": "#F79724"
+      "additionalProps": [
+        {
+          "color": "F79724"
+        }
+      ]
     },
     {
-      "id": "c_c0xy0h6",
+      "elementId": "c_c0xy0h6",
       "name": "Modell Verwaltung",
-      "description": "",
-      "color": "#c4c7f2"
-    }
-  ],
-  "Arcs": [
-    {
-      "elementId": "X1",
-      "no": 1,
-      "entityId": "#/Entities/E16",
-      "relations": [
-        "#/Relations/R56",
-        "#/Relations/R57",
-        "#/Relations/R58"
+      "additionalProps": [
+        {
+          "color": "C4C7F2"
+        }
       ]
     },
     {
-      "elementId": "X2",
-      "no": 2,
-      "entityId": "#/Entities/E12",
-      "relations": [
-        "#/Relations/R60",
-        "#/Relations/R61",
-        "#/Relations/R63",
-        "#/Relations/R64",
-        "#/Relations/R65",
-        "#/Relations/R66",
-        "#/Relations/R93"
-      ]
-    },
-    {
-      "elementId": "X3",
-      "no": 3,
-      "entityId": "#/Entities/E29",
-      "relations": [
-        "#/Relations/R69",
-        "#/Relations/R70"
+      "elementId": "c_uppsztl",
+      "name": "Organisation",
+      "description": "Personen, Rollen, Jobs",
+      "additionalProps": [
+        {
+          "color": "FCCB30"
+        }
       ]
     }
   ],
@@ -3028,7 +3188,7 @@
       "name": "Gesamtmodell",
       "scope": "all",
       "view": {
-        "attributes": "none",
+        "attributes": "all",
         "examples": true
       },
       "nodes": [
@@ -3036,64 +3196,57 @@
           "ref": "#/Entities/E1",
           "x": 40,
           "y": 40,
-          "w": 219,
-          "h": 42
+          "w": 320,
+          "h": 141
         },
         {
           "ref": "#/Entities/E2",
           "x": 260,
           "y": 40,
-          "w": 198,
-          "h": 42
+          "w": 320,
+          "h": 141
         },
         {
           "ref": "#/Entities/E3",
           "x": 530,
           "y": -198,
-          "w": 198,
-          "h": 42
+          "w": 320,
+          "h": 160
         },
         {
           "ref": "#/Entities/E4",
           "x": 700,
           "y": 40,
-          "w": 198,
-          "h": 42
+          "w": 320,
+          "h": 122
         },
         {
           "ref": "#/Entities/E5",
           "x": 920,
           "y": 40,
-          "w": 198,
-          "h": 42
+          "w": 320,
+          "h": 122
         },
         {
           "ref": "#/Entities/E6",
           "x": 1140,
           "y": 40,
           "w": 226,
-          "h": 64
+          "h": 121
         },
         {
           "ref": "#/Entities/E7",
           "x": 1360,
           "y": 40,
           "w": 198,
-          "h": 42
+          "h": 103
         },
         {
           "ref": "#/Entities/E8",
           "x": 1599,
           "y": 134,
           "w": 198,
-          "h": 42
-        },
-        {
-          "ref": "#/Entities/E9",
-          "x": -57,
-          "y": 249,
-          "w": 320,
-          "h": 42
+          "h": 65
         },
         {
           "ref": "#/Entities/E10",
@@ -3113,43 +3266,43 @@
           "ref": "#/Entities/E12",
           "x": 696,
           "y": 814,
-          "w": 198,
-          "h": 42
+          "w": 204,
+          "h": 236
         },
         {
           "ref": "#/Entities/E13",
           "x": 872,
           "y": 1000,
           "w": 320,
-          "h": 64
+          "h": 102
         },
         {
           "ref": "#/Entities/E14",
           "x": 451,
           "y": 211,
-          "w": 198,
-          "h": 42
+          "w": 320,
+          "h": 179
         },
         {
           "ref": "#/Entities/E15",
           "x": 186,
           "y": 1376,
           "w": 320,
-          "h": 64
+          "h": 102
         },
         {
           "ref": "#/Entities/E16",
           "x": 1398,
           "y": 1237,
-          "w": 214,
-          "h": 64
+          "w": 287,
+          "h": 102
         },
         {
           "ref": "#/Entities/E17",
           "x": 231,
           "y": 2155,
           "w": 320,
-          "h": 64,
+          "h": 83,
           "nested": {
             "x": 6,
             "y": 54
@@ -3158,7 +3311,7 @@
         {
           "ref": "#/Entities/E18",
           "x": 1229,
-          "y": 1787,
+          "y": 1844,
           "w": 320,
           "h": 64,
           "nested": {
@@ -3182,7 +3335,7 @@
           "x": 828,
           "y": 1127,
           "w": 320,
-          "h": 64
+          "h": 178
         },
         {
           "ref": "#/Entities/E21",
@@ -3196,14 +3349,14 @@
           "x": 206,
           "y": 1750,
           "w": 320,
-          "h": 64
+          "h": 159
         },
         {
           "ref": "#/Entities/E23",
           "x": 346,
           "y": 1594,
           "w": 320,
-          "h": 64
+          "h": 83
         },
         {
           "ref": "#/Entities/E24",
@@ -3221,14 +3374,14 @@
           "x": 773,
           "y": 1800,
           "w": 346,
-          "h": 185
+          "h": 432
         },
         {
           "ref": "#/Entities/E26",
           "x": 829,
           "y": 1443,
           "w": 320,
-          "h": 64
+          "h": 216
         },
         {
           "ref": "#/Entities/E27",
@@ -3240,7 +3393,7 @@
         {
           "ref": "#/Entities/E28",
           "x": 787,
-          "y": 1874,
+          "y": 2121,
           "w": 268,
           "h": 64,
           "nested": {
@@ -3258,7 +3411,7 @@
         {
           "ref": "#/Entities/E30",
           "x": 1461,
-          "y": 1676,
+          "y": 1733,
           "w": 198,
           "h": 42,
           "nested": {
@@ -3269,7 +3422,7 @@
         {
           "ref": "#/Entities/E31",
           "x": 1464,
-          "y": 1732,
+          "y": 1789,
           "w": 198,
           "h": 42,
           "nested": {
@@ -3280,9 +3433,9 @@
         {
           "ref": "#/Entities/E32",
           "x": 1451,
-          "y": 1512,
-          "w": 227,
-          "h": 42,
+          "y": 1569,
+          "w": 259,
+          "h": 141,
           "nested": {
             "x": 225,
             "y": 0
@@ -3293,14 +3446,14 @@
           "x": 1847,
           "y": 1558,
           "w": 202,
-          "h": 42
+          "h": 103
         },
         {
           "ref": "#/Entities/E34",
           "x": 1226,
-          "y": 1512,
+          "y": 1569,
           "w": 320,
-          "h": 64,
+          "h": 121,
           "nested": {
             "x": 0,
             "y": 0
@@ -3311,19 +3464,19 @@
           "x": 1624,
           "y": 1948,
           "w": 256,
-          "h": 64
+          "h": 140
         },
         {
           "ref": "#/Entities/E36",
           "x": 1212,
           "y": 1438,
-          "w": 480,
-          "h": 505
+          "w": 512,
+          "h": 619
         },
         {
           "ref": "#/Entities/E37",
           "x": 1464,
-          "y": 1785,
+          "y": 1842,
           "w": 198,
           "h": 42,
           "nested": {
@@ -3334,9 +3487,9 @@
         {
           "ref": "#/Entities/E38",
           "x": 1228,
-          "y": 1649,
+          "y": 1706,
           "w": 211,
-          "h": 42,
+          "h": 103,
           "nested": {
             "x": 2,
             "y": 137
@@ -3347,28 +3500,28 @@
           "x": 1178,
           "y": 530,
           "w": 219,
-          "h": 42
+          "h": 65
         },
         {
           "ref": "#/Entities/E40",
           "x": 1710,
           "y": 524,
-          "w": 198,
-          "h": 42
+          "w": 231,
+          "h": 122
         },
         {
           "ref": "#/Entities/E41",
           "x": 65,
           "y": 389,
           "w": 280,
-          "h": 64
+          "h": 83
         },
         {
           "ref": "#/Entities/E42",
           "x": 296,
           "y": 402,
           "w": 198,
-          "h": 42
+          "h": 84
         },
         {
           "ref": "#/Entities/E43",
@@ -3396,14 +3549,14 @@
           "x": 1514,
           "y": 305,
           "w": 320,
-          "h": 64
+          "h": 140
         },
         {
           "ref": "#/Entities/E47",
           "x": 1265,
           "y": 651,
           "w": 198,
-          "h": 42
+          "h": 122
         },
         {
           "ref": "#/Entities/E48",
@@ -3417,14 +3570,14 @@
           "x": 123,
           "y": 524,
           "w": 198,
-          "h": 42
+          "h": 141
         },
         {
           "ref": "#/Entities/E50",
           "x": 503,
           "y": 651,
-          "w": 198,
-          "h": 42
+          "w": 320,
+          "h": 65
         },
         {
           "ref": "#/Entities/E51",
@@ -3443,7 +3596,7 @@
         {
           "ref": "#/Entities/E53",
           "x": 787,
-          "y": 1929,
+          "y": 2176,
           "w": 202,
           "h": 42,
           "nested": {
@@ -3454,9 +3607,58 @@
         {
           "ref": "#/Entities/E54",
           "x": 1226,
-          "y": 1865,
+          "y": 1922,
           "w": 220,
+          "h": 121
+        },
+        {
+          "ref": "#/Entities/E55",
+          "x": 60,
+          "y": 2310,
+          "w": 226,
           "h": 64
+        },
+        {
+          "ref": "#/Entities/E56",
+          "x": 1034,
+          "y": 2604,
+          "w": 198,
+          "h": 122
+        },
+        {
+          "ref": "#/Entities/E57",
+          "x": 1246,
+          "y": 2604,
+          "w": 198,
+          "h": 42
+        },
+        {
+          "ref": "#/Entities/E58",
+          "x": 1458,
+          "y": 2604,
+          "w": 274,
+          "h": 102
+        },
+        {
+          "ref": "#/Entities/E59",
+          "x": 60,
+          "y": 2552,
+          "w": 320,
+          "h": 83
+        },
+        {
+          "ref": "#/Entities/E60",
+          "x": 540,
+          "y": 2552,
+          "w": 198,
+          "h": 83
+        },
+        {
+          "ref": "#/Entities/E61",
+          "x": 1020,
+          "y": 2552,
+          "w": 726,
+          "h": 188
         }
       ],
       "edges": [
@@ -3464,42 +3666,42 @@
           "ref": "#/Relations/R1",
           "anchorFwd": {
             "side": "E",
-            "pos": 37.5,
+            "pos": 43.6,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 64.3,
+            "pos": 54.3,
             "auto": true
           },
           "labelFwd": {
             "x": 365,
-            "y": 404
+            "y": 416
           },
           "labelBwd": {
             "x": 1494,
-            "y": 363
+            "y": 398
           }
         },
         {
           "ref": "#/Relations/R2",
           "anchorFwd": {
             "side": "E",
-            "pos": 17.7,
+            "pos": 23.7,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 84.8,
+            "pos": 86.7,
             "auto": true
           },
           "labelFwd": {
             "x": 365,
-            "y": 389
+            "y": 398
           },
           "labelBwd": {
             "x": 1257,
-            "y": 282
+            "y": 283
           }
         },
         {
@@ -3520,35 +3722,35 @@
           },
           "labelBwd": {
             "x": 504,
-            "y": 413
+            "y": 424
           }
         },
         {
           "ref": "#/Relations/R4",
           "anchorFwd": {
             "side": "W",
-            "pos": 37.2,
+            "pos": 41.9,
             "auto": true
           },
           "anchorBwd": {
             "side": "E",
-            "pos": 61.2,
+            "pos": 55.5,
             "auto": true
           },
           "labelFwd": {
             "x": 533,
-            "y": 430
+            "y": 433
           },
           "labelBwd": {
             "x": 365,
-            "y": 445
+            "y": 452
           }
         },
         {
           "ref": "#/Relations/R8",
           "anchorFwd": {
             "side": "N",
-            "pos": 49.8,
+            "pos": 49.7,
             "auto": true
           },
           "anchorBwd": {
@@ -3561,7 +3763,7 @@
           },
           "labelBwd": {
             "x": 416,
-            "y": 1844
+            "y": 1939
           }
         },
         {
@@ -3581,24 +3783,24 @@
           },
           "labelBwd": {
             "x": 768,
-            "y": 1473
+            "y": 1510
           }
         },
         {
           "ref": "#/Relations/R10",
           "anchorFwd": {
             "side": "S",
-            "pos": 28,
+            "pos": 14.2,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 52.1,
+            "pos": 69.7,
             "auto": true
           },
           "labelFwd": {
-            "x": 611,
-            "y": -151
+            "x": 600,
+            "y": -33
           }
         },
         {
@@ -3636,49 +3838,49 @@
             "pos": 27.5
           },
           "labelFwd": {
-            "x": 639,
-            "y": -123
+            "x": 700,
+            "y": -5
           },
           "labelBwd": {
             "x": 1447,
-            "y": 1780
+            "y": 1837
           }
         },
         {
           "ref": "#/Relations/R12",
           "anchorFwd": {
-            "side": "S",
-            "pos": 28.6,
+            "side": "W",
+            "pos": 96.6,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 69.3,
+            "pos": 97.2,
             "auto": true
           },
           "labelFwd": {
-            "x": 569,
-            "y": -155
+            "x": 512,
+            "y": -43
           }
         },
         {
           "ref": "#/Relations/R13",
           "anchorFwd": {
             "side": "S",
-            "pos": 48,
+            "pos": 45.3,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 52,
+            "pos": 55.3,
             "auto": true
           },
           "labelFwd": {
-            "x": 631,
-            "y": -123
+            "x": 681,
+            "y": -5
           },
           "labelBwd": {
-            "x": 548,
+            "x": 622,
             "y": 187
           }
         },
@@ -3686,80 +3888,80 @@
           "ref": "#/Relations/R14",
           "anchorFwd": {
             "side": "N",
-            "pos": 72,
+            "pos": 82.3,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 47.9,
+            "pos": 26.7,
             "auto": true
           },
           "labelFwd": {
-            "x": 376,
+            "x": 498,
             "y": 19
           },
           "labelBwd": {
-            "x": 570,
-            "y": -127
+            "x": 560,
+            "y": -9
           }
         },
         {
           "ref": "#/Relations/R15",
           "anchorFwd": {
             "side": "E",
-            "pos": 15.7,
+            "pos": 27.7,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 86.3,
+            "pos": 60.8,
             "auto": true
           },
           "labelFwd": {
             "x": 1043,
-            "y": 421
+            "y": 427
           },
           "labelBwd": {
             "x": 1494,
-            "y": 379
+            "y": 408
           }
         },
         {
           "ref": "#/Relations/R16",
           "anchorFwd": {
             "side": "N",
-            "pos": 46.6,
+            "pos": 48,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 53.4,
+            "pos": 53.5,
             "auto": true
           },
           "labelFwd": {
-            "x": 921,
-            "y": 402
+            "x": 926,
+            "y": 401
           },
           "labelBwd": {
-            "x": 802,
-            "y": 114
+            "x": 865,
+            "y": 195
           }
         },
         {
           "ref": "#/Relations/R17",
           "anchorFwd": {
             "side": "N",
-            "pos": 56.3,
+            "pos": 59.1,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 43.7,
+            "pos": 28.5,
             "auto": true
           },
           "labelFwd": {
-            "x": 416,
-            "y": 197
+            "x": 424,
+            "y": 200
           }
         },
         {
@@ -3829,55 +4031,55 @@
           "ref": "#/Relations/R22",
           "anchorFwd": {
             "side": "N",
-            "pos": 74.8,
+            "pos": 86.7,
             "auto": true
           },
           "anchorBwd": {
-            "side": "S",
-            "pos": 25.2,
+            "side": "W",
+            "pos": 87.9,
             "auto": true
           },
           "labelFwd": {
-            "x": 450,
-            "y": 202
+            "x": 475,
+            "y": 204
           }
         },
         {
           "ref": "#/Relations/R23",
           "anchorFwd": {
             "side": "S",
-            "pos": 39.6,
+            "pos": 40.1,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 61.2,
+            "pos": 63.8,
             "auto": true
           },
           "labelFwd": {
-            "x": 358,
-            "y": 286
+            "x": 360,
+            "y": 287
           },
           "labelBwd": {
-            "x": 240,
-            "y": 372
+            "x": 247,
+            "y": 371
           }
         },
         {
           "ref": "#/Relations/R24",
           "anchorFwd": {
-            "side": "N",
-            "pos": 87.9,
+            "side": "E",
+            "pos": 3.3,
             "auto": true
           },
           "anchorBwd": {
-            "side": "S",
-            "pos": 12.1,
+            "side": "W",
+            "pos": 76,
             "auto": true
           },
           "labelFwd": {
-            "x": 477,
-            "y": 205
+            "x": 502,
+            "y": 208
           }
         },
         {
@@ -3914,75 +4116,75 @@
             "auto": true
           },
           "labelFwd": {
-            "x": 918,
-            "y": 53
+            "x": 1040,
+            "y": 93
           },
           "labelBwd": {
             "x": 900,
-            "y": 77
+            "y": 117
           }
         },
         {
           "ref": "#/Relations/R27",
           "anchorFwd": {
             "side": "N",
-            "pos": 32.6,
+            "pos": 16.1,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 67.4,
+            "pos": 94.5,
             "auto": true
           },
           "labelFwd": {
-            "x": 968,
+            "x": 954,
             "y": 22
           },
           "labelBwd": {
-            "x": 680,
-            "y": -130
+            "x": 850,
+            "y": -12
           }
         },
         {
           "ref": "#/Relations/R28",
           "anchorFwd": {
             "side": "W",
-            "pos": 31.1,
+            "pos": 38.2,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 68.1,
+            "pos": 66.1,
             "auto": true
           },
           "labelFwd": {
-            "x": 1690,
-            "y": 498
+            "x": 1691,
+            "y": 531
           },
           "labelBwd": {
-            "x": 505,
-            "y": 269
+            "x": 501,
+            "y": 270
           }
         },
         {
           "ref": "#/Relations/R29",
           "anchorFwd": {
-            "side": "N",
-            "pos": 31.9,
+            "side": "W",
+            "pos": 16.3,
             "auto": true
           },
           "anchorBwd": {
             "side": "E",
-            "pos": 68.9,
+            "pos": 74.7,
             "auto": true
           },
           "labelFwd": {
-            "x": 1754,
-            "y": 539
+            "x": 1691,
+            "y": 558
           },
           "labelBwd": {
-            "x": 435,
-            "y": 278
+            "x": 434,
+            "y": 281
           }
         },
         {
@@ -4009,11 +4211,11 @@
           },
           "labelFwd": {
             "x": 742,
-            "y": 1501
+            "y": 1610
           },
           "labelBwd": {
             "x": 685,
-            "y": 1621
+            "y": 1631
           }
         },
         {
@@ -4029,7 +4231,7 @@
           },
           "labelFwd": {
             "x": 913,
-            "y": 1531
+            "y": 1683
           },
           "labelBwd": {
             "x": 860,
@@ -4068,12 +4270,12 @@
             "pos": 83.5
           },
           "labelFwd": {
-            "x": 356,
-            "y": 1673
+            "x": 348,
+            "y": 1671
           },
           "labelBwd": {
-            "x": 517,
-            "y": 1728
+            "x": 526,
+            "y": 1748
           }
         },
         {
@@ -4094,8 +4296,8 @@
             "y": 1352
           },
           "labelBwd": {
-            "x": 619,
-            "y": -123
+            "x": 680,
+            "y": -5
           }
         },
         {
@@ -4125,11 +4327,11 @@
           },
           "labelFwd": {
             "x": 186,
-            "y": 1473
+            "y": 1511
           },
           "labelBwd": {
             "x": 745,
-            "y": 1888
+            "y": 1999
           }
         },
         {
@@ -4155,11 +4357,11 @@
           },
           "labelFwd": {
             "x": 526,
-            "y": 1386
+            "y": 1396
           },
           "labelBwd": {
             "x": 781,
-            "y": 1458
+            "y": 1484
           }
         },
         {
@@ -4193,7 +4395,7 @@
           },
           "labelFwd": {
             "x": 168,
-            "y": 1434
+            "y": 1458
           },
           "labelBwd": {
             "x": 207,
@@ -4204,42 +4406,42 @@
           "ref": "#/Relations/R39",
           "anchorFwd": {
             "side": "S",
-            "pos": 72.7,
+            "pos": 60.1,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 47.6,
+            "pos": 25.8,
             "auto": true
           },
           "labelFwd": {
-            "x": 630,
-            "y": 698
+            "x": 683,
+            "y": 746
           },
           "labelBwd": {
-            "x": 744,
-            "y": 817
+            "x": 698,
+            "y": 793
           }
         },
         {
           "ref": "#/Relations/R40",
           "anchorFwd": {
             "side": "S",
-            "pos": 52.4,
+            "pos": 50.9,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 27.3,
+            "pos": 11.3,
             "auto": true
           },
           "labelFwd": {
-            "x": 654,
-            "y": 698
+            "x": 717,
+            "y": 746
           },
           "labelBwd": {
-            "x": 766,
-            "y": 817
+            "x": 731,
+            "y": 793
           }
         },
         {
@@ -4326,18 +4528,18 @@
           },
           "labelFwd": {
             "x": 1212,
-            "y": 1163
+            "y": 1220
           },
           "labelBwd": {
             "x": 1370,
-            "y": 1243
+            "y": 1253
           }
         },
         {
           "ref": "#/Relations/R45",
           "anchorFwd": {
             "side": "S",
-            "pos": 49.6,
+            "pos": 48.8,
             "auto": true
           },
           "anchorBwd": {
@@ -4345,8 +4547,8 @@
             "pos": 46.5
           },
           "labelFwd": {
-            "x": 944,
-            "y": 1214
+            "x": 941,
+            "y": 1328
           },
           "labelBwd": {
             "x": 1005,
@@ -4376,45 +4578,45 @@
           },
           "labelFwd": {
             "x": 1066,
-            "y": 1230
+            "y": 1344
           },
           "labelBwd": {
-            "x": 1266,
+            "x": 1269,
             "y": 1414
           }
         },
         {
           "ref": "#/Relations/R47",
           "anchorFwd": {
-            "side": "S",
-            "pos": 3,
+            "side": "W",
+            "pos": 65.5,
             "auto": true
           },
           "anchorBwd": {
-            "side": "N",
-            "pos": 99.8,
+            "side": "E",
+            "pos": 18,
             "auto": true
           },
           "labelFwd": {
-            "x": 1504,
-            "y": 365
+            "x": 1494,
+            "y": 391
           }
         },
         {
           "ref": "#/Relations/R48",
           "anchorFwd": {
             "side": "W",
-            "pos": 66.8,
+            "pos": 56.2,
             "auto": true
           },
           "anchorBwd": {
             "side": "E",
-            "pos": 34.2,
+            "pos": 43.6,
             "auto": true
           },
           "labelFwd": {
             "x": 1494,
-            "y": 341
+            "y": 377
           }
         },
         {
@@ -4435,31 +4637,31 @@
           },
           "labelBwd": {
             "x": 1844,
-            "y": 321
+            "y": 340
           }
         },
         {
           "ref": "#/Relations/R50",
           "anchorFwd": {
             "side": "S",
-            "pos": 31.9,
+            "pos": 4.9,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 67.3,
+            "pos": 80.6,
             "auto": true
           },
           "labelFwd": {
-            "x": 1599,
-            "y": 371
+            "x": 1512,
+            "y": 446
           }
         },
         {
           "ref": "#/Relations/R51",
           "anchorFwd": {
             "side": "N",
-            "pos": 50.3,
+            "pos": 50.8,
             "auto": true
           },
           "anchorBwd": {
@@ -4468,76 +4670,76 @@
             "auto": true
           },
           "labelFwd": {
-            "x": 1375,
+            "x": 1376,
             "y": 627
           }
         },
         {
           "ref": "#/Relations/R52",
           "anchorFwd": {
-            "side": "N",
-            "pos": 29.4,
+            "side": "W",
+            "pos": 0.9,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 70.6,
+            "pos": 67.5,
             "auto": true
           },
           "labelFwd": {
-            "x": 1305,
+            "x": 1248,
             "y": 634
           }
         },
         {
           "ref": "#/Relations/R53",
           "anchorFwd": {
-            "side": "N",
-            "pos": 1,
+            "side": "W",
+            "pos": 30.3,
             "auto": true
           },
           "anchorBwd": {
             "side": "E",
-            "pos": 97.4,
+            "pos": 91,
             "auto": true
           },
           "labelFwd": {
-            "x": 1247,
-            "y": 639
+            "x": 1246,
+            "y": 675
           }
         },
         {
           "ref": "#/Relations/R54",
           "anchorFwd": {
             "side": "N",
-            "pos": 59.8,
+            "pos": 78.3,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 40.7,
+            "pos": 29.9,
             "auto": true
           },
           "labelFwd": {
-            "x": 1407,
+            "x": 1444,
             "y": 633
           }
         },
         {
           "ref": "#/Relations/R55",
           "anchorFwd": {
-            "side": "N",
-            "pos": 19.3,
+            "side": "W",
+            "pos": 17,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 78.9,
+            "pos": 74.6,
             "auto": true
           },
           "labelFwd": {
-            "x": 1284,
-            "y": 636
+            "x": 1246,
+            "y": 656
           }
         },
         {
@@ -4566,12 +4768,12 @@
             "pos": 50.7
           },
           "labelFwd": {
-            "x": 1542,
-            "y": 1327
+            "x": 1597,
+            "y": 1365
           },
           "labelBwd": {
-            "x": 1699,
-            "y": 1285
+            "x": 1772,
+            "y": 1305
           }
         },
         {
@@ -4599,12 +4801,12 @@
             "pos": 58
           },
           "labelFwd": {
-            "x": 1474,
-            "y": 1322
+            "x": 1504,
+            "y": 1359
           },
           "labelBwd": {
-            "x": 1526,
-            "y": 1411
+            "x": 1548,
+            "y": 1412
           }
         },
         {
@@ -4629,33 +4831,12 @@
             "pos": 9.4
           },
           "labelFwd": {
-            "x": 1408,
-            "y": 1328
+            "x": 1424,
+            "y": 1366
           },
           "labelBwd": {
             "x": 1159,
-            "y": 1449
-          }
-        },
-        {
-          "ref": "#/Relations/R59",
-          "anchorFwd": {
-            "side": "N",
-            "pos": 37,
-            "auto": true
-          },
-          "anchorBwd": {
-            "side": "S",
-            "pos": 58,
-            "auto": true
-          },
-          "labelFwd": {
-            "x": 754,
-            "y": 793
-          },
-          "labelBwd": {
-            "x": 144,
-            "y": 320
+            "y": 1463
           }
         },
         {
@@ -4671,8 +4852,8 @@
             "pos": 17.3
           },
           "labelFwd": {
-            "x": 932,
-            "y": 842
+            "x": 938,
+            "y": 939
           }
         },
         {
@@ -4687,8 +4868,8 @@
             "pos": 9.8
           },
           "labelFwd": {
-            "x": 790,
-            "y": 893
+            "x": 793,
+            "y": 1087
           }
         },
         {
@@ -4699,16 +4880,16 @@
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 35.7,
+            "pos": 27.5,
             "auto": true
           },
           "labelFwd": {
-            "x": 825,
+            "x": 828,
             "y": 794
           },
           "labelBwd": {
-            "x": 1654,
-            "y": 204
+            "x": 1637,
+            "y": 227
           }
         },
         {
@@ -4737,8 +4918,8 @@
             "pos": 19.3
           },
           "labelFwd": {
-            "x": 920,
-            "y": 848
+            "x": 926,
+            "y": 997
           }
         },
         {
@@ -4753,8 +4934,8 @@
             "pos": 39.3
           },
           "labelFwd": {
-            "x": 773,
-            "y": 909
+            "x": 776,
+            "y": 1103
           }
         },
         {
@@ -4764,51 +4945,51 @@
             "pos": 87.4
           },
           "anchorBwd": {
-            "side": "S",
-            "pos": 13,
+            "side": "W",
+            "pos": 66.9,
             "auto": true
           },
           "labelFwd": {
-            "x": 888,
-            "y": 800
+            "x": 894,
+            "y": 802
           }
         },
         {
           "ref": "#/Relations/R66",
           "anchorFwd": {
             "side": "N",
-            "pos": 45.7,
+            "pos": 32.9,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 54.3,
+            "pos": 58.3,
             "auto": true
           },
           "labelFwd": {
-            "x": 789,
-            "y": 792
+            "x": 767,
+            "y": 791
           }
         },
         {
           "ref": "#/Relations/R67",
           "anchorFwd": {
             "side": "E",
-            "pos": 40.6,
+            "pos": 45.9,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 62.6,
+            "pos": 54.2,
             "auto": true
           },
           "labelFwd": {
             "x": 1386,
-            "y": 57
+            "y": 87
           },
           "labelBwd": {
             "x": 1340,
-            "y": 83
+            "y": 113
           }
         },
         {
@@ -4819,16 +5000,16 @@
           },
           "anchorBwd": {
             "side": "E",
-            "pos": 99.3,
+            "pos": 44.3,
             "auto": true
           },
           "labelFwd": {
             "x": 1840,
-            "y": 1573
+            "y": 1616
           },
           "labelBwd": {
-            "x": 1686,
-            "y": 1572
+            "x": 1718,
+            "y": 1645
           }
         },
         {
@@ -4886,70 +5067,70 @@
           },
           "labelBwd": {
             "x": 757,
-            "y": 1988
+            "y": 2212
           }
         },
         {
           "ref": "#/Relations/R71",
           "anchorFwd": {
             "side": "E",
-            "pos": 50,
+            "pos": 49.6,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 50,
+            "pos": 50.6,
             "auto": true
           },
           "labelFwd": {
             "x": 341,
-            "y": 537
+            "y": 586
           },
           "labelBwd": {
             "x": 1690,
-            "y": 561
+            "y": 602
           }
         },
         {
           "ref": "#/Relations/R72",
           "anchorFwd": {
             "side": "E",
-            "pos": 45.1,
+            "pos": 48,
             "auto": true
           },
           "anchorBwd": {
-            "side": "N",
-            "pos": 14,
+            "side": "W",
+            "pos": 30.9,
             "auto": true
           },
           "labelFwd": {
             "x": 341,
-            "y": 563
+            "y": 612
           },
           "labelBwd": {
-            "x": 1273,
-            "y": 691
+            "x": 1245,
+            "y": 729
           }
         },
         {
           "ref": "#/Relations/R73",
           "anchorFwd": {
-            "side": "S",
-            "pos": 86,
+            "side": "E",
+            "pos": 66.5,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 54.9,
+            "pos": 52.4,
             "auto": true
           },
           "labelFwd": {
-            "x": 313,
-            "y": 534
+            "x": 341,
+            "y": 586
           },
           "labelBwd": {
             "x": 1245,
-            "y": 662
+            "y": 703
           }
         },
         {
@@ -4978,12 +5159,12 @@
             "pos": 60
           },
           "labelFwd": {
-            "x": 1225,
-            "y": 1969
+            "x": 1228,
+            "y": 2083
           },
           "labelBwd": {
             "x": 1256,
-            "y": 1914
+            "y": 2062
           }
         },
         {
@@ -4999,7 +5180,7 @@
           },
           "labelFwd": {
             "x": 1692,
-            "y": 1828
+            "y": 1885
           },
           "labelBwd": {
             "x": 1750,
@@ -5023,7 +5204,7 @@
           },
           "labelBwd": {
             "x": 1943,
-            "y": 2029
+            "y": 2095
           }
         },
         {
@@ -5057,7 +5238,7 @@
           },
           "labelBwd": {
             "x": 1994,
-            "y": 1978
+            "y": 1997
           }
         },
         {
@@ -5107,7 +5288,7 @@
           },
           "labelBwd": {
             "x": 1615,
-            "y": 1872
+            "y": 1929
           }
         },
         {
@@ -5137,7 +5318,7 @@
           },
           "labelBwd": {
             "x": 1526,
-            "y": 1859
+            "y": 1916
           }
         },
         {
@@ -5157,8 +5338,8 @@
             "y": 975
           },
           "labelBwd": {
-            "x": 914,
-            "y": 879
+            "x": 919,
+            "y": 1073
           }
         },
         {
@@ -5188,11 +5369,11 @@
           },
           "labelFwd": {
             "x": 1341,
-            "y": 1915
+            "y": 1972
           },
           "labelBwd": {
             "x": 1073,
-            "y": 1955
+            "y": 2202
           }
         },
         {
@@ -5208,49 +5389,466 @@
           },
           "labelFwd": {
             "x": 1145,
-            "y": 1540
+            "y": 1692
           },
           "labelBwd": {
             "x": 1145,
-            "y": 1910
+            "y": 2157
           }
         },
         {
           "ref": "#/Relations/R92",
           "anchorFwd": {
             "side": "N",
-            "pos": 75.8,
+            "pos": 98.5,
             "auto": true
           },
           "anchorBwd": {
-            "side": "S",
-            "pos": 24.2,
+            "side": "W",
+            "pos": 79.5,
             "auto": true
           },
           "labelFwd": {
-            "x": 447,
-            "y": 1361
+            "x": 520,
+            "y": 1362
           },
           "labelBwd": {
-            "x": 887,
-            "y": 1214
+            "x": 809,
+            "y": 1291
           }
         },
         {
           "ref": "#/Relations/R93",
           "anchorFwd": {
             "side": "N",
-            "pos": 57.8,
+            "pos": 64.6,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 97.3,
+            "auto": true
+          },
+          "labelBwd": {
+            "x": 673,
+            "y": 1070
+          }
+        },
+        {
+          "ref": "#/Relations/R94",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 95.5,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 41.7,
+            "pos": 29.5,
             "auto": true
           },
+          "labelFwd": {
+            "x": 913,
+            "y": 795
+          }
+        },
+        {
+          "ref": "#/Relations/R95",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 48.8,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 51.8,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1547,
+            "y": 1213
+          },
           "labelBwd": {
-            "x": 756,
-            "y": 884
+            "x": 1454,
+            "y": 176
+          }
+        },
+        {
+          "ref": "#/Relations/R96",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1532,
+            "y": 16
+          },
+          "labelBwd": {
+            "x": 1568,
+            "y": 66
+          }
+        },
+        {
+          "ref": "#/Relations/R97",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 45.7,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 56.5,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1534,
+            "y": 1214
+          },
+          "labelBwd": {
+            "x": 1262,
+            "y": 193
+          }
+        },
+        {
+          "ref": "#/Relations/R98",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1335,
+            "y": 16
+          },
+          "labelBwd": {
+            "x": 1376,
+            "y": 70
+          }
+        },
+        {
+          "ref": "#/Relations/R99",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 81.7,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 35.4,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 882,
+            "y": 793
+          }
+        },
+        {
+          "ref": "#/Relations/R100",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 24.4,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 56.3,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 748,
+            "y": 1081
+          }
+        },
+        {
+          "ref": "#/Relations/R101",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 255,
+            "y": 2286
+          },
+          "labelBwd": {
+            "x": 296,
+            "y": 2326
+          }
+        },
+        {
+          "ref": "#/Relations/R102",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 61.2,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 44,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 835,
+            "y": 1083
+          }
+        },
+        {
+          "ref": "#/Relations/R103",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1418,
+            "y": 2580
+          },
+          "labelBwd": {
+            "x": 1454,
+            "y": 2615
+          }
+        },
+        {
+          "ref": "#/Relations/R104",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 68.7,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 46.6,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 852,
+            "y": 1082
+          }
+        },
+        {
+          "ref": "#/Relations/R105",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 34.7,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 94.5,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1252,
+            "y": 2635
+          },
+          "labelBwd": {
+            "x": 1226,
+            "y": 2663
+          }
+        },
+        {
+          "ref": "#/Relations/R106",
+          "anchorFwd": {
+            "side": "W",
+            "pos": 22.7,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 92.1,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1015,
+            "y": 2617
+          },
+          "labelBwd": {
+            "x": 287,
+            "y": 2396
+          }
+        },
+        {
+          "ref": "#/Relations/R107",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 76.8,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 41.4,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 871,
+            "y": 1081
+          }
+        },
+        {
+          "ref": "#/Relations/R108",
+          "anchorFwd": {
+            "side": "W",
+            "pos": 20.4,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 88.9,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1438,
+            "y": 2613
+          },
+          "labelBwd": {
+            "x": 306,
+            "y": 2387
+          }
+        },
+        {
+          "ref": "#/Relations/R110",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1693,
+            "y": 2580
+          },
+          "labelBwd": {
+            "x": 1742,
+            "y": 2630
+          }
+        },
+        {
+          "ref": "#/Relations/R111",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 48.2,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 52.9,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1252,
+            "y": 2654
+          },
+          "labelBwd": {
+            "x": 1438,
+            "y": 2674
+          }
+        },
+        {
+          "ref": "#/Relations/R112",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 47.6,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 52.6,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 219,
+            "y": 2528
+          },
+          "labelBwd": {
+            "x": 173,
+            "y": 2407
+          }
+        },
+        {
+          "ref": "#/Relations/R113",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 54.5,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 29.9,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 251,
+            "y": 2529
+          },
+          "labelBwd": {
+            "x": 740,
+            "y": 1082
+          }
+        },
+        {
+          "ref": "#/Relations/R114",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 52,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 44.5,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 655,
+            "y": 2528
+          },
+          "labelBwd": {
+            "x": 775,
+            "y": 1083
+          }
+        },
+        {
+          "ref": "#/Relations/R115",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 58.4,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 36.4,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 758,
+            "y": 2594
+          },
+          "labelBwd": {
+            "x": 1000,
+            "y": 2635
           }
         }
       ]
@@ -5260,7 +5858,7 @@
       "name": "Informationsmodell Modell",
       "scope": "selection",
       "view": {
-        "attributes": "none",
+        "attributes": "all",
         "examples": true
       },
       "nodes": [
@@ -5269,35 +5867,35 @@
           "x": 780,
           "y": 796,
           "w": 198,
-          "h": 42
+          "h": 65
         },
         {
           "ref": "#/Entities/E12",
           "x": 1135,
           "y": 899,
-          "w": 198,
-          "h": 42
+          "w": 204,
+          "h": 236
         },
         {
           "ref": "#/Entities/E13",
           "x": 660,
           "y": 888,
           "w": 320,
-          "h": 64
+          "h": 102
         },
         {
           "ref": "#/Entities/E15",
           "x": 144,
           "y": 1340,
           "w": 320,
-          "h": 64
+          "h": 102
         },
         {
           "ref": "#/Entities/E16",
           "x": 1369,
           "y": 1035,
           "w": 287,
-          "h": 83,
+          "h": 102,
           "size": {
             "w": 287,
             "h": 83
@@ -5308,7 +5906,7 @@
           "x": -4,
           "y": 2199,
           "w": 320,
-          "h": 64,
+          "h": 83,
           "nested": {
             "x": 7,
             "y": 85
@@ -5317,7 +5915,7 @@
         {
           "ref": "#/Entities/E18",
           "x": 1427,
-          "y": 1776,
+          "y": 1833,
           "w": 320,
           "h": 64,
           "nested": {
@@ -5341,28 +5939,28 @@
           "x": 820,
           "y": 1155,
           "w": 320,
-          "h": 64
+          "h": 178
         },
         {
           "ref": "#/Entities/E21",
           "x": -25,
           "y": 2040,
           "w": 693,
-          "h": 237
+          "h": 256
         },
         {
           "ref": "#/Entities/E22",
           "x": -19,
           "y": 1749,
           "w": 320,
-          "h": 64
+          "h": 159
         },
         {
           "ref": "#/Entities/E23",
           "x": -19,
           "y": 1548,
           "w": 320,
-          "h": 64
+          "h": 83
         },
         {
           "ref": "#/Entities/E24",
@@ -5380,14 +5978,14 @@
           "x": 773,
           "y": 1800,
           "w": 346,
-          "h": 227
+          "h": 474
         },
         {
           "ref": "#/Entities/E26",
           "x": 816,
           "y": 1454,
           "w": 320,
-          "h": 89,
+          "h": 216,
           "size": {
             "w": 217,
             "h": 89
@@ -5403,7 +6001,7 @@
         {
           "ref": "#/Entities/E28",
           "x": 836,
-          "y": 1874,
+          "y": 2121,
           "w": 268,
           "h": 64,
           "nested": {
@@ -5425,7 +6023,7 @@
         {
           "ref": "#/Entities/E30",
           "x": 1651,
-          "y": 1699,
+          "y": 1756,
           "w": 219,
           "h": 50,
           "size": {
@@ -5440,7 +6038,7 @@
         {
           "ref": "#/Entities/E31",
           "x": 1893,
-          "y": 1699,
+          "y": 1756,
           "w": 225,
           "h": 51,
           "size": {
@@ -5455,9 +6053,9 @@
         {
           "ref": "#/Entities/E32",
           "x": 1620,
-          "y": 1943,
-          "w": 250,
-          "h": 62,
+          "y": 2000,
+          "w": 259,
+          "h": 141,
           "size": {
             "w": 250,
             "h": 62
@@ -5472,14 +6070,14 @@
           "x": 1642,
           "y": 2068,
           "w": 202,
-          "h": 42
+          "h": 103
         },
         {
           "ref": "#/Entities/E34",
           "x": 1790,
-          "y": 1774,
+          "y": 1831,
           "w": 330,
-          "h": 71,
+          "h": 121,
           "size": {
             "w": 330,
             "h": 71
@@ -5494,14 +6092,14 @@
           "x": 1886,
           "y": 2069,
           "w": 256,
-          "h": 64
+          "h": 140
         },
         {
           "ref": "#/Entities/E36",
           "x": 1410,
           "y": 1625,
           "w": 735,
-          "h": 396,
+          "h": 530,
           "size": {
             "w": 735,
             "h": 330
@@ -5510,7 +6108,7 @@
         {
           "ref": "#/Entities/E37",
           "x": 1901,
-          "y": 1944,
+          "y": 2001,
           "w": 219,
           "h": 63,
           "size": {
@@ -5525,9 +6123,9 @@
         {
           "ref": "#/Entities/E38",
           "x": 1427,
-          "y": 1699,
+          "y": 1756,
           "w": 212,
-          "h": 49,
+          "h": 103,
           "size": {
             "w": 212,
             "h": 49
@@ -5540,7 +6138,7 @@
         {
           "ref": "#/Entities/E53",
           "x": 885,
-          "y": 1943,
+          "y": 2190,
           "w": 219,
           "h": 70,
           "size": {
@@ -5555,9 +6153,9 @@
         {
           "ref": "#/Entities/E54",
           "x": 1902,
-          "y": 1859,
+          "y": 1916,
           "w": 220,
-          "h": 64,
+          "h": 121,
           "nested": {
             "x": 478,
             "y": 160
@@ -5581,7 +6179,7 @@
           },
           "labelBwd": {
             "x": 297,
-            "y": 1845
+            "y": 1940
           }
         },
         {
@@ -5608,11 +6206,11 @@
           },
           "labelFwd": {
             "x": 321,
-            "y": 1773
+            "y": 1821
           },
           "labelBwd": {
             "x": 794,
-            "y": 1526
+            "y": 1628
           }
         },
         {
@@ -5629,7 +6227,7 @@
           },
           "labelFwd": {
             "x": 782,
-            "y": 1503
+            "y": 1567
           },
           "labelBwd": {
             "x": 285,
@@ -5650,7 +6248,7 @@
           },
           "labelFwd": {
             "x": 854,
-            "y": 1585
+            "y": 1712
           },
           "labelBwd": {
             "x": 845,
@@ -5691,7 +6289,7 @@
           },
           "labelFwd": {
             "x": 103,
-            "y": 1638
+            "y": 1657
           },
           "labelBwd": {
             "x": 189,
@@ -5729,7 +6327,7 @@
           },
           "labelFwd": {
             "x": 386,
-            "y": 1434
+            "y": 1472
           },
           "labelBwd": {
             "x": 894,
@@ -5759,11 +6357,11 @@
           },
           "labelFwd": {
             "x": 491,
-            "y": 1394
+            "y": 1425
           },
           "labelBwd": {
             "x": 789,
-            "y": 1476
+            "y": 1502
           }
         },
         {
@@ -5793,7 +6391,7 @@
           },
           "labelFwd": {
             "x": 122,
-            "y": 1378
+            "y": 1399
           },
           "labelBwd": {
             "x": 178,
@@ -5818,27 +6416,27 @@
           },
           "labelBwd": {
             "x": 1339,
-            "y": 1081
+            "y": 1091
           }
         },
         {
           "ref": "#/Relations/R45",
           "anchorFwd": {
             "side": "S",
-            "pos": 49.9,
+            "pos": 49.7,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 50.2,
+            "pos": 50.4,
             "auto": true
           },
           "labelFwd": {
             "x": 933,
-            "y": 1249
+            "y": 1363
           },
           "labelBwd": {
-            "x": 1008,
+            "x": 1009,
             "y": 1424
           }
         },
@@ -5865,7 +6463,7 @@
           },
           "labelFwd": {
             "x": 1131,
-            "y": 1252
+            "y": 1366
           },
           "labelBwd": {
             "x": 1469,
@@ -5899,11 +6497,11 @@
           },
           "labelFwd": {
             "x": 1599,
-            "y": 1141
+            "y": 1160
           },
           "labelBwd": {
             "x": 1750,
-            "y": 1100
+            "y": 1114
           }
         },
         {
@@ -5929,7 +6527,7 @@
           },
           "labelFwd": {
             "x": 1505,
-            "y": 1138
+            "y": 1157
           },
           "labelBwd": {
             "x": 1648,
@@ -5950,11 +6548,11 @@
           },
           "labelFwd": {
             "x": 1378,
-            "y": 1135
+            "y": 1154
           },
           "labelBwd": {
             "x": 1146,
-            "y": 1499
+            "y": 1563
           }
         },
         {
@@ -5969,8 +6567,8 @@
             "pos": 17.8
           },
           "labelFwd": {
-            "x": 1303,
-            "y": 960
+            "x": 1308,
+            "y": 1154
           }
         },
         {
@@ -5985,8 +6583,8 @@
             "pos": 15.2
           },
           "labelFwd": {
-            "x": 1211,
-            "y": 961
+            "x": 1214,
+            "y": 1155
           }
         },
         {
@@ -6002,12 +6600,12 @@
             "auto": true
           },
           "labelFwd": {
-            "x": 1114,
+            "x": 1115,
             "y": 884
           },
           "labelBwd": {
             "x": 1050,
-            "y": 820
+            "y": 832
           }
         },
         {
@@ -6036,8 +6634,8 @@
             "pos": 51.5
           },
           "labelFwd": {
-            "x": 1338,
-            "y": 933
+            "x": 1344,
+            "y": 1074
           }
         },
         {
@@ -6052,29 +6650,29 @@
             "pos": 84.9
           },
           "labelFwd": {
-            "x": 1244,
-            "y": 960
+            "x": 1248,
+            "y": 1154
           }
         },
         {
           "ref": "#/Relations/R68",
           "anchorFwd": {
             "side": "N",
-            "pos": 50.2,
+            "pos": 53.4,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 49.8,
+            "pos": 46.4,
             "auto": true
           },
           "labelFwd": {
-            "x": 1753,
+            "x": 1761,
             "y": 2058
           },
           "labelBwd": {
-            "x": 1734,
-            "y": 2038
+            "x": 1728,
+            "y": 2174
           }
         },
         {
@@ -6101,7 +6699,7 @@
           "ref": "#/Relations/R70",
           "anchorFwd": {
             "side": "E",
-            "pos": 43.8,
+            "pos": 97.6,
             "auto": true
           },
           "anchorBwd": {
@@ -6109,12 +6707,12 @@
             "pos": 31.9
           },
           "labelFwd": {
-            "x": 666,
-            "y": 1868
+            "x": 665,
+            "y": 1913
           },
           "labelBwd": {
-            "x": 762,
-            "y": 1877
+            "x": 763,
+            "y": 1950
           }
         },
         {
@@ -6129,31 +6727,31 @@
           },
           "labelFwd": {
             "x": 1403,
-            "y": 1864
+            "y": 1939
           },
           "labelBwd": {
             "x": 1123,
-            "y": 1834
+            "y": 1885
           }
         },
         {
           "ref": "#/Relations/R83",
           "anchorFwd": {
             "side": "S",
-            "pos": 50.4,
+            "pos": 50.5,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 49.7,
+            "pos": 49.1,
             "auto": true
           },
           "labelFwd": {
             "x": 2022,
-            "y": 2040
+            "y": 2097
           },
           "labelBwd": {
-            "x": 2003,
+            "x": 2001,
             "y": 2057
           }
         },
@@ -6161,21 +6759,21 @@
           "ref": "#/Relations/R89",
           "anchorFwd": {
             "side": "E",
-            "pos": 50,
+            "pos": 79.3,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 50,
+            "pos": 41.9,
             "auto": true
           },
           "labelFwd": {
             "x": 1000,
-            "y": 912
+            "y": 965
           },
           "labelBwd": {
             "x": 1115,
-            "y": 936
+            "y": 1010
           }
         },
         {
@@ -6205,11 +6803,11 @@
           },
           "labelFwd": {
             "x": 1476,
-            "y": 1870
+            "y": 1927
           },
           "labelBwd": {
             "x": 1197,
-            "y": 1982
+            "y": 2229
           }
         },
         {
@@ -6224,11 +6822,11 @@
           },
           "labelFwd": {
             "x": 962,
-            "y": 1565
+            "y": 1692
           },
           "labelBwd": {
             "x": 1009,
-            "y": 1787
+            "y": 2034
           }
         },
         {
@@ -6255,11 +6853,11 @@
           },
           "labelFwd": {
             "x": 487,
-            "y": 1360
+            "y": 1371
           },
           "labelBwd": {
             "x": 802,
-            "y": 1191
+            "y": 1248
           }
         },
         {
@@ -6284,8 +6882,753 @@
             "pos": 26.7
           },
           "labelBwd": {
-            "x": 1200,
-            "y": 961
+            "x": 1201,
+            "y": 1155
+          }
+        }
+      ]
+    },
+    {
+      "elementId": "D3",
+      "name": "Quellen",
+      "scope": "selection",
+      "view": {
+        "attributes": "all",
+        "examples": true
+      },
+      "nodes": [
+        {
+          "ref": "#/Entities/E6",
+          "x": 1547,
+          "y": -371,
+          "w": 226,
+          "h": 121
+        },
+        {
+          "ref": "#/Entities/E7",
+          "x": 1268,
+          "y": -86,
+          "w": 198,
+          "h": 103
+        },
+        {
+          "ref": "#/Entities/E12",
+          "x": 883,
+          "y": -418,
+          "w": 204,
+          "h": 236
+        },
+        {
+          "ref": "#/Entities/E13",
+          "x": 368,
+          "y": -376,
+          "w": 320,
+          "h": 102
+        },
+        {
+          "ref": "#/Entities/E16",
+          "x": 1316,
+          "y": -539,
+          "w": 287,
+          "h": 102
+        }
+      ],
+      "edges": [
+        {
+          "ref": "#/Relations/R56",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 1551.34,
+              "y": -594
+            },
+            {
+              "x": 1670,
+              "y": -594
+            },
+            {
+              "x": 1670,
+              "y": -513.5
+            }
+          ],
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1526,
+            "y": -565
+          },
+          "labelBwd": {
+            "x": 1697,
+            "y": -510
+          }
+        },
+        {
+          "ref": "#/Relations/R60",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 27.3
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1107,
+            "y": -362
+          }
+        },
+        {
+          "ref": "#/Relations/R67",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 37.6
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 76.9
+          },
+          "labelFwd": {
+            "x": 1589,
+            "y": -213
+          },
+          "labelBwd": {
+            "x": 1600,
+            "y": -4
+          }
+        },
+        {
+          "ref": "#/Relations/R89",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 58.6,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 47.6,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 708,
+            "y": -323
+          },
+          "labelBwd": {
+            "x": 863,
+            "y": -291
+          }
+        },
+        {
+          "ref": "#/Relations/R94",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 67.5
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1107,
+            "y": -267
+          }
+        },
+        {
+          "ref": "#/Relations/R95",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 19.9
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1383,
+            "y": -404
+          },
+          "labelBwd": {
+            "x": 1400,
+            "y": -103
+          }
+        },
+        {
+          "ref": "#/Relations/R96",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 1436.36,
+              "y": -138
+            },
+            {
+              "x": 1507,
+              "y": -138
+            },
+            {
+              "x": 1507,
+              "y": -28.25
+            }
+          ],
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1407,
+            "y": -101
+          },
+          "labelBwd": {
+            "x": 1541,
+            "y": -56
+          }
+        },
+        {
+          "ref": "#/Relations/R97",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 71.8
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 57.1
+          },
+          "labelFwd": {
+            "x": 1625,
+            "y": -460
+          },
+          "labelBwd": {
+            "x": 1707,
+            "y": -391
+          }
+        },
+        {
+          "ref": "#/Relations/R98",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 1827,
+              "y": -320.699
+            },
+            {
+              "x": 1827,
+              "y": -439
+            },
+            {
+              "x": 1748.27,
+              "y": -439
+            }
+          ],
+          "anchorFwd": {
+            "side": "E",
+            "pos": 38.8
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 89.5
+          },
+          "labelFwd": {
+            "x": 1791,
+            "y": -320
+          },
+          "labelBwd": {
+            "x": 1773,
+            "y": -388
+          }
+        },
+        {
+          "ref": "#/Relations/R99",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 49.3,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 51.5,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1107,
+            "y": -310
+          }
+        }
+      ]
+    },
+    {
+      "elementId": "D4",
+      "name": "Organisation",
+      "scope": "selection",
+      "view": {
+        "attributes": "all",
+        "examples": true
+      },
+      "nodes": [
+        {
+          "ref": "#/Entities/E12",
+          "x": 883,
+          "y": -418,
+          "w": 204,
+          "h": 236
+        },
+        {
+          "ref": "#/Entities/E13",
+          "x": 368,
+          "y": -376,
+          "w": 320,
+          "h": 102
+        },
+        {
+          "ref": "#/Entities/E55",
+          "x": 1307,
+          "y": -49,
+          "w": 226,
+          "h": 64
+        },
+        {
+          "ref": "#/Entities/E56",
+          "x": 1406,
+          "y": -306,
+          "w": 198,
+          "h": 122,
+          "nested": {
+            "x": 53,
+            "y": 117
+          }
+        },
+        {
+          "ref": "#/Entities/E57",
+          "x": 1406,
+          "y": -423,
+          "w": 198,
+          "h": 42,
+          "nested": {
+            "x": 53,
+            "y": 0
+          }
+        },
+        {
+          "ref": "#/Entities/E58",
+          "x": 1703,
+          "y": -384,
+          "w": 274,
+          "h": 102,
+          "nested": {
+            "x": 350,
+            "y": 39
+          }
+        },
+        {
+          "ref": "#/Entities/E59",
+          "x": 1106,
+          "y": 130,
+          "w": 320,
+          "h": 83
+        },
+        {
+          "ref": "#/Entities/E60",
+          "x": 1101,
+          "y": 240,
+          "w": 198,
+          "h": 83
+        },
+        {
+          "ref": "#/Entities/E61",
+          "x": 1339,
+          "y": -475,
+          "w": 652,
+          "h": 305
+        }
+      ],
+      "edges": [
+        {
+          "ref": "#/Relations/R89",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 58.6,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 47.6,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 708,
+            "y": -323
+          },
+          "labelBwd": {
+            "x": 863,
+            "y": -291
+          }
+        },
+        {
+          "ref": "#/Relations/R100",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 78.2
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1107,
+            "y": -241
+          }
+        },
+        {
+          "ref": "#/Relations/R101",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 1507.32,
+              "y": -95
+            },
+            {
+              "x": 1587,
+              "y": -95
+            },
+            {
+              "x": 1587,
+              "y": -8.287999999999997
+            }
+          ],
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 55.8
+          },
+          "labelFwd": {
+            "x": 1467,
+            "y": -73
+          },
+          "labelBwd": {
+            "x": 1631,
+            "y": -9
+          }
+        },
+        {
+          "ref": "#/Relations/R102",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 50,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1107,
+            "y": -308
+          }
+        },
+        {
+          "ref": "#/Relations/R103",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 1568.36,
+              "y": -469
+            },
+            {
+              "x": 1653,
+              "y": -469
+            },
+            {
+              "x": 1653,
+              "y": -412.5
+            }
+          ],
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1535,
+            "y": -442
+          },
+          "labelBwd": {
+            "x": 1683,
+            "y": -408
+          }
+        },
+        {
+          "ref": "#/Relations/R104",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 31.1
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1107,
+            "y": -353
+          }
+        },
+        {
+          "ref": "#/Relations/R105",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 50,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1481,
+            "y": -334
+          },
+          "labelBwd": {
+            "x": 1538,
+            "y": -351
+          }
+        },
+        {
+          "ref": "#/Relations/R106",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 17.1
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 59.8
+          },
+          "labelFwd": {
+            "x": 1450,
+            "y": -151
+          },
+          "labelBwd": {
+            "x": 1468,
+            "y": -63
+          }
+        },
+        {
+          "ref": "#/Relations/R107",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 39.2
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 59.7
+          },
+          "labelFwd": {
+            "x": 1107,
+            "y": -333
+          }
+        },
+        {
+          "ref": "#/Relations/R108",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 45.5
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 68.8
+          },
+          "labelFwd": {
+            "x": 1812,
+            "y": -249
+          },
+          "labelBwd": {
+            "x": 1545,
+            "y": 37
+          }
+        },
+        {
+          "ref": "#/Relations/R110",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 1947.68,
+              "y": -318
+            },
+            {
+              "x": 2076,
+              "y": -318
+            },
+            {
+              "x": 2076,
+              "y": -228.5
+            }
+          ],
+          "anchorFwd": {
+            "side": "N",
+            "pos": 82,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "E",
+            "pos": 25,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1938,
+            "y": -408
+          },
+          "labelBwd": {
+            "x": 1987,
+            "y": -358
+          }
+        },
+        {
+          "ref": "#/Relations/R111",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 50,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 21.6
+          },
+          "labelFwd": {
+            "x": 1632,
+            "y": -243
+          },
+          "labelBwd": {
+            "x": 1789,
+            "y": -258
+          }
+        },
+        {
+          "ref": "#/Relations/R112",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 50,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 25.8
+          },
+          "labelFwd": {
+            "x": 1276,
+            "y": 106
+          },
+          "labelBwd": {
+            "x": 1391,
+            "y": 50
+          }
+        },
+        {
+          "ref": "#/Relations/R113",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 1174.508,
+              "y": -108
+            },
+            {
+              "x": 985,
+              "y": -108
+            }
+          ],
+          "anchorFwd": {
+            "side": "N",
+            "pos": 34.6
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1227,
+            "y": 106
+          },
+          "labelBwd": {
+            "x": 1031,
+            "y": -146
+          }
+        },
+        {
+          "ref": "#/Relations/R114",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "W",
+            "pos": 66.5
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 21.2
+          },
+          "labelFwd": {
+            "x": 1070,
+            "y": 298
+          },
+          "labelBwd": {
+            "x": 979,
+            "y": -113
+          }
+        },
+        {
+          "ref": "#/Relations/R115",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "E",
+            "pos": 48.8
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 1319,
+            "y": 273
+          },
+          "labelBwd": {
+            "x": 1695,
+            "y": -139
           }
         }
       ]
