@@ -1,0 +1,246 @@
+{
+  "$id": "GeneralStructures-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "General (meta) information elements. Used in several or all models",
+  "version": "0.9",
+  "$defs": {
+    "ModelType": {
+      "description": "Type of the model in one json-file",
+      "type": "string",
+      "enum": [
+        "InformationModel",
+        "DataModel",
+        "SystemModel",
+        "OrganisationModel",
+        "SourceModel",
+        "ArtefactModel",
+        "=DataProductModel mit DataContracts, DataPorts"
+      ]
+    },
+    "MetaProperties": {
+      "type": "object",
+      "description": "Properties used many of the objects \n\nalways allow $-properties like $id, $version ",
+      "patternProperties": {
+        "^\\$": {
+          "type": "string"
+        }
+      },
+      "properties": {
+        "elementId": {
+          "description": "unique ID of the element for reference purposes",
+          "type": "string",
+          "pattern": "^[^\\s/#~](?:[^/#~]*[^\\s/#~])?$"
+        },
+        "name": {
+          "description": "Name of the element for human references, uuniquenes must be stated in the object using this properties",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "description": "text describing the element, its purpose, its audience",
+          "type": "string"
+        },
+        "tags": {
+          "description": "list of markers for this element",
+          "$ref": "GeneralStructures-schema.json#/$defs/Tags"
+        },
+        "notes": {
+          "description": "list of additional remarks for this element to be displayed on diagrams",
+          "$ref": "GeneralStructures-schema.json#/$defs/Notes"
+        },
+        "version": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "working",
+            "commited",
+            "accepted",
+            "published"
+          ]
+        },
+        "derivations": {
+          "type": "array",
+          "description": "List of semantic links to sources, explaining, defining, restricting this element",
+          "items": {
+            "$ref": "#/$defs/Derivation"
+          }
+        },
+        "additionalProps": {
+          "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
+          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        }
+      },
+      "required": [
+        "name",
+        "elementId"
+      ]
+    },
+    "Derivation": {
+      "type": "object",
+      "description": "Links one element of any model to another in semantic terms. The source provides information for a more complete understanding of the meaning or purpose of the target.\n\nThis is model information. It concerns information for understanding elements, not data values carried by the elements . (See the Transformations for other mappings).\n\nSince derivation is part of the meta model, it is possible between all model elements.",
+      "properties": {
+        "derivationType": {
+          "description": "Kind of information the source provides for the target",
+          "type": "string",
+          "examples": [
+            "defines",
+            "restricts",
+            "explains"
+          ]
+        },
+        "sourceElement": {
+          "description": "ID of any kind of source element",
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference",
+          "examples": [
+            "#/Entities/ENTI01",
+            "sources.json#/Sources/ISO-LANG"
+          ]
+        },
+        "additionalProps": {
+          "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
+          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        }
+      },
+      "required": [
+        "sourceElement"
+      ],
+      "unevaluatedProperties": false
+    },
+    "AdditionalProperties": {
+      "description": "additional properties (aka user defined properties udp) are any properties of an element added by the current modeller. They serve as an extension to the predfefined element properties.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "integer",
+            "string",
+            "number",
+            "array",
+            "object",
+            "boolean",
+            "null"
+          ]
+        },
+        "examples": [
+          {
+            "businessrule-id": 1134,
+            "status": "over",
+            "sources": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "release-level": "published"
+          },
+          {
+            "author": "Jon Doe"
+          }
+        ]
+      }
+    },
+    "Examples": {
+      "description": "List of examplevalues for this entity, attribute, domain or relationship",
+      "type": "array",
+      "items": {
+        "type": [
+          "array",
+          "object",
+          "integer",
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "Tags": {
+      "description": "List of markers (tags) characterizing an element for speical filtering, sorting, grouping",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "Notes": {
+      "description": "list of remarks to be added to an element and to be displayed on diagrams.\nThis remarks address ideas, project-, process-, toDo-issues. Ideally they vanish once the model is released.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "examples": [
+        "To be verified!",
+        "examples missing",
+        "crosscheck with element A00114"
+      ]
+    },
+    "ColorCode": {
+      "description": "Hexcode representing a color rgb-code",
+      "type": [
+        "string"
+      ],
+      "pattern": "^[A-Fa-f0-9]{6}$",
+      "examples": [
+        "FA3350"
+      ]
+    },
+    "Size": {
+      "type": "object",
+      "description": "width and height of a area, the unit depends on the usage of the size\nif area is not rectangual, size of enveloping rectangual",
+      "properties": {
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Position": {
+      "type": "object",
+      "description": "x and y position of the top left point of an element, the unit depends on the usage of the position ",
+      "properties": {
+        "x": {
+          "type": "integer"
+        },
+        "y": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModelReference": {
+      "description": "ID of a model format: [<filename>|<url>]",
+      "type": "string",
+      "pattern": "^[^#]+$"
+    },
+    "IdReference": {
+      "description": "ID of the element in an other model (other file)  format: [<filename>|<url>]#/<objectype>/<id>",
+      "type": "string",
+      "pattern": "^[^#]*(?:#(?:/(?:[^/~]|~[01])+)*)?$"
+    },
+    "TechnicalName": {
+      "description": "Name in a restricted to be used in the target data definition language",
+      "type": "string",
+      "pattern": "^[a-zA-Z_$][a-zA-Z0-9_$]*$"
+    },
+    "URI": {
+      "description": "A string in accordance with RFC 3986 (or RFC 8089 for files) that identifies a resource worldwide",
+      "type": "string",
+      "anyOf": [
+        {
+          "pattern": "^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[^\\s]*)?$"
+        },
+        {
+          "pattern": "^urn:[a-zA-Z][a-zA-Z0-9-]{0,30}:[^\\s?#\"<>%\\\\^`{|}]+$"
+        },
+        {
+          "pattern": "^file://(?:localhost|/[A-Za-z]:)?/[^\\s?#\"<>]+$"
+        }
+      ]
+    }
+  }
+}
