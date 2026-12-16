@@ -1,0 +1,7 @@
+# Standard-Owner für alle Dateien im gesamten Repository
+* @stbenigma
+* @fyayc-stb
+
+# Spezifische Ordner oder Dateitypen an andere Reviewer zuweisen
+#/docs/ @benutzername2
+#*.sql @datenbank-experte
