@@ -14,13 +14,14 @@ jobs:
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
 
       - name: Python einrichten
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # Optional: Falls validateschemata.py externe Pakete (z. B. jsonschema) benötigt
       - name: Abhängigkeiten installieren
         run: |
           python -m pip install --upgrade pip
