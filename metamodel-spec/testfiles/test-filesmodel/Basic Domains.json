@@ -1,0 +1,133 @@
+{
+  "$id": "Basic Domains.json",
+  "$schema": "../../json-schemas/InformationModel-schema.json",
+  "description": "Basic domains as a template for the domains in your environment",
+  "name": "Basic Domains",
+  "elementId": "Basic Domains",
+  "modelType": "InformationModel",
+  "Categories": [
+    {
+      "elementId": "DOMCAT-01",
+      "name": "Base domains",
+      "description": "Basic unspecified  domains",
+      "additionalProps": [
+        {
+          "color": "#3ccd68"
+        }
+      ]
+    },
+    {
+      "elementId": "DOMCAT-02",
+      "name": "Often used domains",
+      "parent": "#/Categories/DOMCAT-01",
+      "description": "Basic unspecified  domains",
+      "additionalProps": [
+        {
+          "color": "#3ccd68"
+        }
+      ]
+    }
+  ],
+  "Entities": [],
+  "Domains": [
+    {
+      "elementId": "DOMA-01",
+      "name": "Number",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Numeric",
+      "examples": [
+        0,
+        -1,
+        12345.9876
+      ]
+    },
+    {
+      "elementId": "DOMA-01-1",
+      "name": "Integer",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-01",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "examples": [
+        0,
+        -1,
+        1399861123
+      ]
+    },
+    {
+      "elementId": "DOMA-01-2",
+      "name": "PositiveInteger",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-01-1",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "minValue": 0,
+      "examples": [
+        0,
+        100
+      ]
+    },
+    {
+      "elementId": "DOMA-02",
+      "name": "Text",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Text"
+    },
+    {
+      "elementId": "DOMA-03",
+      "name": "Decimal",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Numeric"
+    },
+    {
+      "elementId": "DOMA-04",
+      "name": "Boolean",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Boolean"
+    },
+    {
+      "elementId": "DOMA-05",
+      "name": "Date",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Datetime",
+      "granularity": "DAY"
+    },
+    {
+      "elementId": "DOMA-06",
+      "name": "DateTime",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Datetime",
+      "granularity": "SECOND"
+    },
+    {
+      "elementId": "DOMA-07",
+      "name": "Binary",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Binary"
+    },
+    {
+      "elementId": "DOMA-08",
+      "name": "Float",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Numeric",
+      "floatPrecision": "Double"
+    },
+    {
+      "elementId": "DOMA-09",
+      "name": "Sprachen",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "de",
+          "displayValue": "deutsch",
+          "sortOrder": 1
+        },
+        {
+          "value": "en",
+          "displayValue": "englisch",
+          "sortOrder": 2
+        }
+      ]
+    }
+  ]
+}
