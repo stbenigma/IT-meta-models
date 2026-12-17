@@ -25,6 +25,12 @@
       "description": "Beschreibt eine implementierungsfähige, noch nicht in Hardware instanziierte Struktur von Daten."
     },
     {
+      "elementId": "E4-1",
+      "name": "Quellenmodell",
+      "description": "Beschreibt ein Modell für Quellen.",
+      "category": "#/Categories/c_7fps0mf"
+    },
+    {
       "elementId": "E5",
       "name": "Datenobjekt",
       "description": "Sammlung von Datenattributen die Werte enthalten können.\n\nDer Grund für die Sammlung liegt meist in der Zielsprache (Tabelle, Objekt, Knoten, Row...)"
@@ -39,14 +45,14 @@
         "CHEM-X Konsortium",
         "GS1"
       ],
-      "category": "#/Categories/c_ma5qw71"
+      "category": "#/Categories/c_7fps0mf"
     },
     {
       "elementId": "E7",
       "name": "Quellinformation",
       "description": "Irgend eine Informationsquelle die ausserhalb unserer Umgebung existiert und gepflegt wird. Standards, Regulatorien, Referenzen, Erklärungen.\n\nWIr verwalten ausser der Identifikationsinformation nur die Zuweisungen zu von uns definierten Elementen.\nD.h. wir modellieren Quellen nur rudimentär (z.B. eine Liste der Kapitel oder Paragraphen).",
       "shortDescr": "Externe Information relevant für unsere Umgebung",
-      "category": "#/Categories/c_ma5qw71"
+      "category": "#/Categories/c_7fps0mf"
     },
     {
       "elementId": "E8",
@@ -575,6 +581,25 @@
           ]
         }
       ]
+    },
+    {
+      "elementId": "E62",
+      "name": "Modell",
+      "category": "#/Categories/c_ma5qw71",
+      "subtypeGroups": [
+        {
+          "mainSubtype": true,
+          "subEntities": [
+            "#/Entities/E4-1",
+            "#/Entities/E63"
+          ]
+        }
+      ]
+    },
+    {
+      "elementId": "E63",
+      "name": "Organisationsmodell",
+      "category": "#/Categories/c_uppsztl"
     }
   ],
   "Attributes": [
@@ -1632,6 +1657,45 @@
       "name": "Verantwortungstypen",
       "parentId": "#/Entities/E60",
       "mandatory": true
+    },
+    {
+      "elementId": "A49-1",
+      "name": "Beschreibung",
+      "parentId": "#/Entities/E62",
+      "mandatory": false,
+      "description": "Beschreibung des Zwecks, der Verwendung und der Zielgruppe dieses Quellenmodells."
+    },
+    {
+      "elementId": "A50-1",
+      "name": "Name",
+      "parentId": "#/Entities/E62",
+      "mandatory": true,
+      "description": "Name des Modells, eindeutig in der Zielumgebung (Firma, Organisation, Fachbereich...)",
+      "examples": [
+        "Unsere Quellen"
+      ]
+    },
+    {
+      "elementId": "A51-1",
+      "name": "Version",
+      "parentId": "#/Entities/E62",
+      "mandatory": false,
+      "description": "Versionsnummer des in dieser Dokumentation dokumentierten Modells.",
+      "examples": [
+        "1.0",
+        "0.9"
+      ]
+    },
+    {
+      "elementId": "A52-1",
+      "name": "Zielumgebung",
+      "parentId": "#/Entities/E62",
+      "mandatory": false,
+      "description": "Die Zielumgebung (auch als Wirkungswelt bezeichnet) ist die Gemeinschaft (Gruppe von Personen), die mithilfe der im Informationsmodell beschriebenen, genau definierten Sprache miteinander kommunizieren und zusammenarbeiten möchte, sollte oder muss.",
+      "examples": [
+        "Firma GutesProdukt",
+        "Association of Swiss Energy Suppliers"
+      ]
     }
   ],
   "Relations": [
@@ -3141,6 +3205,21 @@
         "cardinality": "1",
         "mandatory": false
       }
+    },
+    {
+      "elementId": "R117",
+      "fwd": {
+        "entityId": "#/Entities/E12",
+        "assocText": "bildet",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entityId": "#/Entities/E62",
+        "assocText": "aufgebaut aus",
+        "cardinality": "1",
+        "mandatory": true
+      }
     }
   ],
   "Categories": [
@@ -3178,6 +3257,15 @@
       "additionalProps": [
         {
           "color": "FCCB30"
+        }
+      ]
+    },
+    {
+      "elementId": "c_7fps0mf",
+      "name": "Quellen",
+      "additionalProps": [
+        {
+          "color": "9DBEEC"
         }
       ]
     }
@@ -3219,6 +3307,13 @@
           "y": 40,
           "w": 320,
           "h": 122
+        },
+        {
+          "ref": "#/Entities/E4-1",
+          "x": 554,
+          "y": 2869,
+          "w": 198,
+          "h": 42
         },
         {
           "ref": "#/Entities/E5",
@@ -3659,6 +3754,20 @@
           "y": 2552,
           "w": 726,
           "h": 188
+        },
+        {
+          "ref": "#/Entities/E62",
+          "x": 540,
+          "y": 2737,
+          "w": 438,
+          "h": 188
+        },
+        {
+          "ref": "#/Entities/E63",
+          "x": 766,
+          "y": 2869,
+          "w": 198,
+          "h": 42
         }
       ],
       "edges": [
@@ -3790,12 +3899,12 @@
           "ref": "#/Relations/R10",
           "anchorFwd": {
             "side": "S",
-            "pos": 14.2,
+            "pos": 26.7,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 69.7,
+            "pos": 82.3,
             "auto": true
           },
           "labelFwd": {
@@ -3888,12 +3997,12 @@
           "ref": "#/Relations/R14",
           "anchorFwd": {
             "side": "N",
-            "pos": 82.3,
+            "pos": 69.7,
             "auto": true
           },
           "anchorBwd": {
             "side": "S",
-            "pos": 26.7,
+            "pos": 14.2,
             "auto": true
           },
           "labelFwd": {
@@ -4149,12 +4258,12 @@
           "ref": "#/Relations/R28",
           "anchorFwd": {
             "side": "W",
-            "pos": 38.2,
+            "pos": 16.3,
             "auto": true
           },
           "anchorBwd": {
-            "side": "S",
-            "pos": 66.1,
+            "side": "E",
+            "pos": 74.7,
             "auto": true
           },
           "labelFwd": {
@@ -4170,12 +4279,12 @@
           "ref": "#/Relations/R29",
           "anchorFwd": {
             "side": "W",
-            "pos": 16.3,
+            "pos": 38.2,
             "auto": true
           },
           "anchorBwd": {
-            "side": "E",
-            "pos": 74.7,
+            "side": "S",
+            "pos": 66.1,
             "auto": true
           },
           "labelFwd": {
@@ -4215,7 +4324,7 @@
           },
           "labelBwd": {
             "x": 685,
-            "y": 1631
+            "y": 1633
           }
         },
         {
@@ -4406,12 +4515,12 @@
           "ref": "#/Relations/R39",
           "anchorFwd": {
             "side": "S",
-            "pos": 60.1,
+            "pos": 50.9,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 25.8,
+            "pos": 11.3,
             "auto": true
           },
           "labelFwd": {
@@ -4427,12 +4536,12 @@
           "ref": "#/Relations/R40",
           "anchorFwd": {
             "side": "S",
-            "pos": 50.9,
+            "pos": 60.1,
             "auto": true
           },
           "anchorBwd": {
             "side": "N",
-            "pos": 11.3,
+            "pos": 25.8,
             "auto": true
           },
           "labelFwd": {
@@ -5625,7 +5734,7 @@
           },
           "labelBwd": {
             "x": 1454,
-            "y": 2615
+            "y": 2617
           }
         },
         {
@@ -5743,7 +5852,7 @@
           },
           "labelBwd": {
             "x": 1742,
-            "y": 2630
+            "y": 2632
           }
         },
         {
@@ -5849,6 +5958,27 @@
           "labelBwd": {
             "x": 1000,
             "y": 2635
+          }
+        },
+        {
+          "ref": "#/Relations/R117",
+          "anchorFwd": {
+            "side": "S",
+            "pos": 48.8,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "N",
+            "pos": 50.4,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 805,
+            "y": 1083
+          },
+          "labelBwd": {
+            "x": 752,
+            "y": 2713
           }
         }
       ]
@@ -6206,7 +6336,7 @@
           },
           "labelFwd": {
             "x": 321,
-            "y": 1821
+            "y": 1823
           },
           "labelBwd": {
             "x": 794,
@@ -6605,7 +6735,7 @@
           },
           "labelBwd": {
             "x": 1050,
-            "y": 832
+            "y": 834
           }
         },
         {
@@ -6898,6 +7028,13 @@
       },
       "nodes": [
         {
+          "ref": "#/Entities/E4-1",
+          "x": 1202,
+          "y": -735,
+          "w": 198,
+          "h": 42
+        },
+        {
           "ref": "#/Entities/E6",
           "x": 1547,
           "y": -371,
@@ -6920,8 +7057,8 @@
         },
         {
           "ref": "#/Entities/E13",
-          "x": 368,
-          "y": -376,
+          "x": 366,
+          "y": -356,
           "w": 320,
           "h": 102
         },
@@ -6931,6 +7068,13 @@
           "y": -539,
           "w": 287,
           "h": 102
+        },
+        {
+          "ref": "#/Entities/E62",
+          "x": 1188,
+          "y": -867,
+          "w": 346,
+          "h": 188
         }
       ],
       "edges": [
@@ -6967,7 +7111,7 @@
           },
           "labelBwd": {
             "x": 1697,
-            "y": -510
+            "y": -508
           }
         },
         {
@@ -7011,21 +7155,21 @@
           "ref": "#/Relations/R89",
           "anchorFwd": {
             "side": "E",
-            "pos": 58.6,
+            "pos": 51.7,
             "auto": true
           },
           "anchorBwd": {
             "side": "W",
-            "pos": 47.6,
+            "pos": 49.5,
             "auto": true
           },
           "labelFwd": {
-            "x": 708,
-            "y": -323
+            "x": 706,
+            "y": -311
           },
           "labelBwd": {
             "x": 863,
-            "y": -291
+            "y": -285
           }
         },
         {
@@ -7172,6 +7316,26 @@
             "x": 1107,
             "y": -310
           }
+        },
+        {
+          "ref": "#/Relations/R117",
+          "route": "ortho",
+          "anchorFwd": {
+            "side": "N",
+            "pos": 79
+          },
+          "anchorBwd": {
+            "side": "W",
+            "pos": 70.2
+          },
+          "labelFwd": {
+            "x": 1030,
+            "y": -446
+          },
+          "labelBwd": {
+            "x": 1168,
+            "y": -730
+          }
         }
       ]
     },
@@ -7258,6 +7422,20 @@
           "y": -475,
           "w": 652,
           "h": 305
+        },
+        {
+          "ref": "#/Entities/E62",
+          "x": 995,
+          "y": -803,
+          "w": 346,
+          "h": 188
+        },
+        {
+          "ref": "#/Entities/E63",
+          "x": 1009,
+          "y": -671,
+          "w": 198,
+          "h": 42
         }
       ],
       "edges": [
@@ -7385,7 +7563,7 @@
           },
           "labelBwd": {
             "x": 1683,
-            "y": -408
+            "y": -406
           }
         },
         {
@@ -7514,7 +7692,7 @@
           },
           "labelBwd": {
             "x": 1987,
-            "y": -358
+            "y": -356
           }
         },
         {
@@ -7629,6 +7807,38 @@
           "labelBwd": {
             "x": 1695,
             "y": -139
+          }
+        },
+        {
+          "ref": "#/Relations/R117",
+          "route": "ortho",
+          "bends": [
+            {
+              "x": 985,
+              "y": -547
+            },
+            {
+              "x": 1168,
+              "y": -547
+            }
+          ],
+          "anchorFwd": {
+            "side": "N",
+            "pos": 50,
+            "auto": true
+          },
+          "anchorBwd": {
+            "side": "S",
+            "pos": 50,
+            "auto": true
+          },
+          "labelFwd": {
+            "x": 969,
+            "y": -445
+          },
+          "labelBwd": {
+            "x": 1207,
+            "y": -585
           }
         }
       ]
