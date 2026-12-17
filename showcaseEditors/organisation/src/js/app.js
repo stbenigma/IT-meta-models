@@ -1,5 +1,6 @@
 /*
- * app.js – Einstieg: Kopfzeile, Menü, Auswahl, Tastatur, Ordner (externe Verweise), Zusammenspiel der Teile.
+ * app.js – Einstieg: Auswahl, Anlegen/Löschen, Zusammenspiel der Teile.
+ * Menü, Ordner (externe Verweise), Tastatur, Ereignisse und Start: common/js/shell.js (FY.shell).
  *
  * Datenfluss: Modell ändert sich (OE.model.mutate) → 'change' → Befunde neu berechnen →
  * Seitenleiste, Diagramm (Layout neu), Inspector und Kopfzeile neu zeichnen.
@@ -13,7 +14,6 @@ OE.app = (function () {
   const C = OE.config.collections;
   let selectedKey = null;
   let findingsCache = [];
-  let topEl;
 
   /* ---------------- Auswahl ---------------- */
   const selected = () => selectedKey;
@@ -31,41 +31,25 @@ OE.app = (function () {
     OE.sidebar.render();
     OE.diagram.render();
     OE.inspector.render();
-    renderTop();
+    S.renderTop();
   }
 
-  function renderTop() {
-    const X = OE.ext;
-    const d = M.state.doc;
-    FY.ui.renderTop(topEl, {
-      brand: OE.config.brand, appName: OE.config.appName, model: M, io: OE.io,
-      items: () => [
-        { hint: 'Datei' },
-        { label: 'Öffnen …', kbd: 'Ctrl+O', run: () => OE.io.open() },
-        { label: 'Ordner öffnen …', run: () => openFolder() },
-        { label: 'Speichern', kbd: 'Ctrl+S', run: () => OE.io.save(), disabled: !d },
-        { label: 'Speichern unter …', kbd: 'Ctrl+Shift+S', run: () => OE.io.saveAs(), disabled: !d },
-        { divider: true },
-        { label: '+ Neues Modell', run: () => newModel() },
-        OE.example ? { label: 'Beispiel laden (' + OE.example.fileName + ')', run: () => loadExample() } : null,
-        { divider: true },
-        { label: 'Modell-Eigenschaften', run: () => select(null), disabled: !d },
-        { divider: true },
-        { hint: 'Verweise in andere Modelle' },
-        { label: X.loaded() ? `Anderen Ordner wählen … (jetzt „${X.state.folder}“)` : 'Ordner wählen …', run: () => chooseFolder(), disabled: !d },
-        { label: 'Neu einlesen', run: () => rescan(), disabled: !X.state.dirHandle },
-        { hint: OE.io.hasFS ? 'Speichern schreibt direkt in die geöffnete Datei.' : 'Dieser Browser speichert als Download (direktes Schreiben nur in Chrome/Edge).' }
-      ]
-    });
-  }
-
-  const note = (k, t, l) => FY.ui.note(k, t, l);
-  const confirmDiscard = () => !M.state.dirty || window.confirm('Ungespeicherte Änderungen verwerfen?');
+  const S = FY.shell.create({
+    config: OE.config, model: M, ext: () => OE.ext, example: () => OE.example, app: () => OE.app, fallbackName: 'organisation',
+    overview: { label: 'Modell-Eigenschaften', run: () => select(null) },
+    folderChoice: { title: 'Organisations-Datei wählen', text: 'mehrere OrganisationModels' },
+    keys: { selected: () => selectedKey, escape: () => select(null), remove: key => removeElement(key), focus: key => OE.diagram.centerOn(key) },
+    mount: { side: () => OE.sidebar, canvas: () => OE.diagram, insp: () => OE.inspector },
+    render: recheck => renderAll(recheck), setIo: io => { OE.io = io; },
+    onLoad: () => { selectedKey = null; OE.diagram.resetFit(); },
+    onChange: o => {
+      if (o.renamed && selectedKey === o.renamed.from) selectedKey = o.renamed.to;
+      if (selectedKey && !M.entry(selectedKey)) selectedKey = null;
+    }
+  });
+  const { note, confirmDiscard, newModel, loadExample, chooseFolder, rescan, openFolder } = S;
 
   /* ---------------- Aktionen ---------------- */
-  function newModel() { if (confirmDiscard()) M.load(M.newModel(), null, null); }
-  function loadExample() { if (OE.example && confirmDiscard()) M.load(FY.util.clone(OE.example.data), OE.example.fileName, null); }
-
   function createElement(coll, init) { afterCreate(M.create(coll, init)); }
   function createRule(coll, init) {
     const rel = coll === 'Rights' ? 'roles' : 'actors';
@@ -102,93 +86,11 @@ OE.app = (function () {
     select(next && M.entry(next) ? next : null);
   }
 
-  /* ---------------- Ordner: externe Verweise ---------------- */
-  async function chooseFolder() {
-    if (!M.state.doc) return;
-    try {
-      const r = await FY.folder.pick({ startIn: M.state.fileHandle });
-      OE.ext.load(r.name, r.files, r.skipped, r.dirHandle);
-      report();
-    } catch (ex) { if (ex.name !== 'AbortError') note('error', 'Ordner konnte nicht gelesen werden', [ex.name + ': ' + ex.message]); }
-  }
-  async function rescan() {
-    const X = OE.ext;
-    if (!X.state.dirHandle) { chooseFolder(); return; }
-    try { const r = await FY.folder.read(X.state.dirHandle); X.load(X.state.folder, r.files, r.skipped, X.state.dirHandle); report(); }
-    catch (ex) { note('error', 'Neu einlesen fehlgeschlagen', [ex.name + ': ' + ex.message]); }
-  }
-  /** Ordner öffnen: OrganisationModel darin wählen, öffnen und die übrigen Dateien für Verweise lesen. */
-  async function openFolder() {
-    if (!confirmDiscard()) return;
-    let r;
-    try { r = await FY.folder.pick({ write: true }); }
-    catch (ex) { if (ex.name !== 'AbortError') note('error', 'Ordner konnte nicht gelesen werden', [ex.name + ': ' + ex.message]); return; }
-    const candidates = r.files.filter(f => { try { return JSON.parse(f.text).modelType === OE.config.modelType; } catch (x) { return false; } });
-    if (!candidates.length) { note('error', `Im Ordner „${r.name}“ gibt es keine Datei mit modelType „${OE.config.modelType}“.`); return; }
-    const pick = candidates.length === 1 ? candidates[0].name : await FY.ui.choose('Organisations-Datei wählen', `Ordner „${r.name}“ enthält mehrere OrganisationModels.`, candidates.map(c => c.name));
-    const f = candidates.find(c => c.name === pick);
-    if (!f) return;
-    if (!OE.io.parse(f.text, f.name, f.handle)) return;
-    OE.ext.load(r.name, r.files, r.skipped, r.dirHandle);
-    report();
-  }
-  function report() {
-    const X = OE.ext;
-    const ok = X.state.files.filter(f => !f.error).length, bad = X.state.files.length - ok;
-    let ext = 0, unresolved = 0;
-    M.walkRefs(hh => { if (!hh.ref.local) { ext++; const r = X.resolve(hh.holder[hh.prop]); if (r.status !== 'ok') unresolved++; } });
-    note(unresolved ? 'error' : 'ok', `Ordner „${X.state.folder}“: ${ok} weitere JSON-Datei(en) gelesen`, [
-      ext ? `${ext - unresolved} von ${ext} Verweis(en) in andere Modelle aufgelöst.` : 'Dieses Modell verweist auf keine anderen Modelle.',
-      unresolved ? `${unresolved} Verweis(e) nicht auflösbar – siehe Reiter „Befunde“.` : null,
-      X.state.incoming.length ? `${X.state.incoming.length} Verweis(e) aus anderen Modellen zeigen auf Elemente dieser Datei.` : null,
-      bad ? `${bad} Datei(en) übersprungen – Details unter „Befunde“ (Hinweise).` : null].filter(Boolean));
-  }
-
-  /* ---------------- Tastatur ---------------- */
-  function bindKeys() {
-    window.addEventListener('keydown', ev => {
-      const mod = ev.ctrlKey || ev.metaKey;
-      const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
-      const k = ev.key.toLowerCase();
-      if (mod && k === 's') { ev.preventDefault(); if (document.activeElement) document.activeElement.blur(); setTimeout(() => ev.shiftKey ? OE.io.saveAs() : OE.io.save(), 0); }
-      else if (mod && k === 'o') { ev.preventDefault(); OE.io.open(); }
-      else if (mod && k === 'z' && !inField) { ev.preventDefault(); ev.shiftKey ? M.redo() : M.undo(); }
-      else if (mod && k === 'y' && !inField) { ev.preventDefault(); M.redo(); }
-      else if (ev.key === 'Escape' && !inField) select(null);
-      else if ((ev.key === 'Delete' || ev.key === 'Backspace') && !inField && selectedKey) { ev.preventDefault(); removeElement(selectedKey); }
-      else if (k === 'f' && !inField && !mod && selectedKey) OE.diagram.centerOn(selectedKey);
-    });
-    window.addEventListener('beforeunload', ev => { if (M.state.dirty) { ev.preventDefault(); ev.returnValue = ''; } });
-  }
-
-  /* ---------------- Start ---------------- */
-  function init() {
-    topEl = document.getElementById('top');
-    OE.io = FY.fileio.create({ model: M, app: () => OE.app, modelType: OE.config.modelType, json: OE.config.json, fallbackName: 'organisation' });
-    OE.sidebar.mount(document.getElementById('side'));
-    OE.diagram.mount(document.getElementById('canvas'));
-    OE.inspector.mount(document.getElementById('insp'));
-    FY.bus.on('load', () => { selectedKey = null; OE.ext.clear(); OE.diagram.resetFit(); renderAll(); });
-    FY.bus.on('refs', () => renderAll());
-    let pending = null;
-    FY.bus.on('change', o => {
-      if (o.renamed && selectedKey === o.renamed.from) selectedKey = o.renamed.to;
-      if (selectedKey && !M.entry(selectedKey)) selectedKey = null;
-      clearTimeout(pending);
-      pending = setTimeout(() => renderAll(), 0);
-    });
-    FY.bus.on('saved', () => renderAll(true));
-    OE.io.bindDrop();
-    bindKeys();
-    renderAll();
-  }
+  const init = () => S.init();
 
   return { init, select, selected, findings, note, confirmDiscard, newModel, loadExample, createElement, createRule, removeElement,
     chooseFolder, rescan, openFolder, renderAll };
 })();
 
 /* Schrift vor dem ersten Layout laden – Textbreiten im Diagramm werden damit gemessen. */
-(document.fonts && document.fonts.load
-  ? Promise.all(Object.values(OE.config.fonts).map(f => document.fonts.load(f))).catch(() => null)
-  : Promise.resolve()
-).then(() => OE.app.init());
+FY.shell.start(OE.config, () => OE.app.init());

@@ -1,5 +1,5 @@
 /*
- * validator.test.js – vergleicht den Browser-Validator (schemaValidator.js) mit Python jsonschema
+ * validator.test.js – vergleicht den Browser-Validator (common/js/schemaValidator.js) mit Python jsonschema
  * (Draft202012Validator, Referenzimplementierung) an einer Reihe gezielt verfälschter Modelle.
  *
  * Aufruf (nach build.py):  node tests/validator.test.js
@@ -8,10 +8,13 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 global.window = global;
 global.document = { createElement: () => ({ getContext: () => ({ measureText: () => ({ width: 0 }) }) }) };
-const src = p => require(path.join(__dirname, '..', 'src', p));
-src('js/config.js'); src('js/util.js'); src('js/schemaValidator.js'); src('generated/schemas.js');
+const load = p => require(path.join(__dirname, '..', p));
+load('../common/js/util.js'); load('../common/js/schemaValidator.js'); load('src/generated/schemas.js');
 
-const base = SE.example.data;
+/* Testdatei verwendet evtl. noch den alten Namen „derivations“ (heute MetaProperties.sourceRefs): im Speicher umbenennen */
+const migrate = o => Array.isArray(o) ? o.map(migrate) : o && typeof o === 'object'
+  ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k === 'derivations' && !('sourceRefs' in o) ? 'sourceRefs' : k, migrate(v)])) : o;
+const base = migrate(SE.example.data);
 const clone = o => JSON.parse(JSON.stringify(o));
 const cases = [];
 const mut = (name, fn) => { const d = clone(base); fn(d); cases.push({ name, doc: d }); };
@@ -36,15 +39,18 @@ mut('status falsch', d => { d.Sources[0].status = 'draft'; });
 mut('elementId mit Slash', d => { d.Sources[0].elementId = 'A/B'; });
 mut('elementId Leerzeichen am Rand', d => { d.Sources[0].elementId = 'A '; });
 mut('tags kein Array', d => { d.tags = 'x'; });
-mut('derivation ohne sourceElement', d => { d.Sources[4].derivations[0] = { derivationType: 'x' }; });
-mut('derivation unbekannte Eigenschaft', d => { d.Sources[4].derivations[0].foo = 1; });
+mut('sourceRef ohne sourceElement', d => { d.Sources[4].sourceRefs[0] = { derivationType: 'defines' }; });
+mut('sourceRef unbekannte Eigenschaft', d => { d.Sources[4].sourceRefs[0].foo = 1; });
+mut('derivationType nicht im enum', d => { d.Sources[4].sourceRefs[0].derivationType = 'x'; });
+mut('derivationType supplements', d => { d.Sources[4].sourceRefs[0].derivationType = 'supplements'; });
+mut('alter Name derivations', d => { d.Sources[4].derivations = d.Sources[4].sourceRefs; delete d.Sources[4].sourceRefs; });
 mut('Kategorie unbekannte Eigenschaft', d => { d.Categories[0].color = 'FF0000'; });
 mut('Kategorie ohne elementId', d => { delete d.Categories[0].elementId; });
 mut('additionalProps Objekt', d => { d.Sources[6].additionalProps = { a: 1 }; });
 mut('version Zahl', d => { d.Sources[0].version = 2020; });
 mut('notes mit Zahl', d => { d.notes = [1]; });
 
-const v = SE.schemaValidator.create(Object.values(SE.schemas));
+const v = FY.schemaValidator.create(Object.values(SE.schemas));
 const js = cases.map(c => v.validate(c.doc, 'Sources-schema.json'));
 
 const py = `

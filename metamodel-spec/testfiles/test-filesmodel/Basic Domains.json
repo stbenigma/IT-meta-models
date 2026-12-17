@@ -41,21 +41,10 @@
   "Entities": [],
   "Domains": [
     {
-      "elementId": "DOMA-01",
-      "name": "Number",
-      "category": "#/Categories/DOMCAT-01",
-      "domainType": "Numeric",
-      "examples": [
-        0,
-        -1,
-        12345.9876
-      ]
-    },
-    {
       "elementId": "DOMA-01-1",
       "name": "Integer",
       "category": "#/Categories/DOMCAT-02",
-      "basedOn": "#/Domains/DOMA-01",
+      "basedOn": "#/Domains/DOMA-03",
       "domainType": "Numeric",
       "fractDigits": 0,
       "examples": [
@@ -85,7 +74,7 @@
     },
     {
       "elementId": "DOMA-03",
-      "name": "Decimal",
+      "name": "Number",
       "category": "#/Categories/DOMCAT-01",
       "domainType": "Numeric"
     },
@@ -159,9 +148,29 @@
       ]
     },
     {
-      "elementId": "DOM-15",
-      "name": "Neue Domäne",
-      "domainType": "Text"
+      "elementId": "DOM-16",
+      "name": "Nonempty string",
+      "description": "String starting with at least one non-whitespace character",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-02",
+      "domainType": "Text",
+      "minLength": 1,
+      "syntaxRule": "^\\S[\\s\\S]*$"
+    },
+    {
+      "elementId": "DOM-17",
+      "name": "Name",
+      "description": "Ein Name für die Bezeichnung von etwas.\nBeschränkte Länge (150).\nEr darf alle druckbaren Zeichen enthalten plus Leerzeichen. Nicht aber Tabulatoren, Zeilenumbrüchen (oder andere nichtdruckbare Zeichen)",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOM-16",
+      "domainType": "Text",
+      "maxLength": 150,
+      "syntaxRule": "^\\S[\\S ]*$",
+      "examples": [
+        "a",
+        "Information Modell",
+        "$Ein-langer-name-mit_trennzeichen"
+      ]
     }
   ]
 }

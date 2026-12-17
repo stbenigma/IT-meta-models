@@ -27,13 +27,11 @@ OE.config = {
   /* Reihenfolge der Eigenschaften neuer Elemente (bestehende behalten ihre Reihenfolge). */
   propertyOrder: ['elementId', 'name', 'firstName', 'alias', 'description', 'parent', 'eMail', 'phone', 'reportsTo',
     'worksIn', 'fillsPosts', 'hasRoles', 'roles', 'actors', 'elements', 'access', 'responsibilities',
-    'version', 'status', 'tags', 'notes', 'derivations', 'additionalProps'],
+    'version', 'status', 'tags', 'notes', 'sourceRefs', 'additionalProps'],
 
   /* Bedeutung der Buchstaben (Beschriftung; erlaubte Werte stehen im Schema) */
   accessText: { c: 'create', r: 'read', u: 'update', d: 'delete', a: 'admin', e: 'execute' },
   raciText: { R: 'Responsible', A: 'Accountable', C: 'Consulted', I: 'Informed', V: 'Verifier', S: 'Supporter' },
-
-  derivationTypes: ['defines', 'restricts', 'explains'],
 
   /* Typbezeichnung von Elementen anderer Modelle (Schlüssel = Liste im JSON) */
   elementTypes: {

@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.DE = window.DE || {};
 DE.build = {
- "date": "2026-12-17T07:11:51",
+ "date": "2026-12-17T13:53:16",
  "schemas": {
   "InformationModel-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -117,7 +117,8 @@ DE.schemas = {
         "type": "array",
         "items": {
          "$ref": "#/$defs/Key"
-        }
+        },
+        "minItems": 1
        }
       }
      }
@@ -209,7 +210,7 @@ DE.schemas = {
             },
             {
              "type": "string",
-             "pattern": "^#/(Entities|Relations|Attributes)/[^/]+$"
+             "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
             }
            ]
           }
@@ -389,14 +390,7 @@ DE.schemas = {
          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-         "oneOf": [
-          {
-           "pattern": "^.*#/Attributes/.*$"
-          },
-          {
-           "pattern": "^.*#/Relations/.*$"
-          }
-         ]
+         "pattern": "#/(Relations|Attributes)/[^/]+$"
         }
        ]
       },
@@ -497,11 +491,11 @@ DE.schemas = {
        "published"
       ]
      },
-     "derivations": {
+     "sourceRefs": {
       "type": "array",
       "description": "List of semantic links to sources, explaining, defining, restricting this element",
       "items": {
-       "$ref": "#/$defs/Derivation"
+       "$ref": "#/$defs/SourceRef"
       }
      },
      "additionalProps": {
@@ -514,17 +508,22 @@ DE.schemas = {
      "elementId"
     ]
    },
-   "Derivation": {
+   "SourceRef": {
     "type": "object",
     "description": "Links one element of any model to another in semantic terms. The source provides information for a more complete understanding of the meaning or purpose of the target.\n\nThis is model information. It concerns information for understanding elements, not data values carried by the elements . (See the Transformations for other mappings).\n\nSince derivation is part of the meta model, it is possible between all model elements.",
     "properties": {
      "derivationType": {
       "description": "Kind of information the source provides for the target",
       "type": "string",
-      "examples": [
+      "enum": [
        "defines",
        "restricts",
-       "explains"
+       "explains",
+       "supplements"
+      ],
+      "examples": [
+       "defines",
+       "restricts"
       ]
      },
      "sourceElement": {
@@ -1234,7 +1233,7 @@ DE.schemas = {
         "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
        },
        {
-        "pattern": "^.*#/Attributes|DataAttributes/.*$"
+        "pattern": "^.*#/(Attributes|DataAttributes)/.*$"
        }
       ]
      }
@@ -1301,7 +1300,8 @@ DE.schemas = {
      },
      "displayValue": {
       "description": "The value displayed for users. Can be multilingual",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
      },
      "description": {
       "description": "Meaning, explanation of the value",
@@ -1341,12 +1341,6 @@ DE.schemas = {
     "properties": {
      "domainType": {
       "const": "UUID"
-     },
-     "version": {
-      "description": "UUID version (1..8), e.g. 4 random, 7 time-ordered",
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 8
      }
     }
    },
@@ -1426,26 +1420,25 @@ DE.example = {
       "color": "#3ccd68"
      }
     ]
+   },
+   {
+    "elementId": "CAT-3",
+    "name": "Physical domains",
+    "parent": "#/Categories/DOMCAT-01",
+    "additionalProps": [
+     {
+      "color": "#94e2f5"
+     }
+    ]
    }
   ],
   "Entities": [],
   "Domains": [
    {
-    "elementId": "DOMA-01",
-    "name": "Number",
-    "category": "#/Categories/DOMCAT-01",
-    "domainType": "Numeric",
-    "examples": [
-     0,
-     -1,
-     12345.9876
-    ]
-   },
-   {
     "elementId": "DOMA-01-1",
     "name": "Integer",
     "category": "#/Categories/DOMCAT-02",
-    "basedOn": "#/Domains/DOMA-01",
+    "basedOn": "#/Domains/DOMA-03",
     "domainType": "Numeric",
     "fractDigits": 0,
     "examples": [
@@ -1475,7 +1468,7 @@ DE.example = {
    },
    {
     "elementId": "DOMA-03",
-    "name": "Decimal",
+    "name": "Number",
     "category": "#/Categories/DOMCAT-01",
     "domainType": "Numeric"
    },
@@ -1527,6 +1520,50 @@ DE.example = {
       "displayValue": "englisch",
       "sortOrder": 2
      }
+    ]
+   },
+   {
+    "elementId": "DOM-12",
+    "name": "UUID",
+    "category": "#/Categories/DOMCAT-01",
+    "domainType": "UUID"
+   },
+   {
+    "elementId": "DOM-14",
+    "name": "Length",
+    "category": "#/Categories/CAT-3",
+    "basedOn": "#/Domains/DOMA-03",
+    "domainType": "Numeric",
+    "minValue": 0,
+    "unit": "m",
+    "examples": [
+     27,
+     0.001
+    ]
+   },
+   {
+    "elementId": "DOM-16",
+    "name": "Nonempty string",
+    "description": "String starting with at least one non-whitespace character",
+    "category": "#/Categories/DOMCAT-02",
+    "basedOn": "#/Domains/DOMA-02",
+    "domainType": "Text",
+    "minLength": 1,
+    "syntaxRule": "^\\S[\\s\\S]*$"
+   },
+   {
+    "elementId": "DOM-17",
+    "name": "Name",
+    "description": "Ein Name für die Bezeichnung von etwas.\nBeschränkte Länge (150).\nEr darf alle druckbaren Zeichen enthalten plus Leerzeichen. Nicht aber Tabulatoren, Zeilenumbrüchen (oder andere nichtdruckbare Zeichen)",
+    "category": "#/Categories/DOMCAT-02",
+    "basedOn": "#/Domains/DOM-16",
+    "domainType": "Text",
+    "maxLength": 150,
+    "syntaxRule": "^\\S[\\S ]*$",
+    "examples": [
+     "a",
+     "Information Modell",
+     "$Ein-langer-name-mit_trennzeichen"
     ]
    }
   ]

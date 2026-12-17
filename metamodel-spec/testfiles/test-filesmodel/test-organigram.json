@@ -55,7 +55,7 @@
       ],
       "version": "2026.1",
       "status": "commited",
-      "derivations": [
+      "sourceRefs": [
         {
           "derivationType": "defines",
           "sourceElement": "testsources.json#/Sources/CH-ZG"
@@ -79,7 +79,7 @@
       "phone": "+33 11312335",
       "reportsTo": null,
       "hasRoles": [],
-      "derivations": [
+      "sourceRefs": [
         {
           "derivationType": "explains",
           "sourceElement": "testsources.json#/Sources/ISO-3166-1"
@@ -119,7 +119,7 @@
       "name": "Zollverantwortliche:r",
       "description": "Minimaler Post mit Herleitung aus einer externen Quelle.",
       "status": "published",
-      "derivations": [
+      "sourceRefs": [
         {
           "derivationType": "restricts",
           "sourceElement": "testsources.json#/Sources/CH-ZG"

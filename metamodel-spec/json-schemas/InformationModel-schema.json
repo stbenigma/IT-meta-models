@@ -104,7 +104,8 @@
               "type": "array",
               "items": {
                 "$ref": "#/$defs/Key"
-              }
+              },
+              "minItems": 1
             }
           }
         }
@@ -169,7 +170,13 @@
             },
             "defaultValue": {
               "description": "Value to be set, if a data entry is created and this attribute is not given an explicit value",
-              "type": ["string", "number", "array", "object","boolean"]
+              "type": [
+                "string",
+                "number",
+                "array",
+                "object",
+                "boolean"
+              ]
             },
             "calculated": {
               "description": "The attribute value is not original. It is calculated from other values",
@@ -183,18 +190,17 @@
                 },
                 "elements": {
                   "type": "array",
-                  "items":
-                    {
-                      "allOf": [
-                        {
-                          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
-                        },
-                        {
-                          "type": "string",
-                          "pattern": "^#/(Entities|Relations|Attributes)/[^/]+$"
-                        }
-                      ]
-                    }
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
+                      }
+                    ]
+                  }
                 }
               }
             },
@@ -371,14 +377,7 @@
                 "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
               },
               {
-                "oneOf": [
-                  {
-                    "pattern": "^.*#/Attributes/.*$"
-                  },
-                  {
-                    "pattern": "^.*#/Relations/.*$"
-                  }
-                ]
+                "pattern": "#/(Relations|Attributes)/[^/]+$"
               }
             ]
           },

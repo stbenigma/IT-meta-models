@@ -35,7 +35,7 @@ DE.config = {
     'minLength', 'maxLength', 'syntaxRule',
     'minDate', 'maxDate', 'granularity', 'timezone',
     'contentType', 'binaryFileType', 'format', 'schemaRef', 'schemaType', 'key', 'values',
-    'examples', 'version', 'status', 'tags', 'notes', 'derivations', 'additionalProps'],
+    'examples', 'version', 'status', 'tags', 'notes', 'sourceRefs', 'additionalProps'],
 
   /* Typ eines neuen Elements (domainType) */
   newDomainType: 'Text',
@@ -50,8 +50,6 @@ DE.config = {
     Numeric: '#6C8EBF', Text: '#3ECDBC', Datetime: '#F79724', Boolean: '#8E6CBF', LOV: '#4E9A5B',
     Binary: '#9E9E9E', Group: '#C0504D', UUID: '#1C1B1A', Document: '#B8860B'
   },
-
-  derivationTypes: ['defines', 'restricts', 'explains'],
 
   /* Typbezeichnung von Elementen anderer Modelle (Schlüssel = Liste im JSON) */
   elementTypes: {

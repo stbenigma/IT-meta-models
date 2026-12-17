@@ -189,3 +189,29 @@ button.issue:hover .issue-m { text-decoration: underline; }
 .modal h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; color: var(--fyayc-ink); }
 .modal-list { max-height: 50vh; overflow: auto; border: 1px solid var(--fyayc-surface-2); margin: 10px 0; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---- gemeinsam aus den Editoren (Seitenleiste, Befunde, Formulare, Rückfrage-Liste) ---- */
+.side-foot-btns { display: flex; gap: 6px; align-items: center; }
+.ent-item .kind { flex: none; font-size: 9.5px; padding: 0 4px; }
+.ent-item .ty { font-size: 10.5px; color: var(--fyayc-fg-muted); flex: none; }
+.side-foot-btns .btn { flex: 1; padding-left: 6px; padding-right: 6px; }
+.side-global { padding: 10px 14px 8px; border-bottom: 1px solid var(--fyayc-surface-2); }
+.side-global .inp { background: var(--fyayc-surface-1); }
+.g-head { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--fyayc-fg-muted); padding: 10px 14px 4px; }
+.ent-item .csw { width: 10px; height: 10px; flex: none; border: 1px solid var(--fyayc-ink); background: #fff; }
+.q-scope { display: flex; gap: 6px; align-items: center; padding: 0 14px 10px; color: var(--fyayc-fg-muted); cursor: pointer; }
+.q-scope input { accent-color: var(--fyayc-teal); margin: 0; }
+.issue.foreign { opacity: .7; }
+.reflist { display: flex; flex-direction: column; gap: 6px; }
+.ext-ok { color: #3f5f8f; }
+.chip-btn { cursor: pointer; }
+.sec + .ed-grid2 { margin-top: 14px; }
+.btn-danger { background: #b85f00; border-color: #b85f00; color: #fff; }
+.modal-wide { width: 620px; max-width: calc(100vw - 40px); max-height: calc(100vh - 80px); overflow: auto; }
+.cf-sec { margin: 12px 0; }
+.cf-head { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.cf-sec ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; }
+.cf-del .cf-head { color: #b85f00; }
+.cf-del ul { border-left: 3px solid #b85f00; padding-left: 22px; margin-left: -4px; }
+.cf-chg .cf-head { color: var(--fyayc-ink); }
+.cf-keep .cf-head { color: var(--fyayc-fg-muted); }

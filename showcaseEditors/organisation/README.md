@@ -62,7 +62,7 @@ Blöcke werden gemittelt). Jede Regel-Karte steht unter dem Schwerpunkt ihrer Ro
 deterministisch; bei Gleichstand entscheidet die Reihenfolge in der Datei.
 
 **Mouseover** zeigt je Typ: Beschreibung, Kontakt, Hierarchie (übergeordnet, Untereinheiten, unterstellt), Besetzung,
-direkte und **wirksame Rollen** (Person: direkt + über Stellen + enthaltene Rollen), Rechte, Regeln, Derivationen,
+direkte und **wirksame Rollen** (Person: direkt + über Stellen + enthaltene Rollen), Rechte, Regeln, Quellen (sourceRefs),
 Tags, Notizen, Verwendung in anderen Modellen und Befunde.
 
 **Fokus:** gewähltes Element plus Hierarchie (Vorfahren/Nachfahren, Berichtslinie, enthaltene Rollen) und alle direkt
@@ -95,7 +95,7 @@ Andere Dateien werden nie verändert; nichts davon wird gespeichert.
 
 ## Bearbeitungsregeln
 
-- **elementId ändern** zieht alle lokalen Verweise nach (auch in Regeln und Derivationen).
+- **elementId ändern** zieht alle lokalen Verweise nach (auch in Regeln und Quellen (sourceRefs)).
 - **reportsTo** kennt drei Zustände: fehlt, `null` (ausdrücklich niemand), Verweis. Alle drei bleiben erhalten.
 - **Verweislisten** (`hasRoles`, `worksIn`, `fillsPosts`, `roles`, `actors`, `elements`): Chips mit ×, darunter
   „+ hinzufügen …“ mit der Auswahl **Modell → Elementtyp → Element** (`FY.picker`). Jede Liste hat ein Suchfeld, das
@@ -109,10 +109,18 @@ Andere Dateien werden nie verändert; nichts davon wird gespeichert.
   Angeboten werden nur passende Ziele; bei Rollen keine, die einen Zyklus erzeugen würden. Das Entfernen des letzten
   Eintrags lässt `[]` stehen (bei Regeln meldet das Schema dann `minItems`).
 - **Löschen:** Unter-Einheiten bzw. unterstellte Stellen rücken eine Ebene hoch, Einträge in Verweislisten werden entfernt,
-  Derivationen auf das Element gelöscht. Regeln, die dadurch keine Rolle/keinen Akteur oder kein Element mehr hätten,
+  sourceRefs-Einträge auf das Element gelöscht. Regeln, die dadurch keine Rolle/keinen Akteur oder kein Element mehr hätten,
   werden mitgelöscht. Die Rückfrage nennt alle Folgen; Rückgängig ist möglich.
 - **Regeln** (Rights, Responsibilities) haben laut Schema keine elementId; sie werden über ihre Position identifiziert.
 - Unbekannte Eigenschaften werden angezeigt, als Befund gemeldet und unverändert gespeichert.
+
+## Quellen (`sourceRefs`)
+
+`MetaProperties.sourceRefs` (früher `derivations`) bearbeitet der Inspector im Abschnitt „Quellen (sourceRefs)“:
+`derivationType` als Auswahl aus dem Schema-enum (`defines`, `restricts`, `explains`, `supplements`), `sourceElement` per
+Auswahl – dieses Modell oder, nach dem Einlesen des Ordners, die Sources anderer Modelle (Modell → Source). Dateien mit dem
+alten Namen `derivations` werden geladen und unverändert gespeichert, das Schema meldet die Eigenschaft als Fehler;
+Menü → „derivations → sourceRefs umbenennen“ (ein Undo-Schritt) behebt das.
 
 ## Aufbau
 

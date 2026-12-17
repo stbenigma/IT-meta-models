@@ -12,7 +12,10 @@ const load = p => require(path.join(__dirname, '..', p));
 load('../common/js/util.js'); load('../common/js/schemaValidator.js'); load('src/generated/schemas.js');
 
 const ROOT = 'Organisation-schema.json';
-const base = OE.example.data;
+/* Testdatei verwendet evtl. noch den alten Namen „derivations“ (heute MetaProperties.sourceRefs): im Speicher umbenennen */
+const migrate = o => Array.isArray(o) ? o.map(migrate) : o && typeof o === 'object'
+  ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k === 'derivations' && !('sourceRefs' in o) ? 'sourceRefs' : k, migrate(v)])) : o;
+const base = migrate(OE.example.data);
 const clone = o => JSON.parse(JSON.stringify(o));
 const cases = [];
 const mut = (name, fn) => { const d = clone(base); fn(d); cases.push({ name, doc: d }); };
@@ -44,7 +47,10 @@ mut('Resp actors auf Rolle', d => { d.Responsibilities[1].actors = ['#/Roles/RO'
 mut('Resp RACI klein', d => { d.Responsibilities[1].responsibilities = ['a']; });
 mut('Resp elements leer', d => { d.Responsibilities[1].elements = []; });
 mut('elementId mit Slash', d => { d.Persons[2].elementId = 'P/MIN'; });
-mut('derivation ohne sourceElement', d => { d.OrgUnits[4].derivations[0] = { derivationType: 'x' }; });
+mut('sourceRef ohne sourceElement', d => { d.OrgUnits[4].sourceRefs[0] = { derivationType: 'defines' }; });
+mut('derivationType nicht im enum', d => { d.OrgUnits[4].sourceRefs[0].derivationType = 'x'; });
+mut('derivationType supplements', d => { d.OrgUnits[4].sourceRefs[0].derivationType = 'supplements'; });
+mut('alter Name derivations', d => { d.OrgUnits[4].derivations = d.OrgUnits[4].sourceRefs; delete d.OrgUnits[4].sourceRefs; });
 mut('status falsch', d => { d.OrgUnits[3].status = 'draft'; });
 
 const v = FY.schemaValidator.create(Object.values(OE.schemas));

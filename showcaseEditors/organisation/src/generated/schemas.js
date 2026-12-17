@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.OE = window.OE || {};
 OE.build = {
- "date": "2026-12-17T07:10:37",
+ "date": "2026-12-17T13:53:13",
  "schemas": {
   "Organisation-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9"
@@ -501,11 +501,11 @@ OE.schemas = {
        "published"
       ]
      },
-     "derivations": {
+     "sourceRefs": {
       "type": "array",
       "description": "List of semantic links to sources, explaining, defining, restricting this element",
       "items": {
-       "$ref": "#/$defs/Derivation"
+       "$ref": "#/$defs/SourceRef"
       }
      },
      "additionalProps": {
@@ -518,17 +518,22 @@ OE.schemas = {
      "elementId"
     ]
    },
-   "Derivation": {
+   "SourceRef": {
     "type": "object",
     "description": "Links one element of any model to another in semantic terms. The source provides information for a more complete understanding of the meaning or purpose of the target.\n\nThis is model information. It concerns information for understanding elements, not data values carried by the elements . (See the Transformations for other mappings).\n\nSince derivation is part of the meta model, it is possible between all model elements.",
     "properties": {
      "derivationType": {
       "description": "Kind of information the source provides for the target",
       "type": "string",
-      "examples": [
+      "enum": [
        "defines",
        "restricts",
-       "explains"
+       "explains",
+       "supplements"
+      ],
+      "examples": [
+       "defines",
+       "restricts"
       ]
      },
      "sourceElement": {

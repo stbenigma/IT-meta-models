@@ -3,9 +3,18 @@
  *
  * Eingaben werden beim Verlassen des Feldes (change) übernommen – ein Undo-Schritt je Feld.
  *
- *   const F = FY.forms.create({ model, rerender, select, schemas, derivationTypes, extrefs })
- *   F.fld, F.section, F.textarea, F.autosize, F.tagInput, F.notesEditor, F.statusSelect,
- *   F.derivationsEditor, F.additionalPropsEditor, F.unknownEditor, F.findingsList, F.refBadge, F.restoreFocus
+ *   const F = FY.forms.create({ model, rerender, select, schemas, extrefs, collections, findings, candidates })
+ *     collections   config.collections des Editors (Beschriftung der Listen in Auswahl und Chips)
+ *     findings()    aktuelle Befunde (für F.findingsSection)
+ *     candidates(coll, filter) → [{ x, d }]   optional: Elemente einer Liste in Anzeige-Reihenfolge mit Tiefe d
+ *
+ *   Felder:     F.fld, F.section, F.textarea, F.autosize, F.input, F.tagInput, F.notesEditor, F.statusSelect,
+ *               F.idField, F.refSelect, F.examplesEditor, F.additionalPropsEditor, F.unknownEditor
+ *   Verweise:   F.sourceRefsEditor (sourceRefs: derivationType als Auswahl aus dem Schema-enum, sourceElement per
+ *               Auswahl Modell → Sources, auch aus anderen Modellen des Ordners), F.refList, F.refChip, F.refBadge,
+ *               F.pickSources, F.addBox, F.externalPick, F.chips
+ *   Abschnitte: F.metaTail (Version … unbekannte Eigenschaften), F.incomingSection, F.findingsSection, F.folderSection
+ *   Sonstiges:  F.findingsList, F.keepFocus, F.countProps, F.roRow
  */
 window.FY = window.FY || {};
 
@@ -93,29 +102,253 @@ FY.forms = (function () {
       return h('span', { class: 'small prop-err' }, '⚠ ungültiger Verweis');
     }
 
-    function derivationsEditor(e) {
-      const list = Array.isArray(e.obj.derivations) ? e.obj.derivations : [];
+    /* ---------------- Quellen-Verweise (MetaProperties.sourceRefs) ---------------- */
+    const SR = FY.docmodel.SOURCE_REFS;
+    /** derivationType-Werte aus dem Schema (GeneralStructures-schema.json#/$defs/SourceRef, enum) */
+    function derivationTypes() {
+      try {
+        const p = opts.schemas()['GeneralStructures-schema.json'].$defs.SourceRef.properties.derivationType;
+        if (Array.isArray(p.enum) && p.enum.length) return p.enum;
+      } catch (e) { /* Rückfall unten */ }
+      return ['defines', 'restricts', 'explains', 'supplements'];
+    }
+    /** Auswahlquellen für sourceElement: dieses Modell (alle Listen) und die Sources der anderen Modelle im Ordner */
+    function sourceRefSources(e) {
+      return pickSources({ extColls: ['Sources'], filter: x => x !== e });
+    }
+
+    function sourceRefsEditor(e) {
+      const list = Array.isArray(e.obj[SR]) ? e.obj[SR] : [];
+      const types = derivationTypes();
       const box = h('div', { class: 'props' });
-      const dlTypes = 'dl-dertypes', dlRefs = 'dl-refs';
-      box.append(h('datalist', { id: dlTypes }, (opts.derivationTypes || []).map(t => h('option', { value: t }))));
-      box.append(h('datalist', { id: dlRefs }, M.COLLS.flatMap(c => M.list(c).filter(x => x.id && x !== e).map(x => h('option', { value: M.refOf(c, x.id) }, M.label(x))))));
       box.append(h('div', { class: 'der-row der-head' }, h('span', null, 'derivationType'), h('span', null, 'sourceElement'), h('span')));
       list.forEach((d, i) => {
-        box.append(h('div', { class: 'der-row' },
-          h('input', { class: 'inp', list: dlTypes, 'data-f': 'dt-' + i, value: (d && d.derivationType) || '', placeholder: 'z. B. defines',
-            onchange: ev => M.update(e.key, o => { if (ev.target.value) o.derivations[i].derivationType = ev.target.value; else delete o.derivations[i].derivationType; }) }),
+        if (!d || typeof d !== 'object' || Array.isArray(d)) {
+          box.append(h('div', { class: 'der-row' }, h('span', { class: 'small prop-err' }, `Eintrag ${i + 1} ist kein Objekt`), h('code', { class: 'small prop-val' }, JSON.stringify(d)),
+            h('button', { class: 'ibtn', title: 'Eintrag löschen', onclick: () => M.update(e.key, o => { o[SR].splice(i, 1); if (!o[SR].length) delete o[SR]; }) }, '×')));
+          return;
+        }
+        const cur = d.derivationType;
+        const sel = h('select', { class: 'inp sel', 'data-f': 'dt-' + i, title: 'derivationType (Auswahl gemäss Schema)',
+          onchange: ev => M.update(e.key, (o, ins) => { const v = ev.target.value; if (!v) delete o[SR][i].derivationType; else if ('derivationType' in o[SR][i]) o[SR][i].derivationType = v; else ins(o[SR][i], 'derivationType', v); }) },
+        h('option', { value: '' }, '– ohne –'),
+        types.map(t => h('option', { value: t, selected: cur === t }, t)));
+        if (cur !== undefined && !types.includes(cur)) sel.append(h('option', { value: typeof cur === 'string' ? cur : JSON.stringify(cur), selected: true }, '⚠ ' + (typeof cur === 'string' ? cur : JSON.stringify(cur))));
+        box.append(h('div', { class: 'der-row' }, sel,
           h('div', { class: 'der-ref' },
-            h('input', { class: 'inp', list: dlRefs, 'data-f': 'ds-' + i, spellcheck: 'false', value: (d && d.sourceElement) || '', placeholder: '#/Liste/ID oder datei.json#/…',
-              onchange: ev => M.update(e.key, o => { o.derivations[i].sourceElement = ev.target.value.trim(); }) }),
-            refBadge(d && d.sourceElement)),
-          h('button', { class: 'ibtn', title: 'Derivation löschen', onclick: () => M.update(e.key, o => { o.derivations.splice(i, 1); if (!o.derivations.length) delete o.derivations; }) }, '×')));
+            h('input', { class: 'inp', 'data-f': 'ds-' + i, spellcheck: 'false', value: typeof d.sourceElement === 'string' ? d.sourceElement : '', placeholder: '#/Liste/ID oder datei.json#/Sources/ID',
+              title: 'Verweis von Hand ändern; neue Verweise unten per Auswahl', onchange: ev => M.update(e.key, o => { o[SR][i].sourceElement = ev.target.value.trim(); }) }),
+            refBadge(d.sourceElement) || h('span', { class: 'small prop-err' }, typeof d.sourceElement === 'string' ? '⚠ kein Verweis' : '⚠ sourceElement fehlt (Pflicht)')),
+          h('button', { class: 'ibtn', title: 'Verweis löschen', onclick: () => M.update(e.key, o => { o[SR].splice(i, 1); if (!o[SR].length) delete o[SR]; }) }, '×')));
       });
-      box.append(h('button', { class: 'btn btn-g btn-s sel-add', onclick: () => M.update(e.key, (o, ins) => {
-        const nd = { derivationType: (opts.derivationTypes || ['defines'])[0], sourceElement: '' };
-        if (Array.isArray(o.derivations)) o.derivations.push(nd); else ins(o, 'derivations', [nd]);
-      }) }, '+ Derivation'));
-      box.append(h('div', { class: 'fld-hint' }, 'sourceElement liefert Information für dieses Element („sourceElement defines/restricts/explains Element“).'));
+      if (!list.length) box.append(h('span', { class: 'small muted' }, '– keine –'));
+      const add = v => M.update(e.key, (o, ins) => {
+        const nd = { derivationType: types[0], sourceElement: v };
+        if (Array.isArray(o[SR])) o[SR].push(nd); else ins(o, SR, [nd]);
+      });
+      const picker = FY.picker.create({ id: e.coll + '.' + SR, sources: sourceRefSources(e), present: new Set(list.map(d => d && d.sourceElement)), onPick: add });
+      const det = addBox(e, SR, picker, '+ Quelle hinzufügen …');
+      if (!(X() && X().loaded())) det.append(h('div', { class: 'small muted pick-hint' }, 'Sources anderer Modelle erscheinen nach „Ordner wählen …“ (Menü) in der Auswahl.'));
+      const nv = h('input', { class: 'inp', 'data-f': 'ds-new', spellcheck: 'false', placeholder: 'datei.json#/Sources/ID, Enter' });
+      nv.addEventListener('keydown', ev => { if (ev.key === 'Enter' && nv.value.trim()) add(nv.value.trim()); });
+      det.append(h('details', { class: 'pick-manual' }, h('summary', null, 'Verweis von Hand eingeben'), nv));
+      box.append(det);
+      box.append(h('div', { class: 'fld-hint' }, `sourceElement liefert Information für dieses Element („sourceElement ${types.join('/')} Element“). Neuer Eintrag mit derivationType „${types[0]}“.`));
       return box;
+    }
+
+    /* ---------------- Verweise per Auswahl (FY.picker) ---------------- */
+    const collLabel = coll => (opts.collections && opts.collections[coll] && opts.collections[coll].label) || (X() ? X().typeOf(coll) : coll);
+    /** Elemente einer lokalen Liste in Anzeige-Reihenfolge (Tiefe über e.parent bzw. opts.candidates) */
+    function candidates(coll, filter) {
+      if (opts.candidates) { const r = opts.candidates(coll, filter); if (r) return r; }
+      const list = M.list(coll).filter(x => x.id && !x.duplicate && (!filter || filter(x)));
+      const out = [], seen = new Set();
+      const kids = x => (x.children || []).filter(c => c.coll === coll);
+      const visit = (x, d) => { if (seen.has(x) || !list.includes(x)) return; seen.add(x); out.push({ x, d }); kids(x).forEach(c => visit(c, d + 1)); };
+      list.filter(x => !x.parent || !list.includes(x.parent)).forEach(x => visit(x, 0));
+      list.forEach(x => visit(x, 0));
+      return out;
+    }
+    /**
+     * Auswahlquellen für FY.picker: dieses Modell und (nach dem Einlesen des Ordners) die anderen Modelle.
+     *   colls     lokale Listen (Standard: alle Listen mit elementId)
+     *   extColls  Listen in anderen Modellen (Standard: wie colls; null bei colls = alle Listen)
+     *   filter(x) schränkt die lokalen Kandidaten ein
+     */
+    function pickSources(o) {
+      const p = o || {};
+      const localColls = p.colls || M.COLLS.filter(c => !(opts.collections && opts.collections[c] && opts.collections[c].noId));
+      const local = { file: '', label: 'Dieses Modell', sub: (M.state.doc && M.state.doc.name) || M.state.fileName || '',
+        colls: localColls.map(coll => ({ coll, label: collLabel(coll),
+          items: candidates(coll, p.filter).map(({ x, d }) => ({ id: x.id, label: M.short ? M.short(x) : M.label(x), sub: x.id, depth: d })) })) };
+      const out = [local];
+      const extColls = p.extColls !== undefined ? p.extColls : (p.colls || null);
+      const Xs = X();
+      if (Xs && Xs.loaded()) for (const info of new Set(Xs.state.docs.values())) {
+        const cs = [];
+        for (const [k, v] of Object.entries(info.doc)) {
+          if (!Array.isArray(v) || (extColls && !extColls.includes(k))) continue;
+          const items = v.filter(x => x && typeof x === 'object' && x.elementId).map(x => ({ id: x.elementId, label: x.name || x.elementId, sub: x.elementId }));
+          if (items.length) cs.push({ coll: k, label: collLabel(k), items });
+        }
+        if (cs.length || p.wholeModel) out.push({ file: info.name, label: info.modelName, sub: info.name + (info.modelType ? ' · ' + info.modelType : ''), colls: cs });
+      }
+      return out;
+    }
+
+    /** Auswahl auf-/zuklappbar (Zustand je Feld), damit das Formular kurz bleibt */
+    const openAdd = {};
+    function addBox(e, prop, picker, summary) {
+      const k = e.coll + '.' + prop;
+      const det = h('details', { class: 'pick-box', open: !!openAdd[k] }, h('summary', { 'data-f': 'add-' + prop }, summary || '+ hinzufügen …'), picker);
+      det.addEventListener('toggle', () => { openAdd[k] = det.open; });
+      return det;
+    }
+
+    /** Chip für einen Verweis: lokal → Name (klickbar), extern → über den Ordner aufgelöst, sonst ⚠ */
+    function refChip(v, multiType, onRemove) {
+      const t = M.resolve(v);
+      let body, bad = false;
+      if (t) body = h('button', { class: 'ent-ref', title: v, onclick: () => opts.select(t.key, { center: true, syncTab: true }) },
+        multiType ? h('span', { class: 'chip-pre' }, ((opts.collections && opts.collections[t.coll]) || {}).single + ' ') : null, M.short ? M.short(t) : M.label(t));
+      else {
+        const r = M.parseRef(v);
+        const x = r && !r.local && X() ? X().resolve(v) : null;
+        if (x && x.status === 'ok') body = h('span', { title: v, class: 'ext-ok' }, '↗ ', h('span', { class: 'chip-pre' }, x.type + ' '), x.name, h('span', { class: 'chip-pre' }, '  ' + x.file));
+        else if (x && x.status === 'unscanned') body = h('span', { title: 'Ordner nicht gelesen' }, '↗ ' + v);
+        else { body = h('span', { title: 'nicht auflösbar' }, '⚠ ' + v); bad = true; }
+      }
+      return h('span', { class: 'chip' + (bad ? ' chip-bad' : '') }, body, h('button', { class: 'tag-x', title: 'entfernen', onclick: onRemove }, '×'));
+    }
+
+    /**
+     * Verweisliste: Chips mit × und darunter die Auswahl (Modell → Elementtyp → Element, je mit Suchfeld).
+     * colls: erlaubte Listen; filter(x): weitere Einschränkung (lokal). Leere Liste bleibt als [] erhalten.
+     */
+    function refList(e, prop, colls, filter) {
+      const arr = Array.isArray(e.obj[prop]) ? e.obj[prop] : [];
+      const box = h('div', { class: 'reflist' });
+      const chipsEl = h('div', { class: 'chips' });
+      arr.forEach((v, i) => chipsEl.append(refChip(v, colls.length > 1, () => M.update(e.key, o => { o[prop].splice(i, 1); }))));
+      if (!arr.length) chipsEl.append(h('span', { class: 'small muted' }, '– keine –'));
+      box.append(chipsEl, addBox(e, prop, FY.picker.create({
+        id: e.coll + '.' + prop, sources: pickSources({ colls, filter }), present: new Set(arr),
+        onPick: v => M.update(e.key, (o, ins) => { if (Array.isArray(o[prop])) o[prop].push(v); else ins(o, prop, [v]); })
+      })));
+      return box;
+    }
+
+    /** Einzelverweis als Auswahl; unbekannte/externe Werte bleiben als Option erhalten. options: [{value, label}] */
+    function refSelect(e, prop, options, emptyLabel, unknownLabel) {
+      const cur = e.obj[prop];
+      const sel = h('select', { class: 'inp sel', 'data-f': prop, onchange: ev => M.setProp(e.key, prop, ev.target.value || undefined) }, h('option', { value: '' }, emptyLabel));
+      for (const o of options) sel.append(h('option', { value: o.value, selected: cur === o.value }, o.label));
+      if (cur !== undefined && cur !== '' && !options.some(o => o.value === cur)) {
+        const t = typeof cur === 'string' ? M.resolve(cur) : null;
+        sel.append(h('option', { value: typeof cur === 'string' ? cur : JSON.stringify(cur), selected: true },
+          t ? `${M.label(t)} (${cur})` : unknownLabel ? unknownLabel(cur) : `⚠ ${typeof cur === 'string' ? cur : JSON.stringify(cur)} (nicht auflösbar)`));
+      }
+      return sel;
+    }
+
+    /**
+     * Einzelverweis aus einem anderen Modell des Ordners (nur nach „Verweise auflösen …“), z. B. basedOn oder domain.
+     * o: { coll, collLabel, summary, id, itemLabel(x), compare(a, b) }
+     */
+    function externalPick(e, prop, o) {
+      const Xs = X();
+      if (!Xs || !Xs.loaded()) return null;
+      const sources = [];
+      for (const info of new Set(Xs.state.docs.values())) {
+        const v = info.doc[o.coll];
+        if (!Array.isArray(v)) continue;
+        const items = v.filter(x => x && x.elementId).map(x => ({ id: x.elementId, label: o.itemLabel ? o.itemLabel(x) : (x.name || x.elementId), sub: x.elementId }));
+        if (o.compare) items.sort((a, b) => o.compare(a.label, b.label));
+        if (items.length) sources.push({ file: info.name, label: info.modelName, sub: info.name, colls: [{ coll: o.coll, label: o.collLabel, items }] });
+      }
+      if (!sources.length) return h('span', { class: 'small muted' }, `Keine ${o.collLabel} in anderen Modellen im Ordner „${Xs.state.folder}“.`);
+      return h('details', { class: 'pick-box' }, h('summary', { 'data-f': 'ext-' + prop }, o.summary),
+        FY.picker.create({ id: o.id, sources, present: new Set([e.obj[prop]]), onPick: v => M.setProp(e.key, prop, v) }));
+    }
+
+    /** Chips, die ein Element wählen; leer → „– keine –“ */
+    function chips(list, cls, label) {
+      return list.length
+        ? h('div', { class: 'chips' }, list.map(x => h('button', { class: 'chip chip-btn ' + (cls || ''), onclick: () => opts.select(x.key, { center: true, syncTab: true }) }, label ? label(x) : (M.short ? M.short(x) : M.label(x)))))
+        : h('span', { class: 'small muted' }, '– keine –');
+    }
+    const roRow = (k, v) => h('div', { class: 'ro-row' }, h('span', { class: 'small muted' }, k), typeof v === 'string' ? h('span', { class: 'small' }, v) : v);
+
+    /** elementId mit Umbenennen (zieht lokale Verweise nach) */
+    function idField(e, hint) {
+      const idErr = h('div', { class: 'fld-hint prop-err' });
+      return fld('elementId', h('input', {
+        class: 'inp', 'data-f': 'elementId', value: e.obj.elementId || '', spellcheck: 'false',
+        onchange: ev => { const msg = M.rename(e.key, ev.target.value.trim()); if (msg) { idErr.textContent = msg; ev.target.classList.add('is-bad'); } }
+      }), hint || 'Änderung zieht alle lokalen Verweise in dieser Datei nach.', idErr);
+    }
+
+    /** examples: je Zeile ein Wert; Zahl, true/false, null, [..], {..} als JSON, sonst Text. problem(x) → Text | null */
+    function examplesEditor(e, problem) {
+      const list = Array.isArray(e.obj.examples) ? e.obj.examples : [];
+      const box = h('div', { class: 'props' });
+      const parse = t => { try { return JSON.parse(t); } catch (x) { return t; } };
+      const show = v => typeof v === 'string' ? v : JSON.stringify(v);
+      list.forEach((x, i) => {
+        const why = problem ? problem(x) : null;
+        box.append(h('div', { class: 'note-row' },
+          h('div', null, h('input', { class: 'inp' + (why ? ' is-bad' : ''), 'data-f': 'ex-' + i, value: show(x), title: why || '', onchange: ev => M.update(e.key, o => { o.examples[i] = parse(ev.target.value); }) }),
+            why ? h('div', { class: 'fld-hint prop-err' }, why) : null),
+          h('button', { class: 'ibtn', title: 'Beispiel löschen', onclick: () => M.update(e.key, o => { o.examples.splice(i, 1); if (!o.examples.length) delete o.examples; }) }, '×')));
+      });
+      const nv = h('input', { class: 'inp', 'data-f': 'ex-new', placeholder: 'neues Beispiel, Enter' });
+      const add = () => { if (!nv.value.trim()) return; const v = parse(nv.value.trim()); M.update(e.key, (o, ins) => { if (Array.isArray(o.examples)) o.examples.push(v); else ins(o, 'examples', [v]); }); };
+      nv.addEventListener('keydown', ev => { if (ev.key === 'Enter') add(); });
+      box.append(h('div', { class: 'note-row' }, nv, h('button', { class: 'ibtn', title: 'hinzufügen', onclick: add }, '+')));
+      box.append(h('div', { class: 'fld-hint' }, 'Zahl, true/false, null, [..] oder {..} werden als JSON gelesen, sonst als Text.'));
+      return box;
+    }
+
+    /**
+     * Gemeinsamer Schluss jedes Element-Formulars: Version, Status, Beschreibung, Tags, Notizen, Quellen-Verweise,
+     * additionalProps und nicht vorgesehene Eigenschaften (known: Set der bekannten Eigenschaften; unknownNote(keys) →
+     * Zusatzhinweis oder null).
+     */
+    function metaTail(e, wrap, known, unknownNote) {
+      const o = e.obj;
+      wrap.append(h('div', { class: 'ed-grid2' }, fld('Version', input(e.key, 'version', typeof o.version === 'string' ? o.version : undefined)), fld('Status', statusSelect(e.key, o.status))));
+      wrap.append(fld('Beschreibung', textarea('description', o.description, v => M.setProp(e.key, 'description', v))));
+      wrap.append(fld('Tags', tagInput(e.key, 'tags', o.tags)));
+      wrap.append(section('notes', 'Notizen', (o.notes || []).length, notesEditor(e.key, o.notes)));
+      wrap.append(section(SR, 'Quellen (sourceRefs)', (Array.isArray(o[SR]) ? o[SR] : []).length, sourceRefsEditor(e)));
+      wrap.append(section('additionalProps', 'Zusätzliche Eigenschaften', countProps(o.additionalProps), additionalPropsEditor(e.key, o.additionalProps)));
+      const unknown = Object.keys(o).filter(k => !known.has(k));
+      if (unknown.length) {
+        const extra = unknownNote ? unknownNote(unknown) : null;
+        wrap.append(section('unknown', 'Weitere Eigenschaften', unknown.length, h('div', null, extra, unknownEditor(e.key, o, unknown)), true));
+      }
+    }
+
+    /** Verweise aus anderen Modellen des Ordners auf dieses Element */
+    function incomingSection(e) {
+      const Xs = X();
+      if (!Xs || !Xs.loaded()) return null;
+      const inc = Xs.incomingFor(e.key);
+      return section('incoming', 'Verwendet in anderen Modellen', inc.length, inc.length
+        ? h('div', { class: 'props' }, inc.map(x => h('div', { class: 'ro-ref' }, h('span', { class: 'chip-pre' }, x.prop), h('span', null, `${x.ownerType} „${x.ownerName}“`), h('span', { class: 'small muted' }, x.file))))
+        : h('span', { class: 'small muted' }, `Kein Modell im Ordner „${Xs.state.folder}“ verweist hierauf.`), true);
+    }
+    function findingsSection(e) {
+      const fs = (opts.findings ? opts.findings() : []).filter(f => f.key === e.key);
+      return fs.length ? section('findings', 'Befunde', fs.length, findingsList(fs), true) : null;
+    }
+    /** Dateien des eingelesenen Ordners (Übersicht ohne Auswahl) */
+    function folderSection() {
+      const Xs = X();
+      if (!Xs || !Xs.loaded()) return null;
+      return section('folder', `Ordner „${Xs.state.folder}“`, Xs.state.files.length, h('div', { class: 'props' },
+        Xs.state.files.map(f => h('div', { class: 'ro-ref' }, h('span', null, f.name), f.error ? h('span', { class: 'small prop-err' }, f.error) : h('span', { class: 'small muted' }, f.modelType || '–')))), true);
     }
 
     const countProps = ap => Array.isArray(ap) ? ap.reduce((n, x) => n + (x && typeof x === 'object' ? Object.keys(x).length : 1), 0) : 0;
@@ -159,12 +392,16 @@ FY.forms = (function () {
     }
 
     function unknownEditor(key, o, keys) {
+      const legacy = FY.docmodel.LEGACY_SOURCE_REFS;
       return h('div', { class: 'props' },
         h('div', { class: 'fld-hint' }, 'Nicht im Schema vorgesehene bzw. $-Eigenschaften. Werden unverändert gespeichert.'),
         keys.map(k => h('div', { class: 'prop' },
           h('span', { class: 'prop-k' + (k.startsWith('$') ? '' : ' prop-err') }, k),
           h('code', { class: 'small prop-val' }, JSON.stringify(o[k]).slice(0, 120)),
-          h('button', { class: 'ibtn', title: 'Eigenschaft löschen', onclick: () => M.update(key, t => { delete t[k]; }) }, '×'))));
+          h('button', { class: 'ibtn', title: 'Eigenschaft löschen', onclick: () => M.update(key, t => { delete t[k]; }) }, '×'))),
+        keys.includes(legacy) && !(SR in o) && M.migrateSourceRefs
+          ? h('button', { class: 'btn btn-g btn-s sel-add', title: `„${legacy}“ ist der alte Name von „${SR}“`, onclick: () => M.migrateSourceRefs(o) }, `„${legacy}“ in „${SR}“ umbenennen`)
+          : null);
     }
 
     function findingsList(fs) {
@@ -189,7 +426,9 @@ FY.forms = (function () {
     }
 
     return { fld, section, textarea, input, autosize, tagInput, notesEditor, statusSelect, statusValues, refBadge,
-      derivationsEditor, additionalPropsEditor, countProps, unknownEditor, findingsList, keepFocus, folded };
+      sourceRefsEditor, derivationTypes, additionalPropsEditor, countProps, unknownEditor, findingsList, keepFocus, folded,
+      pickSources, candidates, addBox, refChip, refList, refSelect, externalPick, chips, roRow, idField, examplesEditor, metaTail,
+      incomingSection, findingsSection, folderSection };
   }
 
   return { create };

@@ -16,6 +16,8 @@ const ROOT = 'InformationModel-schema.json';
 const base = DE.example.data;
 const clone = o => JSON.parse(JSON.stringify(o));
 const dom = (d, id) => d.Domains.find(x => x.elementId === id);
+const examples = (d, id) => { const x = dom(d, id); if (!Array.isArray(x.examples)) x.examples = []; return x.examples; };
+// Numerische Fälle an DOMA-03 (Number); DOMA-01 gibt es in „Basic Domains.json“ nicht mehr.
 const cases = [];
 const mut = (name, fn) => { const d = clone(base); fn(d); cases.push({ name, doc: d }); };
 mut('Original', () => {});
@@ -25,11 +27,11 @@ mut('Domain domainType unbekannt', d => { dom(d, 'DOMA-02').domainType = 'String
 mut('Text mit maxLength', d => { dom(d, 'DOMA-02').maxLength = 40; });
 mut('Text maxLength als Text', d => { dom(d, 'DOMA-02').maxLength = '40'; });
 mut('Text mit minValue (fremd)', d => { dom(d, 'DOMA-02').minValue = 1; });
-mut('Numeric mit maxLength (fremd)', d => { dom(d, 'DOMA-01').maxLength = 3; });
+mut('Numeric mit maxLength (fremd)', d => { dom(d, 'DOMA-03').maxLength = 3; });
 mut('Numeric floatPrecision Quad', d => { dom(d, 'DOMA-08').floatPrecision = 'Quad'; });
-mut('Numeric unit Text', d => { dom(d, 'DOMA-01').unit = 'kg'; });
-mut('Numeric unit Objekt', d => { dom(d, 'DOMA-01').unit = { symbol: 'kg', siUnit: 'kg' }; });
-mut('Numeric unit ohne symbol', d => { dom(d, 'DOMA-01').unit = { siUnit: 'kg' }; });
+mut('Numeric unit Text', d => { dom(d, 'DOMA-03').unit = 'kg'; });
+mut('Numeric unit Objekt', d => { dom(d, 'DOMA-03').unit = { symbol: 'kg', siUnit: 'kg' }; });
+mut('Numeric unit ohne symbol', d => { dom(d, 'DOMA-03').unit = { siUnit: 'kg' }; });
 mut('Numeric fractDigits 1.5', d => { dom(d, 'DOMA-01-1').fractDigits = 1.5; });
 mut('Datetime ohne granularity', d => { delete dom(d, 'DOMA-05').granularity; });
 mut('Datetime granularity falsch', d => { dom(d, 'DOMA-05').granularity = 'DAYS'; });
@@ -41,16 +43,16 @@ mut('LOV displayValue Objekt', d => { dom(d, 'DOMA-09').values[0].displayValue =
 mut('LOV Wert unbekannte Eig.', d => { dom(d, 'DOMA-09').values[0].code = 1; });
 mut('Document ohne format', d => { d.Domains.push({ elementId: 'X1', name: 'Doc', domainType: 'Document' }); });
 mut('Document mit format', d => { d.Domains.push({ elementId: 'X1', name: 'Doc', domainType: 'Document', format: 'JSON' }); });
-mut('UUID mit version (Schema-Konflikt)', d => { d.Domains.push({ elementId: 'X1', name: 'Id', domainType: 'UUID', version: 4 }); });
+mut('UUID mit version als Zahl (MetaProperties: Text)', d => { d.Domains.push({ elementId: 'X1', name: 'Id', domainType: 'UUID', version: 4 }); });
 mut('basedOn auf Category', d => { dom(d, 'DOMA-01-1').basedOn = '#/Categories/DOMCAT-01'; });
 mut('basedOn extern', d => { dom(d, 'DOMA-01-1').basedOn = 'other.json#/Domains/D1'; });
-mut('category auf Domain', d => { dom(d, 'DOMA-02').category = '#/Domains/DOMA-01'; });
-mut('Category parent auf Domain', d => { d.Categories[1].parent = '#/Domains/DOMA-01'; });
+mut('category auf Domain', d => { dom(d, 'DOMA-02').category = '#/Domains/DOMA-03'; });
+mut('Category parent auf Domain', d => { d.Categories[1].parent = '#/Domains/DOMA-03'; });
 mut('Category unbekannte Eig.', d => { d.Categories[0].color = '#fff'; });
 mut('Category ohne name', d => { delete d.Categories[0].name; });
-mut('examples gemischt', d => { dom(d, 'DOMA-01').examples.push('x', [1], { a: 1 }, true); });
-mut('examples null', d => { dom(d, 'DOMA-01').examples.push(null); });
-mut('technicalName', d => { dom(d, 'DOMA-01').technicalName = 'number_t'; });
+mut('examples gemischt', d => { examples(d, 'DOMA-03').push('x', [1], { a: 1 }, true); });
+mut('examples null', d => { examples(d, 'DOMA-03').push(null); });
+mut('technicalName', d => { dom(d, 'DOMA-03').technicalName = 'number_t'; });
 mut('elementId mit Slash', d => { dom(d, 'DOMA-02').elementId = 'DOMA/02'; });
 mut('status falsch', d => { dom(d, 'DOMA-02').status = 'draft'; });
 

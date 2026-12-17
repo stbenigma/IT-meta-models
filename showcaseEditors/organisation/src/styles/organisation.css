@@ -12,8 +12,6 @@
 /* Seitenleiste: sechs Reiter */
 .side-tabs { flex-wrap: wrap; }
 .side-tab { flex: 1 0 33%; padding-top: 9px; padding-bottom: 7px; }
-.side-foot-btns { display: flex; gap: 6px; }
-.side-foot-btns .btn { flex: 1; padding-left: 6px; padding-right: 6px; }
 
 /* Org-Einheiten */
 .d-ou .d-box { fill: #fff; stroke: var(--fyayc-ink); stroke-width: 1; }
@@ -63,18 +61,13 @@
 .d-dot { fill: var(--fyayc-ink); }
 
 /* Werkzeugleiste: Farbmarke je Linienart */
-.chk.ln::before { content: ''; width: 14px; height: 0; border-top: 2px solid; display: inline-block; order: 2; margin-left: -2px; }
-.chk.ln input { order: 0; }
 .ln-reports::before { border-color: var(--oe-reports) !important; }
 .ln-fills::before { border-color: var(--oe-fills) !important; }
 .ln-hasrole::before { border-color: var(--oe-role) !important; }
 .ln-works::before { border-top-style: dashed !important; border-color: var(--oe-works) !important; }
 .ln-target::before { border-top-style: dotted !important; border-color: var(--oe-target) !important; }
-.cv-folder { margin-left: 8px; }
 
 /* Tooltip */
-.tip-r { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px; font-size: 12px; margin-top: 3px; }
-.tip-l { color: var(--fyayc-fg-muted); font-size: 11.5px; }
 .tip-ul { margin: 2px 0 0; padding-left: 16px; font-size: 12px; }
 
 /* Inspector */
@@ -84,12 +77,9 @@
 .kind-person { border-color: var(--oe-works); }
 .kind-right { border-color: var(--oe-right); color: var(--oe-right); }
 .kind-resp { border-color: var(--oe-resp); color: var(--oe-resp); }
-.ent-item .kind { font-size: 9.5px; padding: 0 4px; }
-.reflist { display: flex; flex-direction: column; gap: 6px; }
 .reflist .chip { padding: 2px 2px 2px 8px; font-weight: 600; }
 .reflist .chip .ent-ref { font-weight: 600; font-size: 12px; }
 .chip-bad { border-color: var(--fyayc-orange); color: #b85f00; }
-.ext-ok { color: #3f5f8f; }
 .el-row { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--fyayc-surface-2); align-items: start; }
 .el-row .inp { padding: 5px 6px; }
 .letters { display: flex; flex-direction: column; gap: 2px; }
@@ -112,11 +102,6 @@
 /* Hierarchien in den Reihen: zusätzliche Beziehungen (zweiter Vater, Zyklus) gestrichelt */
 .d-edge-x .d-edge-line { stroke-dasharray: 6 4; }
 
-/* Globale Suche (alle Typen) */
-.side-global { padding: 10px 14px 8px; border-bottom: 1px solid var(--fyayc-surface-2); }
-.side-global .inp { background: var(--fyayc-surface-1); }
-.g-head { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--fyayc-fg-muted); padding: 10px 14px 4px; }
-.ent-item .kind { flex: none; }
 .lg-x { height: 0; border-top: 2.5px dashed var(--oe-role); }
 
 /* Bereich 5: links Rechte, rechts Verantwortlichkeiten */

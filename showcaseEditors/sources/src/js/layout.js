@@ -7,9 +7,9 @@
  *   - Organisationen und Sources sind Kästchen; Unterelemente (parent) liegen im Kästchen des Elternteils
  *   - eine Kategorie, die sowohl Organisationen als auch Sources enthält, erscheint in beiden Bändern
  *     (zweimal, gleicher Name); leere Kategorien stehen im Source-Band
- *   - Kanten: Source → Organisation, optional derivations (sourceElement → Element)
- *   - optional drittes Band „Verwendung“: Elemente anderer Modelle im Ordner, die per derivations auf
- *     Sources dieser Datei verweisen, je Modell gruppiert (siehe refscan.js); Kante Source → Element
+ *   - Kanten: Source → Organisation, optional sourceRefs (sourceElement → Element)
+ *   - optional drittes Band „Verwendung“: Elemente anderer Modelle im Ordner, die per sourceRefs auf
+ *     Sources dieser Datei verweisen, je Modell gruppiert (siehe usage.js); Kante Source → Element
  *   - jedes Band lässt sich ausblenden (Kanten zu ausgeblendeten Bändern entfallen)
  *
  * Packen: je Container werden die Kinder zeilenweise (Shelf-Packing) mit einem angestrebten
@@ -21,10 +21,11 @@ SE.layout = (function () {
   const M = SE.model;
   const L = SE.config.layout;
   const F = SE.config.fonts;
-  const { wrap, textWidth } = SE.util;
+  const { wrap, textWidth } = FY.util;
+  const SR = FY.docmodel.SOURCE_REFS;
 
   function build(opts) {
-    const options = Object.assign({ derivations: true, bands: { org: true, src: true, use: true } }, opts);
+    const options = Object.assign({ sourceRefs: true, bands: { org: true, src: true, use: true } }, opts);
     const show = options.bands;
     const cats = M.list('Categories');
     const orgs = M.list('Organisations');
@@ -75,13 +76,13 @@ SE.layout = (function () {
     }
     const bandOrg = show.org ? band('org', orgs) : null;
     const bandSrc = show.src ? band('src', srcs) : null;
-    const bandUse = show.use && SE.refscan.loaded() ? useBand() : null;
+    const bandUse = show.use && SE.usage.loaded() ? useBand() : null;
 
     /** Verwendung: referenzierende Elemente anderer Modelle, je Modell (Datei) gruppiert */
     function useBand() {
       const n = { nid: 'band-use', key: null, type: 'band', band: 'use', depth: -1, children: [] };
       const groups = new Map();
-      for (const it of SE.refscan.state.items) {
+      for (const it of SE.usage.items()) {
         if (!groups.has(it.file)) {
           const g = { nid: 'n' + (seq++), key: 'model:' + it.file, type: 'model', model: it.model, depth: 0, children: [] };
           groups.set(it.file, g); nodes.push(g); n.children.push(g);
@@ -184,10 +185,10 @@ SE.layout = (function () {
           edges.push({ type: 'use', from: sn, to: n, fromKey: sn.key, toKey: n.key, label: t.derivationType });
       }
     }
-    if (options.derivations) {
+    if (options.sourceRefs) {
       for (const n of nodes) {
         if (n.type !== 'org' && n.type !== 'src') continue;
-        (n.entry.obj.derivations || []).forEach(d => {
+        (Array.isArray(n.entry.obj[SR]) ? n.entry.obj[SR] : []).forEach(d => {
           const t = d && M.resolve(d.sourceElement);
           if (!t || t === n.entry) return;
           const tn = first(t.key);
@@ -197,7 +198,7 @@ SE.layout = (function () {
       }
     }
     routeOrgEdges(edges.filter(e => e.type === 'org'));
-    edges.filter(e => e.type === 'der').forEach(routeDerivation);
+    edges.filter(e => e.type === 'der').forEach(routeSourceRef);
     routeUseEdges(edges.filter(e => e.type === 'use'));
 
     const all = nodes.concat(bandsOut);
@@ -260,8 +261,8 @@ SE.layout = (function () {
     }
   }
 
-  /** Derivation: Seite zu Seite, gekrümmt; Pfeil am Element (to). */
-  function routeDerivation(e) {
+  /** Quellen-Verweis (sourceRefs): Seite zu Seite, gekrümmt; Pfeil am Element (to). */
+  function routeSourceRef(e) {
     const a = e.from, b = e.to;
     let p1, p2, c1, c2;
     const k = L.edgeBend;

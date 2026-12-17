@@ -276,7 +276,7 @@
               "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
             },
             {
-              "pattern": "^.*#/Attributes|DataAttributes/.*$"
+              "pattern": "^.*#/(Attributes|DataAttributes)/.*$"
             }
           ]
         }
@@ -343,7 +343,8 @@
         },
         "displayValue": {
           "description": "The value displayed for users. Can be multilingual",
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "description": {
           "description": "Meaning, explanation of the value",
@@ -383,12 +384,6 @@
       "properties": {
         "domainType": {
           "const": "UUID"
-        },
-        "version": {
-          "description": "UUID version (1..8), e.g. 4 random, 7 time-ordered",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 8
         }
       }
     },

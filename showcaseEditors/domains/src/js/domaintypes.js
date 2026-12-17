@@ -14,7 +14,7 @@
 window.DE = window.DE || {};
 
 DE.types = (function () {
-  const META = ['elementId', 'name', 'description', 'tags', 'notes', 'version', 'status', 'derivations', 'additionalProps'];
+  const META = ['elementId', 'name', 'description', 'tags', 'notes', 'version', 'status', 'sourceRefs', 'additionalProps'];
   let cache = null;
 
   function load() {

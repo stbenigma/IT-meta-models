@@ -3,7 +3,7 @@
  *
  * Alles, was man ohne Eingriff in die Logik anpassen will, steht hier:
  * Schema-Einstieg, Collections des Modells, Layout-Masse des Diagramms, ID-Präfixe, Texte.
- * Fachliche Regeln (Pflichtfelder, Muster, Status-Werte) kommen NICHT von hier,
+ * Fachliche Regeln (Pflichtfelder, Muster, Status-Werte, derivationType) kommen NICHT von hier,
  * sondern aus den eingebetteten JSON-Schemas (siehe generated/schemas.js).
  */
 window.SE = window.SE || {};
@@ -18,17 +18,14 @@ SE.config = {
 
   /* Collections des Modells. key = Eigenschaft im JSON, refPrefix = lokaler Verweis "#/<key>/<id>". */
   collections: {
-    Categories:    { kind: 'cat', label: 'Kategorien',     single: 'Kategorie',    idPrefix: 'CAT-' },
-    Organisations: { kind: 'org', label: 'Organisationen', single: 'Organisation', idPrefix: 'ORG-' },
-    Sources:       { kind: 'src', label: 'Sources',        single: 'Source',       idPrefix: 'SRC-' }
+    Categories:    { kind: 'cat', label: 'Kategorien',     single: 'Kategorie',    idPrefix: 'CAT-', newName: 'Neue Kategorie' },
+    Organisations: { kind: 'org', label: 'Organisationen', single: 'Organisation', idPrefix: 'ORG-', newName: 'Neue Organisation' },
+    Sources:       { kind: 'src', label: 'Sources',        single: 'Source',       idPrefix: 'SRC-', newName: 'Neue Source' }
   },
 
   /* Reihenfolge der Eigenschaften beim Anlegen neuer Elemente (bestehende behalten ihre Reihenfolge). */
   propertyOrder: ['elementId', 'name', 'version', 'description', 'category', 'parent', 'externalReference',
-                  'webpage', 'organisation', 'status', 'tags', 'notes', 'derivations', 'additionalProps'],
-
-  /* Vorschläge für derivationType (Schema erlaubt beliebige Texte). */
-  derivationTypes: ['defines', 'restricts', 'explains'],
+                  'webpage', 'organisation', 'status', 'tags', 'notes', 'sourceRefs', 'additionalProps'],
 
   /* Bezeichnung der Elementtypen referenzierender Modelle (Schlüssel = Liste im JSON). Unbekannte: Listenname. */
   elementTypes: {

@@ -16,7 +16,7 @@ DE.inspector = (function () {
   const { h, clear } = FY.util;
   const F = FY.forms.create({
     model: M, rerender: () => render(), select: (k, o) => DE.app.select(k, o),
-    schemas: () => DE.schemas, derivationTypes: DE.config.derivationTypes, extrefs: () => DE.ext
+    schemas: () => DE.schemas, extrefs: () => DE.ext, collections: C, findings: () => DE.app.findings()
   });
   const META = T.META;
   let root;
@@ -42,39 +42,11 @@ DE.inspector = (function () {
       h('input', { class: 'ed-name', 'data-f': 'name', value: e.obj.name || '', placeholder, onchange: ev => M.setProp(e.key, 'name', ev.target.value) }),
       h('div', { class: 'ed-sup' }, h('span', { class: 'kind kind-' + e.kind }, C[e.coll].single), extra, h('span', { class: 'ed-id' }, 'ID ', h('span', { class: 'muted' }, e.id || '–'))));
   }
-  function idField(e) {
-    const idErr = h('div', { class: 'fld-hint prop-err' });
-    return F.fld('elementId', h('input', {
-      class: 'inp', 'data-f': 'elementId', value: e.obj.elementId || '', spellcheck: 'false',
-      onchange: ev => { const msg = M.rename(e.key, ev.target.value.trim()); if (msg) { idErr.textContent = msg; ev.target.classList.add('is-bad'); } }
-    }), 'Änderung zieht alle lokalen Verweise in der Datei nach (auch Attributes.domain bzw. Entities.category).', idErr);
-  }
-  function metaTail(e, wrap, known) {
-    const o = e.obj;
-    wrap.append(h('div', { class: 'ed-grid2' }, F.fld('Version', F.input(e.key, 'version', typeof o.version === 'string' ? o.version : undefined)), F.fld('Status', F.statusSelect(e.key, o.status))));
-    wrap.append(F.fld('Beschreibung', F.textarea('description', o.description, v => M.setProp(e.key, 'description', v))));
-    wrap.append(F.fld('Tags', F.tagInput(e.key, 'tags', o.tags)));
-    wrap.append(F.section('notes', 'Notizen', (o.notes || []).length, F.notesEditor(e.key, o.notes)));
-    wrap.append(F.section('derivations', 'Derivationen', (o.derivations || []).length, F.derivationsEditor(e)));
-    wrap.append(F.section('additionalProps', 'Zusätzliche Eigenschaften', F.countProps(o.additionalProps), F.additionalPropsEditor(e.key, o.additionalProps)));
-    const unknown = Object.keys(o).filter(k => !known.has(k));
-    if (unknown.length) wrap.append(F.section('unknown', 'Weitere Eigenschaften', unknown.length, h('div', null,
-      e.coll === 'Domains' && unknown.some(k => T.allSpecific.has(k)) ? h('div', { class: 'fld-hint prop-err' }, `Gehört nicht zum domainType „${o.domainType}“: ${unknown.filter(k => T.allSpecific.has(k)).join(', ')}`) : null,
-      F.unknownEditor(e.key, o, unknown)), true));
-  }
-  function tailSections(e, wrap) {
-    if (DE.ext.loaded()) {
-      const inc = DE.ext.incomingFor(e.key);
-      wrap.append(F.section('incoming', 'Verwendet in anderen Modellen', inc.length, inc.length
-        ? h('div', { class: 'props' }, inc.map(x => h('div', { class: 'ro-ref' }, h('span', { class: 'chip-pre' }, x.prop), h('span', null, `${x.ownerType} „${x.ownerName}“`), h('span', { class: 'small muted' }, x.file))))
-        : h('span', { class: 'small muted' }, `Kein Modell im Ordner „${DE.ext.state.folder}“ verweist hierauf.`), true));
-    }
-    const fs = DE.app.findings().filter(f => f.key === e.key);
-    if (fs.length) wrap.append(F.section('findings', 'Befunde', fs.length, F.findingsList(fs), true));
-  }
-  const chips = (list, cls) => list.length
-    ? h('div', { class: 'chips' }, list.map(x => h('button', { class: 'chip chip-btn ' + (cls || ''), onclick: () => DE.app.select(x.key, { center: true, syncTab: true }) }, M.short(x))))
-    : h('span', { class: 'small muted' }, '– keine –');
+  const idField = e => F.idField(e, 'Änderung zieht alle lokalen Verweise in der Datei nach (auch Attributes.domain bzw. Entities.category).');
+  const metaTail = (e, wrap, known) => F.metaTail(e, wrap, known, unknown => e.coll === 'Domains' && unknown.some(k => T.allSpecific.has(k))
+    ? h('div', { class: 'fld-hint prop-err' }, `Gehört nicht zum domainType „${e.obj.domainType}“: ${unknown.filter(k => T.allSpecific.has(k)).join(', ')}`) : null);
+  const tailSections = (e, wrap) => wrap.append(...[F.incomingSection(e), F.findingsSection(e)].filter(Boolean));
+  const chips = list => F.chips(list);
 
   /** Kategorien hierarchisch eingerückt (alle der Datei, nicht nur die gezeigten) */
   function orderedCats(filter) {
@@ -86,16 +58,7 @@ DE.inspector = (function () {
     return out;
   }
   /** Einzelverweis als Auswahl; unbekannte/externe Werte bleiben als Option erhalten. */
-  function refSelect(e, prop, options, emptyLabel) {
-    const cur = e.obj[prop];
-    const sel = h('select', { class: 'inp sel', 'data-f': prop, onchange: ev => M.setProp(e.key, prop, ev.target.value || undefined) }, h('option', { value: '' }, emptyLabel));
-    for (const o of options) sel.append(h('option', { value: o.value, selected: cur === o.value }, o.label));
-    if (cur !== undefined && !options.some(o => o.value === cur)) {
-      const t = typeof cur === 'string' ? M.resolve(cur) : null;
-      sel.append(h('option', { value: cur, selected: true }, t ? `${M.label(t)} (${cur})` : `${DE.diagram.refLabel(cur)}`));
-    }
-    return sel;
-  }
+  const refSelect = (e, prop, options, emptyLabel) => F.refSelect(e, prop, options, emptyLabel, cur => `${DE.diagram.refLabel(cur)}`);
 
   /* ---------------- Domäne ---------------- */
   function domainForm(e) {
@@ -128,11 +91,11 @@ DE.inspector = (function () {
 
     // typspezifisch
     if (tinfo) wrap.append(F.section('type', `Einschränkungen (${type})`, tinfo.fields.filter(f => o[f.prop] !== undefined).length, typeFields(e, tinfo), true));
-    wrap.append(F.section('examples', 'Beispielwerte (examples)', (o.examples || []).length, examplesEditor(e), true));
+    wrap.append(F.section('examples', 'Beispielwerte (examples)', (o.examples || []).length, F.examplesEditor(e, x => DE.checks.exampleProblem(e, e.obj.domainType, x)), true));
     metaTail(e, wrap, known);
 
     const usage = h('div', { class: 'props' },
-      h('div', { class: 'ro-row' }, h('span', { class: 'small muted' }, 'abgeleitet'), chips(e.derived)),
+      F.roRow('abgeleitet', chips(e.derived)),
       h('div', { class: 'ro-row' }, h('span', { class: 'small muted' }, 'Attribute'), e.attrs.length
         ? h('span', { class: 'small' }, e.attrs.map(a => { const p = M.resolve(a.obj.parent); return (p ? M.short(p) + '.' : '') + M.short(a); }).join(', '))
         : h('span', { class: 'small muted' }, '– keine –')),
@@ -154,20 +117,8 @@ DE.inspector = (function () {
   }
 
   /** basedOn aus einem anderen Modell (nur nach „Verweise auflösen …“) */
-  function externalPick(e) {
-    if (!DE.ext.loaded()) return null;
-    const sources = [];
-    for (const info of new Set(DE.ext.state.docs.values())) {
-      const v = info.doc.Domains;
-      if (!Array.isArray(v)) continue;
-      const items = v.filter(x => x && x.elementId).map(x => ({ id: x.elementId, label: (x.name || x.elementId) + (x.domainType ? ' · ' + x.domainType : ''), sub: x.elementId }))
-        .sort((a, b) => DE.config.collator.compare(a.label, b.label));
-      if (items.length) sources.push({ file: info.name, label: info.modelName, sub: info.name, colls: [{ coll: 'Domains', label: 'Domänen', items }] });
-    }
-    if (!sources.length) return h('span', { class: 'small muted' }, `Keine Domänen in anderen Modellen im Ordner „${DE.ext.state.folder}“.`);
-    return h('details', { class: 'pick-box' }, h('summary', { 'data-f': 'ext-basedOn' }, 'Basis aus anderem Modell …'),
-      FY.picker.create({ id: 'domain.basedOn', sources, present: new Set([e.obj.basedOn]), onPick: v => M.setProp(e.key, 'basedOn', v) }));
-  }
+  const externalPick = e => F.externalPick(e, 'basedOn', { coll: 'Domains', collLabel: 'Domänen', summary: 'Basis aus anderem Modell …', id: 'domain.basedOn',
+      itemLabel: x => (x.name || x.elementId) + (x.domainType ? ' · ' + x.domainType : ''), compare: (a, b) => DE.config.collator.compare(a, b) });
 
   /* Typspezifische Felder, aus dem Schema erzeugt */
   function typeFields(e, tinfo) {
@@ -268,27 +219,6 @@ DE.inspector = (function () {
     return box;
   }
 
-  /** examples: je Zeile ein Wert; Zahl, true/false, null, [..], {..} als JSON, sonst Text */
-  function examplesEditor(e) {
-    const list = Array.isArray(e.obj.examples) ? e.obj.examples : [];
-    const box = h('div', { class: 'props' });
-    const parse = t => { try { return JSON.parse(t); } catch (x) { return t; } };
-    const show = v => typeof v === 'string' ? v : JSON.stringify(v);
-    list.forEach((x, i) => {
-      const why = DE.checks.exampleProblem(e, e.obj.domainType, x);
-      box.append(h('div', { class: 'note-row' },
-        h('div', null, h('input', { class: 'inp' + (why ? ' is-bad' : ''), 'data-f': 'ex-' + i, value: show(x), title: why || '', onchange: ev => M.update(e.key, o => { o.examples[i] = parse(ev.target.value); }) }),
-          why ? h('div', { class: 'fld-hint prop-err' }, why) : null),
-        h('button', { class: 'ibtn', title: 'Beispiel löschen', onclick: () => M.update(e.key, o => { o.examples.splice(i, 1); if (!o.examples.length) delete o.examples; }) }, '×')));
-    });
-    const nv = h('input', { class: 'inp', 'data-f': 'ex-new', placeholder: 'neues Beispiel, Enter' });
-    const add = () => { if (!nv.value.trim()) return; const v = parse(nv.value.trim()); M.update(e.key, (o, ins) => { if (Array.isArray(o.examples)) o.examples.push(v); else ins(o, 'examples', [v]); }); };
-    nv.addEventListener('keydown', ev => { if (ev.key === 'Enter') add(); });
-    box.append(h('div', { class: 'note-row' }, nv, h('button', { class: 'ibtn', title: 'hinzufügen', onclick: add }, '+')));
-    box.append(h('div', { class: 'fld-hint' }, 'Zahl, true/false, null, [..] oder {..} werden als JSON gelesen, sonst als Text.'));
-    return box;
-  }
-
   /* ---------------- Kategorie ---------------- */
   function categoryForm(e) {
     const o = e.obj;
@@ -343,7 +273,7 @@ DE.inspector = (function () {
     const wrap = h('div', { class: 'ed' });
     wrap.append(h('div', { class: 'ed-head' }, h('div', { class: 'ed-name ro' }, d.name || '(ohne Namen)'),
       h('div', { class: 'ed-sup' }, h('span', { class: 'kind' }, 'Modell'), h('span', { class: 'small muted' }, 'nichts ausgewählt'), h('span', { class: 'ed-id' }, d.modelType || '⚠ ohne modelType'))));
-    const row = (k, v) => h('div', { class: 'ro-row' }, h('span', { class: 'small muted' }, k), h('span', { class: 'small' }, v));
+    const row = F.roRow;
     const n = c => Array.isArray(d[c]) ? d[c].length : '–';
     const shownCats = M.list('Categories').filter(c => c.shown).length;
     wrap.append(h('div', { class: 'props' },
@@ -351,8 +281,8 @@ DE.inspector = (function () {
       row('Domänen', `${n('Domains')}`), row('Kategorien', `${shownCats} gezeigt von ${n('Categories')} (nur die von Domänen verwendeten)`),
       row('unverändert', ['Entities', 'Attributes', 'Relations', 'Diagrams'].map(c => `${c} ${n(c)}`).join(' · '))));
     wrap.append(h('p', { class: 'small muted' }, 'Dieser Editor liest und ändert nur Domains und die von ihnen verwendeten Categories. Alles andere in der Datei wird beim Speichern unverändert zurückgeschrieben (Reihenfolge und Werte). Modell-Eigenschaften bearbeitet der Informationsmodell-Editor.'));
-    if (DE.ext.loaded()) wrap.append(F.section('folder', `Ordner „${DE.ext.state.folder}“`, DE.ext.state.files.length, h('div', { class: 'props' },
-      DE.ext.state.files.map(f => h('div', { class: 'ro-ref' }, h('span', null, f.name), f.error ? h('span', { class: 'small prop-err' }, f.error) : h('span', { class: 'small muted' }, f.modelType || '–')))), true));
+    const folder = F.folderSection();
+    if (folder) wrap.append(folder);
     wrap.append(h('div', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h3', null, 'Legende')), legend()));
     return wrap;
   }

@@ -6,7 +6,8 @@
  *   (2) elementId je Liste eindeutig                                      → Fehler
  *   (3) lokale Verweise auflösbar                                         → Fehler
  *       externe Verweise: ohne Ordner Hinweis; mit Ordner Warnung, wenn Datei/Element fehlt
- *   (5) doppelte Verweise in derivations                                  → Warnung
+ *   (5) doppelte Verweise in sourceRefs                                   → Warnung
+ *       noch „derivations“ (alter Name von sourceRefs)                     → Hinweis (Schema meldet den Fehler)
  *   (6) name je Liste und Elternteil eindeutig                            → Warnung
  *   (7) $id entspricht dem Dateinamen                                     → Warnung
  * Editorspezifische Regeln (Zyklen, Typ der Verweisziele …) ergänzt der jeweilige Editor.
@@ -74,17 +75,20 @@ FY.checks = (function () {
         if (r.status === 'nofile') add('warn', keyForPath('/' + path.join('/')), `Verweis ${v}: Datei gibt es im Ordner „${X.state.folder}“ nicht`, '/' + path.join('/'), 'Verweise');
       });
 
-      // (5) doppelte Verweise in derivations
+      // (5) doppelte Verweise in sourceRefs
+      const SR = FY.docmodel.SOURCE_REFS;
       for (const e of M.state.entries.values()) {
         const seen = new Map();
-        (Array.isArray(e.obj.derivations) ? e.obj.derivations : []).forEach((d, i) => {
+        (Array.isArray(e.obj[SR]) ? e.obj[SR] : []).forEach((d, i) => {
           if (!d || typeof d.sourceElement !== 'string') return;
           const r = M.parseRef(d.sourceElement);
           const k = r && r.local ? r.key : d.sourceElement;
-          if (seen.has(k)) add('warn', e.key, `derivations: Verweis ${d.sourceElement} doppelt (Einträge ${seen.get(k) + 1} und ${i + 1})`, `/${e.coll}/${e.pos}/derivations/${i}`);
+          if (seen.has(k)) add('warn', e.key, `${SR}: Verweis ${d.sourceElement} doppelt (Einträge ${seen.get(k) + 1} und ${i + 1})`, `/${e.coll}/${e.pos}/${SR}/${i}`);
           else seen.set(k, i);
         });
       }
+      const legacy = M.legacySourceRefs ? M.legacySourceRefs() : 0;
+      if (legacy) add('hint', '#', `${legacy} Objekt(e) verwenden noch „${FY.docmodel.LEGACY_SOURCE_REFS}“ – heisst jetzt „${SR}“. Umbenennen: Menü → „derivations → sourceRefs umbenennen“`, '', 'Schema');
 
       // (6) Namen eindeutig je Liste und Elternteil
       for (const coll of M.COLLS) {

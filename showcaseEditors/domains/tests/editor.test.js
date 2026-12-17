@@ -14,6 +14,8 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
 const HERE = __dirname;
 const DIST = path.join(HERE, '..', 'dist', 'Domains-Editor.html');
 const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles', 'test-filesmodel');
+// Erwartungen (Reihenfolge, Linien, Basis-Ketten) beziehen sich auf „Basic Domains.json“ mit DOMA-03 (Number) als Basis
+// von DOMA-01-1 (Integer) → DOMA-01-2 (PositiveInteger) sowie UUID, DOM-14, DOM-16, DOM-17.
 
 /* Testdatei mit Teilen, die der Editor nicht bearbeiten darf */
 function fixture(basic) {
@@ -95,11 +97,11 @@ function fixture(basic) {
     const no = M.entry(nk).obj;
     out.changed = { type: no.domainType, granularity: no.granularity, maxLength: no.maxLength };
     // Semantik: abgeleitete Domäne lockert die Basis
-    M.setProp('#/Domains/DOMA-01', 'minValue', 0);
+    M.setProp('#/Domains/DOMA-03', 'minValue', 0);
     M.setProp('#/Domains/POSINT', 'minValue', -5);
     out.looser = DE.checks.run().some(f => f.key === '#/Domains/POSINT' && /lockert/.test(f.message));
-    M.setProp('#/Domains/DOMA-01', 'examples', [1, 'x']);
-    out.exampleWarn = DE.checks.run().some(f => f.key === '#/Domains/DOMA-01' && /Beispiel "x"/.test(f.message));
+    M.setProp('#/Domains/DOMA-03', 'examples', [1, 'x']);
+    out.exampleWarn = DE.checks.run().some(f => f.key === '#/Domains/DOMA-03' && /Beispiel "x"/.test(f.message));
     // ausserhalb unverändert – bis auf den nachgezogenen Verweis
     const after = JSON.parse(outside());
     const exp = JSON.parse(before);
@@ -117,16 +119,16 @@ function fixture(basic) {
   assert.deepStrictEqual(r.errors, [], 'Basic Domains fehlerfrei');
   assert.strictEqual(r.fixRoundtrip, true, 'Testdatei mit Entities usw.: byte-identisch');
   assert.strictEqual(r.unknownWarn, true, 'unbekannte Eigenschaft gemeldet');
-  assert.deepStrictEqual(r.order, ['Binary', 'Boolean', 'Date', 'DateTime', 'Decimal', 'Float', 'Number', 'Text', 'Zahl 2', 'Zahl 10'], 'alphabetisch, numerisch');
+  assert.deepStrictEqual(r.order, ['Binary', 'Boolean', 'Date', 'DateTime', 'Float', 'Number', 'Text', 'UUID', 'Zahl 2', 'Zahl 10'], 'alphabetisch, numerisch');
   assert.strictEqual(r.cols, 4, 'höchstens 4 Spalten');
   assert.strictEqual(r.nested, true, 'Unterkategorie im Kästchen');
   assert.strictEqual(r.looseBelow, true, 'ohne Kategorie unterhalb');
-  assert.strictEqual(r.edges, 2);
+  assert.strictEqual(r.edges, 5, 'basedOn-Linien (DOMA-01-1, DOMA-01-2, DOM-14, DOM-16, DOM-17)');
   assert.strictEqual(r.edgesOff, 0);
   assert.strictEqual(r.rename, null);
   assert.strictEqual(r.attrRef, '#/Domains/POSINT', 'Attributes.domain nachgezogen');
   assert.strictEqual(r.refused, true, 'Löschen bei Verwendung durch Attribut abgelehnt');
-  assert.strictEqual(r.movedUp, '#/Domains/DOMA-01', 'abgeleitete Domäne erbt Basis der gelöschten');
+  assert.strictEqual(r.movedUp, '#/Domains/DOMA-03', 'abgeleitete Domäne erbt Basis der gelöschten');
   assert.strictEqual(r.catRefused, true, 'Kategorie mit Entität nicht gelöscht');
   assert.strictEqual(r.catMoved, '#/Categories/DOMCAT-01', 'Domänen wandern in die übergeordnete Kategorie');
   assert.deepStrictEqual(r.changed, { type: 'Datetime', granularity: 'MINUTE', maxLength: undefined });
@@ -146,7 +148,7 @@ function fixture(basic) {
   await p.waitForTimeout(400);
   assert.strictEqual(await p.evaluate(() => DE.app.selected()), '#/Domains/DOMA-01-1');
   const dim = await p.evaluate(() => [...document.querySelectorAll('.d-node')].filter(n => n.getAttribute('opacity') !== '1').map(n => n.getAttribute('data-key')));
-  assert.ok(dim.includes('#/Domains/DOMA-02') && !dim.includes('#/Domains/DOMA-01') && !dim.includes('#/Domains/DOMA-01-2') && !dim.includes('#/Categories/DOMCAT-01'), 'Fokus');
+  assert.ok(dim.includes('#/Domains/DOMA-02') && !dim.includes('#/Domains/DOMA-03') && !dim.includes('#/Domains/DOMA-01-2') && !dim.includes('#/Categories/DOMCAT-01'), 'Fokus');
   assert.deepStrictEqual(errs, [], 'keine Skriptfehler');
   console.log('OK – alle Prüfungen bestanden');
   await b.close();

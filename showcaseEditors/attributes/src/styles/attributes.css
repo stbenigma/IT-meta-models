@@ -1,0 +1,68 @@
+/* attributes.css – Diagramm und Formulare des Attribute-Editors (Grundlagen: common/styles). */
+:root {
+  --ae-gen: #5f5e5b;
+  --ae-hot: #3ecdbc33;
+  --ae-sel: #3ecdbc66;
+}
+
+/* Seitenleiste */
+.side-filters { display: flex; flex-direction: column; gap: 6px; }
+.side-ent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+.side-ent .inp { font-size: 12px; padding: 5px 6px; }
+.side-grp { display: flex; gap: 6px; align-items: center; color: var(--fyayc-fg-muted); cursor: pointer; }
+.side-grp input { accent-color: var(--fyayc-teal); margin: 0; }
+.g-head-btn { display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer; }
+.g-head-btn:hover { color: var(--fyayc-ink); }
+.g-head .n { font-weight: 400; }
+.ent-item .ty { font-size: 10.5px; color: var(--fyayc-fg-muted); flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-m { color: #b85f00; font-weight: 800; flex: none; }
+.att-k { font-size: 9.5px; font-weight: 800; border: 1px solid var(--fyayc-ink); padding: 0 3px; flex: none; }
+
+/* Diagramm: Entitäts-Kästchen */
+.d-ebox { fill: #fff; stroke: var(--fyayc-ink); stroke-width: 1; }
+.d-ebox.loose { stroke-dasharray: 5 3; }
+.d-ebar { fill: var(--fyayc-border); }
+.d-erule { stroke: var(--fyayc-surface-2); stroke-width: 1; }
+.d-ename { font-family: var(--font-sans); font-size: 14px; font-weight: 800; fill: var(--fyayc-ink); }
+.d-focus > .d-ebox { stroke-width: 1.6; }
+.d-box-ent:hover > .d-ebox, .d-box-grp:hover > .d-ebox, .d-nb:hover > .d-ebox { stroke-width: 2; }
+.d-row-bg { fill: transparent; }
+.d-row:hover .d-row-bg { fill: var(--fyayc-surface-1); }
+.d-row.hot .d-row-bg { fill: var(--ae-hot); }
+.d-row.sel .d-row-bg { fill: var(--ae-sel); stroke: var(--fyayc-teal); stroke-width: 1.5; }
+.d-rname { font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; fill: var(--fyayc-fg); }
+.d-rname.mand { font-weight: 800; fill: var(--fyayc-ink); }
+.d-row.inh .d-rname { font-style: italic; fill: var(--fyayc-fg-muted); }
+.d-sub-bg { fill: var(--fyayc-surface-1); }
+.d-subt { font-family: var(--font-sans); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; fill: var(--fyayc-fg-muted); }
+.d-sub.d-node:hover .d-subt { fill: var(--fyayc-ink); }
+.d-keyrow.hot .d-row-bg { fill: var(--ae-hot); }
+.d-more { font-style: italic; }
+
+/* Kanten */
+.d-edge-gen .d-edge-line { stroke: var(--ae-gen); opacity: .9; stroke-width: 1.4; }
+.d-ah-gen { fill: #fff; stroke: var(--ae-gen); stroke-width: 1.4; stroke-linejoin: round; }
+.d-edge-rel .d-edge-line { opacity: .7; }
+.d-mult { font-family: var(--font-sans); font-size: 11px; font-weight: 800; fill: var(--fyayc-ink); paint-order: stroke; stroke: #f3f3f3; stroke-width: 3px; pointer-events: none; }
+.d-assoc { font-family: var(--font-sans); font-size: 11.5px; font-style: italic; fill: var(--fyayc-fg); paint-order: stroke; stroke: #f3f3f3; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+
+/* Tooltip */
+
+/* Inspector */
+.kind-att { background: var(--fyayc-teal-tint); border-color: var(--fyayc-teal); }
+.kind-ent { border-color: var(--fyayc-ink); }
+.kind-dom { border-color: #C0504D; }
+.mv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+.mv-cur { font-size: 13px; }
+.flags { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.flag { display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; }
+.flag input { accent-color: var(--fyayc-teal); margin: 0; }
+.flag-a { font-size: 10.5px; font-weight: 800; width: 14px; text-align: center; border: 1px solid var(--fyayc-border); }
+.deps .ro-row { padding: 5px 0; border-bottom: 1px solid var(--fyayc-surface-2); align-items: start; }
+.dep-list { display: flex; flex-direction: column; gap: 3px; }
+.att-line { display: flex; gap: 4px; align-items: baseline; }
+
+/* Rückfrage mit Liste */
+
+/* Legende */
+.lg-txt { font-size: 11px; font-weight: 800; text-align: center; }

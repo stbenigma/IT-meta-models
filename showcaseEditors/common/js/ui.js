@@ -5,6 +5,8 @@
  *     menu entry: { label, kbd, run, disabled } | { hint: 'Text' } | { divider: true }
  *   FY.ui.note(kind, title, lines)        kind 'ok' (verschwindet nach 3,5 s) oder 'error'
  *   FY.ui.choose(title, text, options)     → Promise<gewählter Text | null>
+ *   FY.ui.confirmList(title, intro, sections, okLabel, danger) → Promise<boolean>
+ *     Rückfrage mit gegliederter Liste; sections: [{ head, tone: 'del'|'chg'|'keep', items: [Text] }]
  */
 window.FY = window.FY || {};
 
@@ -77,5 +79,25 @@ FY.ui = (function () {
     });
   }
 
-  return { renderTop, note, choose };
+  /** Rückfrage mit gegliederter Liste (statt window.confirm, damit die Liste lesbar bleibt). */
+  function confirmList(title, intro, sections, okLabel, danger) {
+    return new Promise(resolve => {
+      const done = v => { document.removeEventListener('keydown', onKey, true); scrim.remove(); resolve(v); };
+      const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); done(false); } };
+      const ok = h('button', { class: 'btn btn-s ' + (danger ? 'btn-danger' : 'btn-p'), 'data-act': 'ok', onclick: () => done(true) }, okLabel);
+      const scrim = h('div', { class: 'modal-scrim', onclick: ev => { if (ev.target === scrim) done(false); } },
+        h('div', { class: 'modal modal-wide', role: 'dialog' },
+          h('h2', null, title),
+          intro ? h('p', { class: 'small' }, intro) : null,
+          sections.filter(s => s.items.length).map(s => h('div', { class: 'cf-sec cf-' + s.tone },
+            h('div', { class: 'cf-head' }, s.head), h('ul', null, s.items.map(t => h('li', null, t))))),
+          h('div', { class: 'modal-foot' },
+            h('button', { class: 'btn btn-g btn-s', 'data-act': 'cancel', onclick: () => done(false) }, 'Abbrechen'), ok)));
+      document.addEventListener('keydown', onKey, true);
+      document.body.append(scrim);
+      ok.focus();
+    });
+  }
+
+  return { renderTop, note, choose, confirmList };
 })();

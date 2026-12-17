@@ -60,7 +60,7 @@ API), in Firefox/Safari als Download. Zuletzt benutzter Ordner wie in den andere
 - **Fokus:** Domäne → sie selbst, ihre Basis-Kette, alle abgeleiteten Domänen und die umhüllenden Kategorien all dieser
   Domänen. Kategorie → sie selbst, umhüllende und eingeschlossene Kategorien und alle Domänen darin. Rest abgeblendet.
 - **Mouseover:** Typ, technicalName, Kategoriepfad, Basis-Kette, abgeleitete Domänen, alle Einschränkungen (geerbte
-  kursiv mit Herkunft), LOV-Werte, Beispiele, verwendende Attribute („Entität.Attribut“), Gruppen-Teile, Derivationen,
+  kursiv mit Herkunft), LOV-Werte, Beispiele, verwendende Attribute („Entität.Attribut“), Gruppen-Teile, Quellen (sourceRefs),
   Tags, Notizen, Verwendung in anderen Modellen, Befunde.
 
 ## Bearbeiten
@@ -79,7 +79,7 @@ API), in Firefox/Safari als Download. Zuletzt benutzter Ordner wie in den andere
 - **Kategorie:** Name, elementId, parent, Farbe (Farbwähler auf `additionalProps.color`), Meta-Eigenschaften;
   „+ Domäne hier“, „+ Unterkategorie“.
 - **Löschen:** abgeleitete Domänen erben die Basis der gelöschten; Unterkategorien und Domänen einer gelöschten
-  Kategorie wandern in deren übergeordnete Kategorie; Derivationen darauf werden entfernt. Abgelehnt, wenn ausserhalb
+  Kategorie wandern in deren übergeordnete Kategorie; sourceRefs-Einträge darauf werden entfernt. Abgelehnt, wenn ausserhalb
   verwendet (siehe oben). Rückgängig ist möglich.
 - Unbekannte Eigenschaften (auch solche eines anderen domainType) werden angezeigt, gemeldet und unverändert gespeichert.
 
@@ -87,7 +87,7 @@ API), in Firefox/Safari als Download. Zuletzt benutzter Ordner wie in den andere
 
 1. **Schema** der ganzen Datei gegen die eingebetteten Schemas (Validator aus `common`). Befunde ausserhalb
    Domains/Categories sind standardmässig ausgeblendet (Schalter im Reiter); beim Speichern zählen alle Fehler.
-2. **Allgemein** (`common/js/checks.js`): elementId eindeutig, lokale/externe Verweise, doppelte derivations, Namen, `$id`.
+2. **Allgemein** (`common/js/checks.js`): elementId eindeutig, lokale/externe Verweise, doppelte sourceRefs, Namen, `$id`.
 3. **Domänen:** Zyklus/Selbstverweis in `basedOn` und `Categories.parent` (Fehler); Widersprüche
    min > max (Wert, Länge, Datum), `fractDigits > totalDigits`, doppelter LOV-Wert (Fehler); abgeleitete Domäne mit
    anderem domainType, **lockert eine Einschränkung der Basis** (Schema: „More restrictions can be added for derived
@@ -111,6 +111,14 @@ API), in Firefox/Safari als Download. Zuletzt benutzter Ordner wie in den andere
   (`^.*#/Attributes` **oder** `DataAttributes/.*$`); gemeint ist vermutlich `^.*#/(Attributes|DataAttributes)/.*$`.
 - **NumericDomain** beschreibt `exact=true/false`, die Eigenschaft `exact` gibt es im Schema aber nicht.
 - `minDate`/`maxDate` nutzen `format`, das Draft 2020-12 nur als Annotation prüft – „gestern“ ist schema-gültig.
+
+## Quellen (`sourceRefs`)
+
+`MetaProperties.sourceRefs` (früher `derivations`) bearbeitet der Inspector im Abschnitt „Quellen (sourceRefs)“:
+`derivationType` als Auswahl aus dem Schema-enum (`defines`, `restricts`, `explains`, `supplements`), `sourceElement` per
+Auswahl – dieses Modell oder, nach dem Einlesen des Ordners, die Sources anderer Modelle (Modell → Source). Dateien mit dem
+alten Namen `derivations` werden geladen und unverändert gespeichert, das Schema meldet die Eigenschaft als Fehler;
+Menü → „derivations → sourceRefs umbenennen“ (ein Undo-Schritt) behebt das.
 
 ## Aufbau
 

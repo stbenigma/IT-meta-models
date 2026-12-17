@@ -5,6 +5,7 @@
  * nicht kennt, werden angezeigt (nur löschbar) und nie stillschweigend entfernt.
  * Verweislisten (hasRoles, worksIn, fillsPosts, roles, actors, elements) behalten beim Entfernen des letzten
  * Eintrags ein leeres Array, statt die Eigenschaft zu löschen – so bleibt „[]“ in der Datei erhalten.
+ * Gemeinsame Teile (MetaProperties, sourceRefs, Verweis-Auswahl, Ordner …): common/js/forms.js.
  */
 window.OE = window.OE || {};
 
@@ -14,10 +15,11 @@ OE.inspector = (function () {
   const { h, clear } = FY.util;
   const F = FY.forms.create({
     model: M, rerender: () => render(), select: (k, o) => OE.app.select(k, o),
-    schemas: () => OE.schemas, derivationTypes: OE.config.derivationTypes, extrefs: () => OE.ext
+    schemas: () => OE.schemas, extrefs: () => OE.ext, collections: C, findings: () => OE.app.findings(),
+    candidates: (coll, filter) => orderedCandidates(coll, filter)
   });
 
-  const META = ['elementId', 'name', 'description', 'tags', 'notes', 'version', 'status', 'derivations', 'additionalProps'];
+  const META = ['elementId', 'name', 'description', 'tags', 'notes', 'version', 'status', 'sourceRefs', 'additionalProps'];
   const SPECIFIC = {
     OrgUnits: ['parent'],
     Posts: ['eMail', 'phone', 'reportsTo', 'hasRoles'],
@@ -61,11 +63,7 @@ OE.inspector = (function () {
         breadcrumb(e),
         h('span', { class: 'ed-id' }, 'ID ', h('span', { class: 'muted' }, e.id || '–')))));
 
-    const idErr = h('div', { class: 'fld-hint prop-err' });
-    wrap.append(F.fld('elementId', h('input', {
-      class: 'inp', 'data-f': 'elementId', value: o.elementId || '', spellcheck: 'false',
-      onchange: ev => { const msg = M.rename(e.key, ev.target.value.trim()); if (msg) { idErr.textContent = msg; ev.target.classList.add('is-bad'); } }
-    }), 'Änderung zieht alle lokalen Verweise in dieser Datei nach.', idErr));
+    wrap.append(F.idField(e));
 
     if (coll === 'Persons') wrap.append(h('div', { class: 'ed-grid2' },
       F.fld('Vorname', F.input(e.key, 'firstName', o.firstName)),
@@ -88,26 +86,10 @@ OE.inspector = (function () {
       if (eff.length) wrap.append(h('div', { class: 'fld' }, h('span', { class: 'lbl' }, coll === 'Roles' ? 'Indirekt enthalten' : 'Zusätzlich wirksam (geerbt)'), chips(eff, 'chip-rel')));
     }
 
-    wrap.append(h('div', { class: 'ed-grid2' },
-      F.fld('Version', F.input(e.key, 'version', o.version)),
-      F.fld('Status', F.statusSelect(e.key, o.status))));
-    wrap.append(F.fld('Beschreibung', F.textarea('description', o.description, v => M.setProp(e.key, 'description', v))));
-    wrap.append(F.fld('Tags', F.tagInput(e.key, 'tags', o.tags)));
-    wrap.append(F.section('notes', 'Notizen', (o.notes || []).length, F.notesEditor(e.key, o.notes)));
-    wrap.append(F.section('derivations', 'Derivationen', (o.derivations || []).length, F.derivationsEditor(e)));
-    wrap.append(F.section('additionalProps', 'Zusätzliche Eigenschaften', F.countProps(o.additionalProps), F.additionalPropsEditor(e.key, o.additionalProps)));
-    const unknown = Object.keys(o).filter(k => !known.has(k));
-    if (unknown.length) wrap.append(F.section('unknown', 'Weitere Eigenschaften', unknown.length, F.unknownEditor(e.key, o, unknown), true));
+    F.metaTail(e, wrap, known);
 
     wrap.append(F.section('usage', 'Verwendet von', M.referencesTo(e.key).length, usageList(e), true));
-    if (OE.ext.loaded()) {
-      const inc = OE.ext.incomingFor(e.key);
-      wrap.append(F.section('incoming', 'Verwendet in anderen Modellen', inc.length, inc.length
-        ? h('div', { class: 'props' }, inc.map(x => h('div', { class: 'ro-ref' }, h('span', { class: 'chip-pre' }, x.prop), h('span', null, `${x.ownerType} „${x.ownerName}“`), h('span', { class: 'small muted' }, x.file))))
-        : h('span', { class: 'small muted' }, `Kein Modell im Ordner „${OE.ext.state.folder}“ verweist hierauf.`), true));
-    }
-    const fs = OE.app.findings().filter(f => f.key === e.key);
-    if (fs.length) wrap.append(F.section('findings', 'Befunde', fs.length, F.findingsList(fs), true));
+    wrap.append(...[F.incomingSection(e), F.findingsSection(e)].filter(Boolean));
 
     wrap.append(h('div', { class: 'ed-foot' },
       coll === 'OrgUnits' ? h('button', { class: 'btn btn-g btn-s', onclick: () => OE.app.createElement('OrgUnits', { parent: M.refOf('OrgUnits', e.id) }) }, '+ Untereinheit') : null,
@@ -128,7 +110,7 @@ OE.inspector = (function () {
     return h('span', { class: 'crumbs' }, anc.map((a, i) => [i ? ' › ' : '', h('button', { class: 'ent-ref', onclick: () => OE.app.select(a.key, { center: true, syncTab: true }) }, M.short(a))]));
   }
 
-  const chips = (list, cls) => h('div', { class: 'chips' }, list.map(x => h('button', { class: 'chip chip-btn ' + (cls || ''), onclick: () => OE.app.select(x.key, { center: true, syncTab: true }) }, M.short(x))));
+  const chips = (list, cls) => F.chips(list, cls);
 
   function optionLabel(x) { return `${M.short(x)}  (${x.id})`; }
   /** hierarchisch eingerückte Optionen (Einheiten nach parent, Stellen nach reportsTo) */
@@ -143,16 +125,9 @@ OE.inspector = (function () {
     return out;
   }
 
-  /** Einzelverweis als Auswahl; unbekannte/externe Werte bleiben als Option erhalten. */
-  function refSelect(e, prop, coll, emptyLabel, filter) {
-    const cur = e.obj[prop];
-    const sel = h('select', { class: 'inp sel', 'data-f': prop, onchange: ev => M.setProp(e.key, prop, ev.target.value || undefined) },
-      h('option', { value: '' }, emptyLabel));
-    const opts = orderedCandidates(coll, filter);
-    for (const { x, d } of opts) { const v = M.refOf(coll, x.id); sel.append(h('option', { value: v, selected: cur === v }, '  '.repeat(d) + optionLabel(x))); }
-    if (cur && !opts.some(({ x }) => M.refOf(coll, x.id) === cur)) sel.append(h('option', { value: cur, selected: true }, M.resolve(cur) ? `${M.label(M.resolve(cur))} (${cur})` : `⚠ ${cur} (nicht auflösbar)`));
-    return sel;
-  }
+  /** Einzelverweis als Auswahl (hierarchisch eingerückt); unbekannte/externe Werte bleiben als Option erhalten. */
+  const refSelect = (e, prop, coll, emptyLabel, filter) => F.refSelect(e, prop,
+    orderedCandidates(coll, filter).map(({ x, d }) => ({ value: M.refOf(coll, x.id), label: '  '.repeat(d) + optionLabel(x) })), emptyLabel);
 
   function reportsSelect(e) {
     const cur = e.obj.reportsTo;
@@ -173,68 +148,8 @@ OE.inspector = (function () {
   }
   function collectReports(e) { const out = [], seen = new Set([e]); const v = x => x.reports.forEach(c => { if (!seen.has(c)) { seen.add(c); out.push(c); v(c); } }); v(e); return out; }
 
-  /**
-   * Auswahlquellen für FY.picker: dieses Modell und (nach dem Einlesen des Ordners) die anderen Modelle, je mit
-   * den Listen aus colls (null = alle Listen mit elementId). filter(x) schränkt die lokalen Kandidaten ein.
-   */
-  function pickSources(colls, filter) {
-    const local = { file: '', label: 'Dieses Modell', sub: M.state.doc && M.state.doc.name || M.state.fileName || '',
-      colls: (colls || M.COLLS.filter(c => !C[c].noId)).map(coll => ({ coll, label: C[coll].label,
-        items: orderedCandidates(coll, filter).map(({ x, d }) => ({ id: x.id, label: M.short(x), sub: x.id, depth: d })) })) };
-    const out = [local];
-    if (OE.ext.loaded()) for (const info of new Set(OE.ext.state.docs.values())) {
-      const cs = [];
-      for (const [k, v] of Object.entries(info.doc)) {
-        if (!Array.isArray(v) || (colls && !colls.includes(k))) continue;
-        const items = v.filter(x => x && typeof x === 'object' && x.elementId).map(x => ({ id: x.elementId, label: x.name || x.elementId, sub: x.elementId }));
-        if (items.length) cs.push({ coll: k, label: C[k] ? C[k].label : OE.ext.typeOf(k), items });
-      }
-      if (cs.length || !colls) out.push({ file: info.name, label: info.modelName, sub: info.name + (info.modelType ? ' · ' + info.modelType : ''), colls: cs });
-    }
-    return out;
-  }
-
-  /** Chip für einen Verweis: lokal → Name (klickbar), extern → über den Ordner aufgelöst, sonst ⚠ */
-  function refChip(v, multiType, onRemove) {
-    const t = M.resolve(v);
-    let body, bad = false;
-    if (t) body = h('button', { class: 'ent-ref', title: v, onclick: () => OE.app.select(t.key, { center: true, syncTab: true }) },
-      multiType ? h('span', { class: 'chip-pre' }, C[t.coll].single + ' ') : null, M.short(t));
-    else {
-      const r = M.parseRef(v);
-      const x = r && !r.local ? OE.ext.resolve(v) : null;
-      if (x && x.status === 'ok') body = h('span', { title: v, class: 'ext-ok' }, '↗ ', h('span', { class: 'chip-pre' }, x.type + ' '), x.name, h('span', { class: 'chip-pre' }, '  ' + x.file));
-      else if (x && x.status === 'unscanned') body = h('span', { title: 'Ordner nicht gelesen' }, '↗ ' + v);
-      else { body = h('span', { title: 'nicht auflösbar' }, '⚠ ' + v); bad = true; }
-    }
-    return h('span', { class: 'chip' + (bad ? ' chip-bad' : '') }, body, h('button', { class: 'tag-x', title: 'entfernen', onclick: onRemove }, '×'));
-  }
-
-  /**
-   * Verweisliste: Chips mit × und darunter die Auswahl (Modell → Elementtyp → Element, je mit Suchfeld).
-   * colls: erlaubte Listen; filter(x): weitere Einschränkung (lokal).
-   */
-  function refList(e, prop, colls, filter) {
-    const arr = Array.isArray(e.obj[prop]) ? e.obj[prop] : [];
-    const box = h('div', { class: 'reflist' });
-    const chipsEl = h('div', { class: 'chips' });
-    arr.forEach((v, i) => chipsEl.append(refChip(v, colls.length > 1, () => M.update(e.key, o => { o[prop].splice(i, 1); }))));
-    if (!arr.length) chipsEl.append(h('span', { class: 'small muted' }, '– keine –'));
-    box.append(chipsEl, addBox(e, prop, FY.picker.create({
-      id: e.coll + '.' + prop, sources: pickSources(colls, filter), present: new Set(arr),
-      onPick: v => M.update(e.key, (o, ins) => { if (Array.isArray(o[prop])) o[prop].push(v); else ins(o, prop, [v]); })
-    })));
-    return box;
-  }
-
-  /** Auswahl auf-/zuklappbar (Zustand je Feld), damit das Formular kurz bleibt */
-  const openAdd = {};
-  function addBox(e, prop, picker) {
-    const k = e.coll + '.' + prop;
-    const det = h('details', { class: 'pick-box', open: !!openAdd[k] }, h('summary', { 'data-f': 'add-' + prop }, '+ hinzufügen …'), picker);
-    det.addEventListener('toggle', () => { openAdd[k] = det.open; });
-    return det;
-  }
+  const refList = F.refList;
+  const addBox = F.addBox;
 
   /* ---------------- Formular: Regel ---------------- */
   function ruleForm(e) {
@@ -260,8 +175,8 @@ OE.inspector = (function () {
     wrap.append(F.fld('Elemente', elementsEditor(e), 'Auswahl: Modell → Elementtyp → Element (oder „* alle“, „ganzes Modell“). Jede Liste hat ein Suchfeld; Enter übernimmt den ersten Treffer.'));
     const unknown = Object.keys(o).filter(k => !known.has(k));
     if (unknown.length) wrap.append(F.section('unknown', 'Weitere Eigenschaften', unknown.length, F.unknownEditor(e.key, o, unknown), true));
-    const fs = OE.app.findings().filter(f => f.key === e.key);
-    if (fs.length) wrap.append(F.section('findings', 'Befunde', fs.length, F.findingsList(fs), true));
+    const fsec = F.findingsSection(e);
+    if (fsec) wrap.append(fsec);
     wrap.append(h('div', { class: 'ed-foot' }, h('span', { class: 'grow' }),
       h('button', { class: 'btn btn-g btn-s btn-del', onclick: () => OE.app.removeElement(e.key) }, 'Löschen')));
     return wrap;
@@ -277,7 +192,7 @@ OE.inspector = (function () {
     if (!arr.length) list.append(h('span', { class: 'small muted' }, '– keine –'));
     box.append(list);
     const push = v => M.update(e.key, (o, ins) => { if (Array.isArray(o.elements)) o.elements.push(v); else ins(o, 'elements', [v]); });
-    const picker = FY.picker.create({ id: 'rule.elements', sources: pickSources(null), present: new Set(arr), wildcard: true, wholeModel: true, onPick: push });
+    const picker = FY.picker.create({ id: 'rule.elements', sources: F.pickSources({ wholeModel: true }), present: new Set(arr), wildcard: true, wholeModel: true, onPick: push });
     // Freitext nur noch als Ausweg (z. B. Datei, die nicht im gelesenen Ordner liegt)
     const nv = h('input', { class: 'inp', 'data-f': 'el-new', spellcheck: 'false', placeholder: 'datei.json#/Liste/ID, Enter' });
     nv.addEventListener('keydown', ev => { if (ev.key === 'Enter' && nv.value.trim()) push(nv.value.trim()); });
@@ -306,7 +221,7 @@ OE.inspector = (function () {
       if (seen.has(id)) continue;
       seen.add(id);
       box.append(h('button', { class: 'chip chip-btn', onclick: () => r.from && OE.app.select(r.from.key, { center: true, syncTab: true }) },
-        h('span', { class: 'chip-pre' }, r.list === 'sourceElement' ? 'derivation' : r.list), r.from ? M.short(r.from) : 'Modell'));
+        h('span', { class: 'chip-pre' }, r.list === 'sourceElement' ? 'sourceRefs' : r.list), r.from ? M.short(r.from) : 'Modell'));
     }
     if (!refs.length) box.append(h('span', { class: 'small muted' }, 'Kein Element verweist hierauf.'));
     return box;
@@ -332,8 +247,8 @@ OE.inspector = (function () {
     wrap.append(F.section('additionalProps', 'Zusätzliche Eigenschaften', F.countProps(d.additionalProps), F.additionalPropsEditor('#', d.additionalProps)));
     const unknown = Object.keys(d).filter(k => !ROOT_KNOWN.includes(k) && !k.startsWith('$'));
     if (unknown.length) wrap.append(F.section('unknown', 'Weitere Eigenschaften', unknown.length, F.unknownEditor('#', d, unknown), true));
-    if (OE.ext.loaded()) wrap.append(F.section('folder', `Ordner „${OE.ext.state.folder}“`, OE.ext.state.files.length, h('div', { class: 'props' },
-      OE.ext.state.files.map(f => h('div', { class: 'ro-ref' }, h('span', null, f.name), f.error ? h('span', { class: 'small prop-err' }, f.error) : h('span', { class: 'small muted' }, f.modelType || '–')))), true));
+    const folder = F.folderSection();
+    if (folder) wrap.append(folder);
     wrap.append(h('div', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h3', null, 'Legende')), legend()));
     return wrap;
   }

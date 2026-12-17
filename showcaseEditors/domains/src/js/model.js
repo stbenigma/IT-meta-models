@@ -113,7 +113,7 @@ DE.model = (function () {
    * Editor Entitäten/Attribute ändern; das lehnt die App vorher ab):
    *   Domäne:    abgeleitete Domänen erben deren basedOn (rücken eine Ebene hoch) bzw. verlieren basedOn
    *   Kategorie: Unterkategorien und Domänen rücken in die übergeordnete Kategorie bzw. verlieren parent/category
-   *   Derivationen in Domänen/Kategorien, die auf das Element zeigen, werden gelöscht.
+   *   Quellen-Verweise (sourceRefs) in Domänen/Kategorien, die auf das Element zeigen, werden gelöscht.
    */
   M.removeElement = function (key) {
     const e = M.entry(key);

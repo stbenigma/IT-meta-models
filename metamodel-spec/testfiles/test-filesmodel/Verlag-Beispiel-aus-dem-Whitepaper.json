@@ -7,6 +7,37 @@
   "modelType": "InformationModel",
   "Categories": [
     {
+      "elementId": "DOMCAT-01",
+      "name": "Base domains",
+      "description": "Basic unspecified  domains",
+      "additionalProps": [
+        {
+          "color": "#3ccd68"
+        }
+      ]
+    },
+    {
+      "elementId": "DOMCAT-02",
+      "name": "Often used domains",
+      "parent": "#/Categories/DOMCAT-01",
+      "description": "Basic unspecified  domains",
+      "additionalProps": [
+        {
+          "color": "#3ccd68"
+        }
+      ]
+    },
+    {
+      "elementId": "CAT-3",
+      "name": "Physical domains",
+      "parent": "#/Categories/DOMCAT-01",
+      "additionalProps": [
+        {
+          "color": "#94e2f5"
+        }
+      ]
+    },
+    {
       "elementId": "c_wdtqe0p",
       "name": "Verlag",
       "description": "Firma",
@@ -46,7 +77,7 @@
           ]
         }
       ],
-      "derivations": [
+      "sourceRefs": [
         {
           "derivationType": "explains",
           "sourceElement": "testsources.json#/Sources/ISO-3166-1"
@@ -189,7 +220,16 @@
         "Umberto",
         "Bram"
       ],
-      "mandatory": true
+      "mandatory": true,
+      "sourceRefs": [
+        {
+          "sourceElement": "testsources.json#/Sources/ISO-3166-1"
+        },
+        {
+          "derivationType": "supplements",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs-Ch3"
+        }
+      ]
     },
     {
       "elementId": "A3",
@@ -313,10 +353,18 @@
       "elementId": "A18",
       "name": "Sprache",
       "parent": "#/Entities/E5",
+      "domain": "#/Domains/DOMA-09",
       "examples": [
         "Deutsch"
       ],
-      "mandatory": true
+      "mandatory": true,
+      "descriptive": true,
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": ""
+        }
+      ]
     },
     {
       "elementId": "A19",
@@ -346,17 +394,21 @@
       "elementId": "A22",
       "name": "Druckdatum",
       "parent": "#/Entities/E6",
-      "mandatory": true
+      "domain": "#/Domains/DOMA-05",
+      "mandatory": true,
+      "descriptive": true
     },
     {
       "elementId": "A23",
       "name": "Auflagenhöhe",
       "parent": "#/Entities/E6",
       "description": "Anzahl gedruckter Exemplare",
+      "domain": "#/Domains/DOMA-01-2",
       "examples": [
         "5000"
       ],
-      "mandatory": false
+      "mandatory": false,
+      "historicised": true
     },
     {
       "elementId": "A24",
@@ -392,7 +444,19 @@
       "elementId": "A29",
       "name": "UID-Nummer",
       "parent": "#/Entities/E9",
+      "domain": "#/Domains/DOM-12",
       "mandatory": false
+    },
+    {
+      "elementId": "A30",
+      "name": "Land",
+      "parent": "#/Entities/E4"
+    },
+    {
+      "elementId": "A31",
+      "name": "Verschiebentest",
+      "parent": "#/Entities/E5",
+      "domain": "#/Domains/DOMA-04"
     }
   ],
   "Relations": [
@@ -502,6 +566,140 @@
         "cardinality": "M",
         "mandatory": false
       }
+    }
+  ],
+  "Domains": [
+    {
+      "elementId": "DOMA-01-1",
+      "name": "Integer",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-03",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "examples": [
+        0,
+        -1,
+        1399861123
+      ]
+    },
+    {
+      "elementId": "DOMA-01-2",
+      "name": "PositiveInteger",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-01-1",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "minValue": 0,
+      "examples": [
+        0,
+        100
+      ]
+    },
+    {
+      "elementId": "DOMA-02",
+      "name": "Text",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Text"
+    },
+    {
+      "elementId": "DOMA-03",
+      "name": "Number",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Numeric"
+    },
+    {
+      "elementId": "DOMA-04",
+      "name": "Boolean",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Boolean"
+    },
+    {
+      "elementId": "DOMA-05",
+      "name": "Date",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Datetime",
+      "granularity": "DAY"
+    },
+    {
+      "elementId": "DOMA-06",
+      "name": "DateTime",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Datetime",
+      "granularity": "SECOND"
+    },
+    {
+      "elementId": "DOMA-07",
+      "name": "Binary",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Binary"
+    },
+    {
+      "elementId": "DOMA-08",
+      "name": "Float",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Numeric",
+      "floatPrecision": "Double"
+    },
+    {
+      "elementId": "DOMA-09",
+      "name": "Sprachen",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "de",
+          "displayValue": "deutsch",
+          "sortOrder": 1
+        },
+        {
+          "value": "en",
+          "displayValue": "englisch",
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-12",
+      "name": "UUID",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "UUID"
+    },
+    {
+      "elementId": "DOM-14",
+      "name": "Length",
+      "category": "#/Categories/CAT-3",
+      "basedOn": "#/Domains/DOMA-03",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "unit": "m",
+      "examples": [
+        27,
+        0.001
+      ]
+    },
+    {
+      "elementId": "DOM-16",
+      "name": "Nonempty string",
+      "description": "String starting with at least one non-whitespace character",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-02",
+      "domainType": "Text",
+      "minLength": 1,
+      "syntaxRule": "^\\S[\\s\\S]*$"
+    },
+    {
+      "elementId": "DOM-17",
+      "name": "Name",
+      "description": "Ein Name für die Bezeichnung von etwas.\nBeschränkte Länge (150).\nEr darf alle druckbaren Zeichen enthalten plus Leerzeichen. Nicht aber Tabulatoren, Zeilenumbrüchen (oder andere nichtdruckbare Zeichen)",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOM-16",
+      "domainType": "Text",
+      "maxLength": 150,
+      "syntaxRule": "^\\S[\\S ]*$",
+      "examples": [
+        "a",
+        "Information Modell",
+        "$Ein-langer-name-mit_trennzeichen"
+      ]
     }
   ],
   "Diagrams": [

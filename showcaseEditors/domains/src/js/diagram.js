@@ -1,6 +1,7 @@
 /*
  * diagram.js – SVG-Darstellung des Layouts, Auswahl, Fokus, Tooltips.
- * Pan/Zoom/Einpassen/Tooltip-Positionierung: common/js/viewport.js.
+ * Pan/Zoom/Einpassen/Tooltip-Positionierung: common/js/viewport.js; Werkzeugleiste, Befund-Marker, Tooltip-Schluss,
+ * Verweis-Beschriftung, Linien-Hover, Leer-Ansicht und Kategorie-Farbe: common/js/diagramkit.js.
  *
  * Fokus (Schalter): Ist ein Element gewählt, bleiben voll sichtbar:
  *   Domäne     sie selbst, ihre Basis-Kette (basedOn), alle abgeleiteten Domänen und die umhüllenden Kategorien
@@ -16,7 +17,10 @@ DE.diagram = (function () {
   const { h, s, clear } = FY.util;
 
   const opts = { focus: true, findings: true, lines: { based: true } };
-  let vp, gEdges, gTop, lay = null, fitted = false, hoverKey = null;
+  let vp, gEdges, gTop, lay = null, fitted = false;
+  const D = FY.diagramkit.create({ model: M, config: DE.config, app: () => DE.app, ext: () => DE.ext, io: () => DE.io, example: () => DE.example,
+    vp: () => vp, render: () => render(), fit: () => fit() });
+  const { refLabel, catColor, findingLevels } = D;
 
   function mount(container) {
     vp = FY.viewport.create(container, {
@@ -31,22 +35,11 @@ DE.diagram = (function () {
 
   /* ---------------- Werkzeugleiste ---------------- */
   function toolbar() {
-    const chk = (label, get, set, title, cls) => h('label', { class: 'chk' + (cls ? ' ' + cls : ''), title },
-      h('input', { type: 'checkbox', checked: get(), onchange: ev => { set(ev.target.checked); render(); } }), label);
     const opt = k => [() => opts[k], v => { opts[k] = v; }];
-    const X = DE.ext;
-    clear(vp.tools).append(
-      h('div', { class: 'cv-row' },
-        h('button', { class: 'ibtn', title: 'Verkleinern', onclick: () => vp.zoomBy(1 / 1.2) }, '−'),
-        vp.zoomLabel(),
-        h('button', { class: 'ibtn', title: 'Vergrössern', onclick: () => vp.zoomBy(1.2) }, '+'),
-        h('button', { class: 'btn btn-g btn-s', onclick: fit }, 'Einpassen'),
-        chk('Fokus', ...opt('focus'), 'Nur Ausgewähltes und Verknüpftes hervorheben'),
-        chk('Befunde markieren', ...opt('findings'), 'Elemente mit Fehlern/Warnungen markieren'),
-        chk('basiert auf', () => opts.lines.based, v => { opts.lines.based = v; }, 'Linie von der abgeleiteten Domäne zu ihrer Basis (basedOn)', 'ln ln-based'),
-        h('button', { class: 'btn btn-g btn-s cv-folder', title: 'Ordner mit den anderen Modellen wählen: Verweise in andere Dateien auflösen', onclick: () => DE.app.chooseFolder() },
-          X.loaded() ? `Ordner „${X.state.folder}“ …` : 'Verweise auflösen …'),
-        X.state.dirHandle ? h('button', { class: 'ibtn', title: 'Ordner neu einlesen', onclick: () => DE.app.rescan() }, '↻') : null));
+    D.setTools(D.zoomRow(
+      D.chk('Fokus', ...opt('focus'), 'Nur Ausgewähltes und Verknüpftes hervorheben'),
+      D.chk('Befunde markieren', ...opt('findings'), 'Elemente mit Fehlern/Warnungen markieren'),
+      D.chk('basiert auf', () => opts.lines.based, v => { opts.lines.based = v; }, 'Linie von der abgeleiteten Domäne zu ihrer Basis (basedOn)', 'ln ln-based')));
   }
 
   /* ---------------- Rendern ---------------- */
@@ -85,16 +78,6 @@ DE.diagram = (function () {
     }
     vp.apply();
     if (!fitted) { fitted = true; requestAnimationFrame(fit); }
-  }
-
-  /** Farbe einer Kategorie aus additionalProps (z. B. {"color": "#3ccd68"}); ohne # wird es ergänzt */
-  function catColor(c) {
-    const ap = Array.isArray(c.obj.additionalProps) ? c.obj.additionalProps : [];
-    for (const x of ap) if (x && typeof x === 'object' && typeof x[DE.config.colorProp] === 'string') {
-      const v = x[DE.config.colorProp].trim();
-      if (/^#?[0-9a-f]{6}$/i.test(v)) return v.startsWith('#') ? v : '#' + v;
-    }
-    return null;
   }
 
   function nodeEl(n, sel, rel, fl) {
@@ -149,20 +132,12 @@ DE.diagram = (function () {
     return out;
   }
 
-  function findingLevels() {
-    const m = new Map();
-    for (const f of DE.app.findings()) { if (f.level === 'hint') continue; if (m.get(f.key) !== 'error') m.set(f.key, f.level); }
-    return m;
-  }
-
   /* ---------------- Tooltip ---------------- */
   function tooltipContent(key) {
     const e = M.entry(key);
     if (!e) return null;
     const o = e.obj;
-    const C = DE.config.collections;
-    const out = [h('div', { class: 'tip-k' }, C[e.coll].single + (e.id ? ' · ' + e.id : '') + (o.status ? ' · ' + o.status : ''))];
-    const row = (label, val) => val ? out.push(h('div', { class: 'tip-r' }, h('span', { class: 'tip-l' }, label), h('span', null, val))) : null;
+    const { out, row } = D.tip(e);
     const names = list => list.length ? list.map(x => M.short(x)).join(', ') : null;
     out.push(h('div', { class: 'tip-n' }, o.name || ''));
     if (o.description) out.push(h('p', null, o.description));
@@ -189,14 +164,7 @@ DE.diagram = (function () {
       row('Domänen', e.domains.length ? `${e.domains.length} direkt` + (M.domainsDeep(e).length !== e.domains.length ? `, ${M.domainsDeep(e).length} mit Unterkategorien` : '') : '–');
       row('Entitäten', e.usedBy.length ? `${e.usedBy.length} (nicht in diesem Editor)` : null);
     }
-    if (Array.isArray(o.derivations) && o.derivations.length) row('Derivationen', o.derivations.map(d => (d.derivationType ? d.derivationType + ': ' : '') + refLabel(d.sourceElement)).join('; '));
-    if (Array.isArray(o.tags) && o.tags.length) row('Tags', o.tags.join(', '));
-    if (Array.isArray(o.notes) && o.notes.length) out.push(h('div', { class: 'tip-m' }, o.notes.map(n => h('div', null, '✎ ' + n))));
-    const inc = DE.ext.incomingFor(e.key);
-    if (inc.length) row('verwendet in', inc.map(x => `${x.file} (${x.ownerType} ${x.ownerName})`).join(', '));
-    const fs = DE.app.findings().filter(f => f.key === key && f.level !== 'hint');
-    if (fs.length) out.push(h('div', { class: 'tip-f' }, fs.map(f => h('div', null, '■ ' + f.message))));
-    return out;
+    return D.tipTail(out, row, e);
   }
   const fmt = v => typeof v === 'string' ? v : JSON.stringify(v);
   /** Attribut als „Entität.Attribut“ */
@@ -205,48 +173,9 @@ DE.diagram = (function () {
     return (p ? M.short(p) + '.' : '') + M.short(a);
   }
 
-  /** Lesbare Bezeichnung eines Verweises (lokal oder über den Ordner aufgelöst) */
-  function refLabel(v, long) {
-    if (typeof v !== 'string') return String(v);
-    const t = M.resolve(v);
-    if (t) return DE.config.collections[t.coll].single + ' ' + M.short(t);
-    const r = M.parseRef(v);
-    if (r && r.local) return '⚠ ' + v;
-    const x = DE.ext.resolve(v);
-    if (x.status === 'ok') return `↗ ${x.type} ${x.name}` + (long ? ` (${x.model.file})` : ` (${x.file})`);
-    return (x.status === 'unscanned' ? '↗ ' : '⚠ ') + v;
-  }
-
   /* ---------------- Sonstiges ---------------- */
-  function hover(key) {
-    if (key === hoverKey) return;
-    hoverKey = key;
-    vp.world.querySelectorAll('.d-edge.hover').forEach(el => { el.classList.remove('hover'); if (el.dataset.moved) { delete el.dataset.moved; gEdges.append(el); } });
-    if (key) vp.world.querySelectorAll('.d-edge').forEach(el => {
-      if (el.getAttribute('data-from') === key || el.getAttribute('data-to') === key) {
-        el.classList.add('hover');
-        if (el.parentNode === gEdges) { el.dataset.moved = '1'; gTop.append(el); }
-      }
-    });
-  }
-
-  function showEmpty(on) {
-    const root = vp.svg.parentNode;
-    let el = root.querySelector('.cv-empty');
-    if (on && !el) {
-      el = h('div', { class: 'cv-empty' },
-        h('div', { class: 'cv-empty-box' },
-          h('h2', null, 'Kein Modell geladen'),
-          h('p', { class: 'small' }, 'JSON-Datei (InformationModel gemäss InformationModel-schema.json) öffnen oder hierher ziehen. Angezeigt und bearbeitet werden nur die Domänen und ihre Kategorien; alles andere bleibt unverändert.'),
-          h('div', { class: 'cv-empty-btns' },
-            h('button', { class: 'btn btn-p', onclick: () => DE.io.open() }, 'Datei öffnen …'),
-            h('button', { class: 'btn btn-g', onclick: () => DE.app.openFolder() }, 'Ordner öffnen …'),
-            h('button', { class: 'btn btn-g', onclick: () => DE.app.newModel() }, 'Neues Modell'),
-            DE.example ? h('button', { class: 'btn btn-g', onclick: () => DE.app.loadExample() }, 'Beispiel laden') : null)));
-      root.append(el);
-    } else if (!on && el) el.remove();
-    vp.tools.style.display = on ? 'none' : '';
-  }
+  const hover = key => D.hover(key, gEdges, gTop);
+  const showEmpty = on => D.showEmpty(on, 'JSON-Datei (InformationModel gemäss InformationModel-schema.json) öffnen oder hierher ziehen. Angezeigt und bearbeitet werden nur die Domänen und ihre Kategorien; alles andere bleibt unverändert.');
 
   const fit = () => { if (lay) vp.fit(lay.bounds, 70); };
   function centerOn(key) { const n = lay && lay.byKey.get(key); if (n) vp.centerOn(n); }

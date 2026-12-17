@@ -2,7 +2,7 @@
  * checks.js – Befunde des Organisations-Editors.
  *
  * Allgemein (common/js/checks.js): Schema, eindeutige elementId, Verweise (lokal und – mit Ordner – extern),
- * doppelte derivations, Namen, $id = Dateiname.
+ * doppelte sourceRefs, Namen, $id = Dateiname.
  * Zusätzlich hier:
  *   Zyklus in OrgUnits.parent, Posts.reportsTo oder Roles.hasRoles               → Fehler
  *   Verweis auf sich selbst (parent, reportsTo, hasRoles)                          → Fehler

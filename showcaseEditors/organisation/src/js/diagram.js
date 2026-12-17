@@ -1,6 +1,7 @@
 /*
  * diagram.js – SVG-Darstellung des Layouts, Auswahl, Fokus, Tooltips.
- * Pan/Zoom/Einpassen/Tooltip-Positionierung: common/js/viewport.js.
+ * Pan/Zoom/Einpassen/Tooltip-Positionierung: common/js/viewport.js; Werkzeugleiste, Befund-Marker, Tooltip-Schluss,
+ * Verweis-Beschriftung, Linien-Hover und Leer-Ansicht: common/js/diagramkit.js.
  *
  * Fokus (Schalter): Ist ein Element gewählt, bleiben voll sichtbar: das Element, seine umhüllenden bzw.
  * eingeschlossenen Elemente (Org-Hierarchie, Berichtslinie, enthaltene Rollen) und alle direkt verknüpften
@@ -18,7 +19,10 @@ OE.diagram = (function () {
     bands: { ou: true, post: true, role: true, person: true, rule: true },
     lines: { reports: true, fills: true, roles: true, works: true, targets: false }
   };
-  let vp, gEdges, gTop, lay = null, fitted = false, hoverKey = null;
+  let vp, gEdges, gTop, lay = null, fitted = false;
+  const D = FY.diagramkit.create({ model: M, config: OE.config, app: () => OE.app, ext: () => OE.ext, io: () => OE.io, example: () => OE.example,
+    vp: () => vp, render: () => render(), fit: () => fit(), refStyle: 'org' });
+  const { refLabel, findingLevels } = D;
 
   function mount(container) {
     vp = FY.viewport.create(container, {
@@ -36,23 +40,14 @@ OE.diagram = (function () {
 
   /* ---------------- Werkzeugleiste ---------------- */
   function toolbar() {
-    const chk = (label, get, set, title, cls) => h('label', { class: 'chk' + (cls ? ' ' + cls : ''), title },
-      h('input', { type: 'checkbox', checked: get(), onchange: ev => { set(ev.target.checked); render(); } }), label);
+    const chk = D.chk;
     const opt = k => [() => opts[k], v => { opts[k] = v; }];
     const band = k => [() => opts.bands[k], v => { opts.bands[k] = v; fitted = false; }];
     const line = k => [() => opts.lines[k], v => { opts.lines[k] = v; }];
-    const X = OE.ext;
-    clear(vp.tools).append(
-      h('div', { class: 'cv-row' },
-        h('button', { class: 'ibtn', title: 'Verkleinern', onclick: () => vp.zoomBy(1 / 1.2) }, '−'),
-        vp.zoomLabel(),
-        h('button', { class: 'ibtn', title: 'Vergrössern', onclick: () => vp.zoomBy(1.2) }, '+'),
-        h('button', { class: 'btn btn-g btn-s', onclick: fit }, 'Einpassen'),
+    D.setTools(
+      D.zoomRow(
         chk('Fokus', ...opt('focus'), 'Nur Ausgewähltes und Verknüpftes hervorheben'),
-        chk('Befunde markieren', ...opt('findings'), 'Elemente mit Fehlern/Warnungen markieren'),
-        h('button', { class: 'btn btn-g btn-s cv-folder', title: 'Ordner mit den anderen Modellen wählen: Verweise in andere Dateien auflösen', onclick: () => OE.app.chooseFolder() },
-          X.loaded() ? `Ordner „${X.state.folder}“ …` : 'Verweise auflösen …'),
-        X.state.dirHandle ? h('button', { class: 'ibtn', title: 'Ordner neu einlesen', onclick: () => OE.app.rescan() }, '↻') : null),
+        chk('Befunde markieren', ...opt('findings'), 'Elemente mit Fehlern/Warnungen markieren')),
       h('div', { class: 'cv-row' },
         h('span', { class: 'cv-lbl' }, 'Bereiche'),
         chk('Org-Einheiten', ...band('ou'), 'Bereich 1 ein-/ausblenden'),
@@ -199,20 +194,12 @@ OE.diagram = (function () {
     return out;
   }
 
-  function findingLevels() {
-    const m = new Map();
-    for (const f of OE.app.findings()) { if (f.level === 'hint') continue; if (m.get(f.key) !== 'error') m.set(f.key, f.level); }
-    return m;
-  }
-
   /* ---------------- Tooltip ---------------- */
   function tooltipContent(key) {
     const e = M.entry(key);
     if (!e) return null;
     const o = e.obj;
-    const C = OE.config.collections;
-    const out = [h('div', { class: 'tip-k' }, C[e.coll].single + (e.id ? ' · ' + e.id : '') + (o.status ? ' · ' + o.status : ''))];
-    const row = (label, val) => val ? out.push(h('div', { class: 'tip-r' }, h('span', { class: 'tip-l' }, label), h('span', null, val))) : null;
+    const { out, row } = D.tip(e);
     const names = list => list.length ? list.map(x => M.short(x)).join(', ') : null;
     const refs = arr => Array.isArray(arr) && arr.length ? arr.map(v => refLabel(v)).join(', ') : null;
     if (e.coll === 'Rights' || e.coll === 'Responsibilities') {
@@ -253,59 +240,14 @@ OE.diagram = (function () {
         row('Rollen wirksam', eff.length ? names(eff) : null);
       }
       if (e.rules.length) row('Regeln', e.rules.map(r => (r.coll === 'Rights' ? 'Recht' : 'Verantw.') + ' [' + r.letters.join('') + ']').join(', '));
-      if (Array.isArray(o.derivations) && o.derivations.length) row('Derivationen', o.derivations.map(d => (d.derivationType ? d.derivationType + ': ' : '') + refLabel(d.sourceElement)).join('; '));
-      if (Array.isArray(o.tags) && o.tags.length) row('Tags', o.tags.join(', '));
-      if (Array.isArray(o.notes) && o.notes.length) out.push(h('div', { class: 'tip-m' }, o.notes.map(n => h('div', null, '✎ ' + n))));
-      const inc = OE.ext.incomingFor(e.key);
-      if (inc.length) row('verwendet in', inc.map(x => `${x.file} (${x.ownerType} ${x.ownerName})`).join(', '));
+      D.tipTail(out, row, e, { findings: false });
     }
-    const fs = OE.app.findings().filter(f => f.key === key && f.level !== 'hint');
-    if (fs.length) out.push(h('div', { class: 'tip-f' }, fs.map(f => h('div', null, '■ ' + f.message))));
-    return out;
-  }
-
-  /** Lesbare Bezeichnung eines Verweises (lokal oder über den Ordner aufgelöst) */
-  function refLabel(v, long) {
-    if (typeof v !== 'string') return String(v);
-    const t = M.resolve(v);
-    if (t) return OE.config.collections[t.coll].single + ' ' + M.short(t);
-    const r = M.parseRef(v);
-    if (r && r.local) return r.id === '*' ? 'alle ' + r.coll : '⚠ ' + v;
-    const x = OE.ext.resolve(v);
-    if (x.status === 'ok') return `${x.type} ${x.name}` + (long ? ` (${x.model.file})` + (x.description ? ' – ' + x.description : '') : '');
-    return (x.status === 'unscanned' ? '' : '⚠ ') + v;
+    return D.findingsTail(out, key);
   }
 
   /* ---------------- Sonstiges ---------------- */
-  function hover(key) {
-    if (key === hoverKey) return;
-    hoverKey = key;
-    vp.world.querySelectorAll('.d-edge.hover').forEach(el => { el.classList.remove('hover'); if (el.dataset.moved) { delete el.dataset.moved; gEdges.append(el); } });
-    if (key) vp.world.querySelectorAll('.d-edge').forEach(el => {
-      if (el.getAttribute('data-from') === key || el.getAttribute('data-to') === key) {
-        el.classList.add('hover');
-        if (el.parentNode === gEdges) { el.dataset.moved = '1'; gTop.append(el); }
-      }
-    });
-  }
-
-  function showEmpty(on) {
-    const root = vp.svg.parentNode;
-    let el = root.querySelector('.cv-empty');
-    if (on && !el) {
-      el = h('div', { class: 'cv-empty' },
-        h('div', { class: 'cv-empty-box' },
-          h('h2', null, 'Kein Modell geladen'),
-          h('p', { class: 'small' }, 'JSON-Datei (OrganisationModel gemäss Organisation-schema.json) öffnen oder hierher ziehen.'),
-          h('div', { class: 'cv-empty-btns' },
-            h('button', { class: 'btn btn-p', onclick: () => OE.io.open() }, 'Datei öffnen …'),
-            h('button', { class: 'btn btn-g', onclick: () => OE.app.openFolder() }, 'Ordner öffnen …'),
-            h('button', { class: 'btn btn-g', onclick: () => OE.app.newModel() }, 'Neues Modell'),
-            OE.example ? h('button', { class: 'btn btn-g', onclick: () => OE.app.loadExample() }, 'Beispiel laden') : null)));
-      root.append(el);
-    } else if (!on && el) el.remove();
-    vp.tools.style.display = on ? 'none' : '';
-  }
+  const hover = key => D.hover(key, gEdges, gTop);
+  const showEmpty = on => D.showEmpty(on, 'JSON-Datei (OrganisationModel gemäss Organisation-schema.json) öffnen oder hierher ziehen.');
 
   const fit = () => { if (lay) vp.fit(lay.bounds, 120); };
   function centerOn(key) { const n = lay && lay.byKey.get(key); if (n) vp.centerOn(n); }

@@ -2,7 +2,7 @@
  * checks.js – Befunde des Domains-Editors.
  *
  * Allgemein (common/js/checks.js): Schema (ganze Datei), eindeutige elementId, Verweise (lokal und – mit Ordner –
- * extern), doppelte derivations, Namen, $id = Dateiname.
+ * extern), doppelte sourceRefs, Namen, $id = Dateiname.
  * Zusätzlich hier (nur Domains/Categories):
  *   Zyklus bzw. Selbstverweis in Categories.parent oder Domains.basedOn                        → Fehler
  *   Widersprüche: minValue > maxValue, minLength > maxLength, fractDigits > totalDigits,

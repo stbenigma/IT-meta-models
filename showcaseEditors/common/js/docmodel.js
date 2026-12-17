@@ -18,6 +18,11 @@
  *
  * Schlüssel eines Elements = sein lokaler Verweis, z. B. "#/Posts/CEO". Doppelte oder fehlende elementIds
  * erhalten einen eindeutigen Ersatzschlüssel ("…§<pos>").
+ *
+ * Quellen-Verweise: MetaProperties.sourceRefs = [{ derivationType, sourceElement, additionalProps }]
+ * (GeneralStructures-schema.json, früher „derivations“). FY.docmodel.SOURCE_REFS nennt den Namen;
+ * M.legacySourceRefs() zählt Objekte mit dem alten Namen, M.migrateSourceRefs() benennt sie um (ein Undo-Schritt,
+ * Position der Eigenschaft bleibt).
  */
 window.FY = window.FY || {};
 
@@ -30,6 +35,7 @@ FY.bus = (function () {
 })();
 
 FY.docmodel = (function () {
+  const SOURCE_REFS = 'sourceRefs', LEGACY_SOURCE_REFS = 'derivations';
   const BASE_NO_REF = ['$schema', '$id', 'description', 'notes', 'examples', 'name', 'version', 'status', 'tags', 'elementId',
     'firstName', 'alias', 'eMail', 'phone'];
   const ID_RE = /^[^\s/#~](?:[^/#~]*[^\s/#~])?$/;
@@ -240,8 +246,8 @@ FY.docmodel = (function () {
 
     /**
      * Element löschen. Verweise darauf: in Listen (z. B. hasRoles) wird der Eintrag entfernt, Einzelwerte
-     * (z. B. parent) übernimmt opts.onSingleRef(ref, e) oder sie werden gelöscht. Derivationen auf das Element
-     * werden gelöscht. opts.afterRemove(doc) für weitere Aufräumarbeiten (z. B. leer gewordene Regeln).
+     * (z. B. parent) übernimmt opts.onSingleRef(ref, e) oder sie werden gelöscht. Quellen-Verweise (sourceRefs, auch unter
+     * dem alten Namen derivations) auf das Element werden ganz gelöscht. opts.afterRemove(doc) für weitere Aufräumarbeiten (z. B. leer gewordene Regeln).
      */
     M.remove = function (key, opts) {
       const e = M.entry(key);
@@ -253,7 +259,7 @@ FY.docmodel = (function () {
         const derivs = new Set();
         for (const r of refs) {
           if (Array.isArray(r.holder)) { if (!listHits.has(r.holder)) listHits.set(r.holder, new Set()); listHits.get(r.holder).add(r.prop); }
-          else if (r.prop === 'sourceElement' && r.path.includes('derivations')) derivs.add(r.holder);
+          else if (r.prop === 'sourceElement' && (r.path.includes(SOURCE_REFS) || r.path.includes(LEGACY_SOURCE_REFS))) derivs.add(r.holder);
           else if (!(o.onSingleRef && o.onSingleRef(r, e))) delete r.holder[r.prop];
         }
         for (const [arr, idx] of listHits) [...idx].sort((a, b) => b - a).forEach(i => arr.splice(i, 1));
@@ -261,9 +267,9 @@ FY.docmodel = (function () {
           const strip = node => {
             if (Array.isArray(node)) node.forEach(strip);
             else if (node && typeof node === 'object') {
-              if (Array.isArray(node.derivations)) {
-                node.derivations = node.derivations.filter(d => !derivs.has(d));
-                if (!node.derivations.length) delete node.derivations;
+              for (const p of [SOURCE_REFS, LEGACY_SOURCE_REFS]) if (Array.isArray(node[p])) {
+                node[p] = node[p].filter(d => !derivs.has(d));
+                if (!node[p].length) delete node[p];
               }
               Object.values(node).forEach(strip);
             }
@@ -275,8 +281,38 @@ FY.docmodel = (function () {
       }, { removed: key });
     };
 
+    /* ---------------- alter Name „derivations“ → sourceRefs ---------------- */
+    function legacyHolders() {
+      const out = [];
+      const walk = node => {
+        if (Array.isArray(node)) node.forEach(walk);
+        else if (node && typeof node === 'object') {
+          if (Array.isArray(node[LEGACY_SOURCE_REFS]) && !(SOURCE_REFS in node)) out.push(node);
+          Object.values(node).forEach(walk);
+        }
+      };
+      if (state.doc) walk(state.doc);
+      return out;
+    }
+    /** Anzahl Objekte, die noch „derivations“ statt „sourceRefs“ haben */
+    M.legacySourceRefs = () => legacyHolders().length;
+    /** „derivations“ in „sourceRefs“ umbenennen; target: ein Objekt (sonst das ganze Dokument). Position bleibt. */
+    M.migrateSourceRefs = function (target) {
+      const nodes = (target ? [target] : legacyHolders()).filter(n => Array.isArray(n[LEGACY_SOURCE_REFS]) && !(SOURCE_REFS in n));
+      if (!nodes.length) return 0;
+      M.mutate(() => {
+        for (const node of nodes) {
+          const copy = {};
+          for (const k of Object.keys(node)) copy[k === LEGACY_SOURCE_REFS ? SOURCE_REFS : k] = node[k];
+          for (const k of Object.keys(node)) delete node[k];
+          Object.assign(node, copy);
+        }
+      });
+      return nodes.length;
+    };
+
     return M;
   }
 
-  return { create, ID_RE };
+  return { create, ID_RE, SOURCE_REFS, LEGACY_SOURCE_REFS };
 })();
