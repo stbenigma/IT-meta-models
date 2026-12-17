@@ -312,6 +312,7 @@ Usage:
 Options:
     -v, --verbose       Show all validation errors (default: stop at first)
     -q, --quiet         Exit code only, no output
+    -e, --errors        show errors even in quiet mode
     --draft {4,6,7,2019,2020}
                         Force a specific JSON Schema draft validator.
                         Auto-detected from $schema if omitted.
@@ -340,6 +341,11 @@ Options:
         help="Suppress all output; communicate result via exit code only",
     )
     parser.add_argument(
+        "-e", "--errors",
+        action="store_true",
+        help="show errors even in quiet mode",
+    )
+    parser.add_argument(
         "-d", "--draft",
         choices=DRAFT_MAP.keys(),
         metavar="{" + ",".join(DRAFT_MAP) + "}",
@@ -350,7 +356,8 @@ Options:
     jsoninputfile = args.json_file.resolve()
     data = load_json(jsoninputfile, "JSON data file")
     if data.get("$id") is not None and data.get("$id") != args.json_file.name:
-        print(f"WARNING: Filename in datafile.$id ({data.get('$id')}) does not correspond to filename ({args.json_file.name})")
+        if not args.quiet:
+            print(f"WARNING: Filename in datafile.$id ({data.get('$id')}) does not correspond to filename ({args.json_file.name})")
 
 
     schemapath = None
@@ -372,7 +379,8 @@ Options:
         schemapath = Path(args.schema).resolve() #get full path
     
     if schemapath is None:
-        print(f"ERROR: schema file: not in datafile ($schema) nor URL nor path given: {args.schema}")
+        if not args.quiet and not args.errors:
+            print(f"ERROR: schema file: not in datafile ($schema) nor URL nor path given: {args.schema}")
         sys.exit(2)
     schema = readschemafile(schemapath=schemapath)
 
@@ -383,7 +391,8 @@ Options:
                                      schema_dir=schemapath.parent if isinstance(schemapath, Path) else STD_SCHEMA_PATH,
                                      base_uri=schema_base_uri(schemapath))
 
-    if not args.quiet:
+    if not args.quiet or (args.errors and errors):
+        print ("="*50)
         print(f"Validator  : JSON Schema Draft {draft_label}")
         print(f"Data file  : {Path(args.json_file).parent.name}/{Path(args.json_file).name}")
         print(f"Schema file: {schemapath}")
@@ -394,7 +403,7 @@ Options:
             if not args.quiet:
                 print("✓ VALID — no errors found.")
             sys.exit(0)
-        if not args.quiet:
+        if not args.quiet or args.errors:
             print(f"✗ INVALID — {len(errors)} error(s) found:\n")
             for i, err in enumerate(errors, 1):
                 print(format_error(err, i))
@@ -402,7 +411,7 @@ Options:
         sys.exit(1)
     else:
         if errors:
-            if not args.quiet:
+            if not args.quiet or args.errors:
                 print("✗ INVALID — first error:\n")
                 print(format_error(errors[0], 1))
                 print()
