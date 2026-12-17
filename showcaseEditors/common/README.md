@@ -1,6 +1,6 @@
 # common – gemeinsame Module der Showcase-Editoren
 
-Fachneutrale Bausteine, die jeder Editor (Organisation, später Sources u. a.) per `<script src="../../common/…">`
+Fachneutrale Bausteine, die jeder Editor (Organisation, Domains, später Sources u. a.) per `<script src="../../common/…">`
 einbindet; `build.py` des Editors setzt sie in die Einzeldatei ein. Namensraum: `window.FY`.
 
 | Datei | Inhalt |
@@ -22,3 +22,9 @@ einbindet; `build.py` des Editors setzt sie in die Einzeldatei ein. Namensraum: 
 
 Der Sources-Editor (`../sources`) nutzt diese Module noch nicht; er hat eigene Kopien der Vorläufer
 (util, schemaValidator, Teile von model/fileio/refscan/diagram). Eine Umstellung ist möglich, aber nicht erfolgt.
+
+**Korrektur `schemaValidator.js` (mit dem Domains-Editor):** Ausgewertete Eigenschaften eines Kind-Objekts (z. B. `color`
+in einem Eintrag von `additionalProps`) wurden fälschlich dem Eltern-Objekt zugerechnet; dadurch blieb eine unbekannte
+Eigenschaft gleichen Namens am Eltern-Objekt unentdeckt (`unevaluatedProperties`). Jetzt übernehmen properties,
+patternProperties, additionalProperties, unevaluatedProperties, items und prefixItems vom Kind nur die Fehler.
+Die Kopie im Sources-Editor (`sources/src/js/schemaValidator.js`) hat denselben Fehler noch.

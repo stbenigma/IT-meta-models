@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.OE = window.OE || {};
 OE.build = {
- "date": "2026-12-15T21:06:34",
+ "date": "2026-12-17T07:10:37",
  "schemas": {
   "Organisation-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9"
@@ -947,7 +947,9 @@ OE.example = {
      "#/Roles/RO"
     ],
     "elements": [
-     "#/OrgUnits/OU1"
+     "#/OrgUnits/OU1",
+     "testsources.json#/Sources/ISO-3166-1",
+     "testsources.json#/Organisations/ORG-GS1"
     ],
     "access": [
      "r"

@@ -73,6 +73,9 @@ FY.schemaValidator = (function () {
       const errors = [];
       const ev = new Set();
       const merge = r => { errors.push(...r.errors); r.ev.forEach(k => ev.add(k)); };
+      // Kind-Instanzen (Eigenschaften, Array-Einträge): nur Fehler übernehmen. Ihre ausgewerteten Eigenschaften gehören
+      // zum Kind, nicht zu diesem Objekt (sonst gälte z. B. „color“ hier als ausgewertet, nur weil ein Kind es hat).
+      const mergeChild = r => { errors.push(...r.errors); };
       if (schema === true || schema === undefined) return { errors, ev };
       if (schema === false) return { errors: [err(path, 'false', 'nicht erlaubt', sp)], ev };
       if (schema.$id && registry.has(schema.$id)) base = schema.$id;
@@ -155,15 +158,15 @@ FY.schemaValidator = (function () {
         }
         const local = new Set();
         if (schema.properties) for (const [k, s] of Object.entries(schema.properties)) {
-          if (k in data) { merge(v(s, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/properties/${k}`)); local.add(k); }
+          if (k in data) { mergeChild(v(s, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/properties/${k}`)); local.add(k); }
         }
         if (schema.patternProperties) for (const [p, s] of Object.entries(schema.patternProperties)) {
-          for (const k of keys) if (regex(p).test(k)) { merge(v(s, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/patternProperties`)); local.add(k); }
+          for (const k of keys) if (regex(p).test(k)) { mergeChild(v(s, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/patternProperties`)); local.add(k); }
         }
         if (schema.additionalProperties !== undefined) {
           for (const k of keys) if (!local.has(k)) {
             if (schema.additionalProperties === false) errors.push(err(`${path}/${ptrEsc(k)}`, 'additionalProperties', `Eigenschaft „${k}“ ist nicht erlaubt`, sp));
-            else merge(v(schema.additionalProperties, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/additionalProperties`));
+            else mergeChild(v(schema.additionalProperties, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/additionalProperties`));
             local.add(k);
           }
         }
@@ -171,7 +174,7 @@ FY.schemaValidator = (function () {
         if (schema.unevaluatedProperties !== undefined) {
           for (const k of keys) if (!ev.has(k)) {
             if (schema.unevaluatedProperties === false) errors.push(err(`${path}/${ptrEsc(k)}`, 'unevaluatedProperties', `Eigenschaft „${k}“ ist im Schema nicht vorgesehen`, sp));
-            else merge(v(schema.unevaluatedProperties, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/unevaluatedProperties`));
+            else mergeChild(v(schema.unevaluatedProperties, data[k], base, `${path}/${ptrEsc(k)}`, `${sp}/unevaluatedProperties`));
             ev.add(k);
           }
         }
@@ -180,9 +183,9 @@ FY.schemaValidator = (function () {
       // ---- Arrays ----
       if (Array.isArray(data)) {
         const pre = schema.prefixItems || [];
-        pre.forEach((s, i) => { if (i < data.length) merge(v(s, data[i], base, `${path}/${i}`, `${sp}/prefixItems/${i}`)); });
+        pre.forEach((s, i) => { if (i < data.length) mergeChild(v(s, data[i], base, `${path}/${i}`, `${sp}/prefixItems/${i}`)); });
         if (schema.items !== undefined)
-          for (let i = pre.length; i < data.length; i++) merge(v(schema.items, data[i], base, `${path}/${i}`, `${sp}/items`));
+          for (let i = pre.length; i < data.length; i++) mergeChild(v(schema.items, data[i], base, `${path}/${i}`, `${sp}/items`));
         if (schema.minItems !== undefined && data.length < schema.minItems) errors.push(err(path, 'minItems', `mindestens ${schema.minItems} Einträge`, sp));
         if (schema.maxItems !== undefined && data.length > schema.maxItems) errors.push(err(path, 'maxItems', `höchstens ${schema.maxItems} Einträge`, sp));
         if (schema.uniqueItems) {

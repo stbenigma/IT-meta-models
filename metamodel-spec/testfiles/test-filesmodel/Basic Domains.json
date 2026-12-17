@@ -26,6 +26,16 @@
           "color": "#3ccd68"
         }
       ]
+    },
+    {
+      "elementId": "CAT-3",
+      "name": "Physical domains",
+      "parent": "#/Categories/DOMCAT-01",
+      "additionalProps": [
+        {
+          "color": "#94e2f5"
+        }
+      ]
     }
   ],
   "Entities": [],
@@ -128,6 +138,30 @@
           "sortOrder": 2
         }
       ]
+    },
+    {
+      "elementId": "DOM-12",
+      "name": "UUID",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "UUID"
+    },
+    {
+      "elementId": "DOM-14",
+      "name": "Length",
+      "category": "#/Categories/CAT-3",
+      "basedOn": "#/Domains/DOMA-03",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "unit": "m",
+      "examples": [
+        27,
+        0.001
+      ]
+    },
+    {
+      "elementId": "DOM-15",
+      "name": "Neue Domäne",
+      "domainType": "Text"
     }
   ]
 }
