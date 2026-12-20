@@ -1,7 +1,9 @@
 /*
  * model.js – das geladene SourceModel: Index und Beziehungen.
  *
- * Kern (Laden, Undo/Redo, Eigenschaften setzen, Umbenennen, Löschen, sourceRefs) kommt aus common/js/docmodel.js.
+ * Kern (Laden, Undo/Redo, Eigenschaften setzen, Umbenennen, Löschen) kommt aus common/js/docmodel.js.
+ * sourceRefs sind in einem SourceModel nicht vorgesehen (Sources-schema): M.sourceRefCount() / M.removeSourceRefs()
+ * statt der Umbenennung derivations → sourceRefs aus docmodel.
  * Hier werden nach jedem Reindex die fachlichen Beziehungen aufgelöst (nur lokale, auflösbare Verweise):
  *
  *   alle            e.parent (gleiche Liste), e.children, e.cyclic (Zyklus in der parent-Kette)
@@ -56,6 +58,23 @@ SE.model = (function () {
     })
   });
   M.KIND2COLL = KIND2COLL;
+
+  /* sourceRefs (bzw. der alte Name „derivations“) an Modell oder Elementen: zählen und – ein Undo-Schritt – entfernen.
+     Die Umbenennung derivations → sourceRefs aus docmodel ergibt hier keinen Sinn (Menü, Inspector, Befund entfallen). */
+  const SR = FY.docmodel.SOURCE_REFS, LEGACY_SR = FY.docmodel.LEGACY_SOURCE_REFS;
+  delete M.legacySourceRefs;
+  delete M.migrateSourceRefs;
+  const hasSR = o => !!o && typeof o === 'object' && (SR in o || LEGACY_SR in o);
+  const srHolders = () => M.state.doc ? [M.state.doc, ...[...M.state.entries.values()].map(e => e.obj)].filter(hasSR) : [];
+  /** Anzahl Objekte (Modell, Kategorien, Organisationen, Sources) mit sourceRefs/derivations */
+  M.sourceRefCount = () => srHolders().length;
+  /** sourceRefs/derivations entfernen; target: ein Objekt (sonst alle). Liefert die Anzahl bereinigter Objekte. */
+  M.removeSourceRefs = function (target) {
+    const nodes = (target ? [target] : srHolders()).filter(hasSR);
+    if (!nodes.length) return 0;
+    M.mutate(() => nodes.forEach(n => { delete n[SR]; delete n[LEGACY_SR]; }));
+    return nodes.length;
+  };
   M.HIERARCHY = HIERARCHY;
 
   /** Umhüllende: Elternkette, dann die Kategorie des obersten Elements (bzw. des Elements selbst) samt Oberkategorien. */

@@ -7,7 +7,7 @@
  *   - Organisationen und Sources sind Kästchen; Unterelemente (parent) liegen im Kästchen des Elternteils
  *   - eine Kategorie, die sowohl Organisationen als auch Sources enthält, erscheint in beiden Bändern
  *     (zweimal, gleicher Name); leere Kategorien stehen im Source-Band
- *   - Kanten: Source → Organisation, optional sourceRefs (sourceElement → Element)
+ *   - Kanten: Source → Organisation (sourceRefs gibt es in einem SourceModel nicht, Sources-schema)
  *   - optional drittes Band „Verwendung“: Elemente anderer Modelle im Ordner, die per sourceRefs auf
  *     Sources dieser Datei verweisen, je Modell gruppiert (siehe usage.js); Kante Source → Element
  *   - jedes Band lässt sich ausblenden (Kanten zu ausgeblendeten Bändern entfallen)
@@ -22,10 +22,9 @@ SE.layout = (function () {
   const L = SE.config.layout;
   const F = SE.config.fonts;
   const { wrap, textWidth } = FY.util;
-  const SR = FY.docmodel.SOURCE_REFS;
 
   function build(opts) {
-    const options = Object.assign({ sourceRefs: true, bands: { org: true, src: true, use: true } }, opts);
+    const options = Object.assign({ bands: { org: true, src: true, use: true } }, opts);
     const show = options.bands;
     const cats = M.list('Categories');
     const orgs = M.list('Organisations');
@@ -185,20 +184,7 @@ SE.layout = (function () {
           edges.push({ type: 'use', from: sn, to: n, fromKey: sn.key, toKey: n.key, label: t.derivationType });
       }
     }
-    if (options.sourceRefs) {
-      for (const n of nodes) {
-        if (n.type !== 'org' && n.type !== 'src') continue;
-        (Array.isArray(n.entry.obj[SR]) ? n.entry.obj[SR] : []).forEach(d => {
-          const t = d && M.resolve(d.sourceElement);
-          if (!t || t === n.entry) return;
-          const tn = first(t.key);
-          // Richtung gemäss Schema: sourceElement liefert Information für das Element
-          if (tn) edges.push({ type: 'der', from: tn, to: n, fromKey: t.key, toKey: n.key, label: d.derivationType || '' });
-        });
-      }
-    }
     routeOrgEdges(edges.filter(e => e.type === 'org'));
-    edges.filter(e => e.type === 'der').forEach(routeSourceRef);
     routeUseEdges(edges.filter(e => e.type === 'use'));
 
     const all = nodes.concat(bandsOut);
@@ -259,23 +245,6 @@ SE.layout = (function () {
         e.start = { x: sx, y: sy };
       });
     }
-  }
-
-  /** Quellen-Verweis (sourceRefs): Seite zu Seite, gekrümmt; Pfeil am Element (to). */
-  function routeSourceRef(e) {
-    const a = e.from, b = e.to;
-    let p1, p2, c1, c2;
-    const k = L.edgeBend;
-    if (a.x + a.w < b.x) { p1 = { x: a.x + a.w, y: a.y + 18 }; p2 = { x: b.x, y: b.y + 18 }; c1 = { x: p1.x + k, y: p1.y }; c2 = { x: p2.x - k, y: p2.y }; }
-    else if (b.x + b.w < a.x) { p1 = { x: a.x, y: a.y + 18 }; p2 = { x: b.x + b.w, y: b.y + 18 }; c1 = { x: p1.x - k, y: p1.y }; c2 = { x: p2.x + k, y: p2.y }; }
-    else { // horizontal überlappend: aussen rechts herum
-      p1 = { x: a.x + a.w, y: a.y + 18 }; p2 = { x: b.x + b.w, y: b.y + 18 };
-      const rx = Math.max(p1.x, p2.x) + k;
-      c1 = { x: rx, y: p1.y }; c2 = { x: rx, y: p2.y };
-    }
-    e.d = `M${p1.x},${p1.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p2.x},${p2.y}`;
-    // Mittelpunkt der Bézierkurve (t = 0.5)
-    e.mid = { x: (p1.x + 3 * c1.x + 3 * c2.x + p2.x) / 8, y: (p1.y + 3 * c1.y + 3 * c2.y + p2.y) / 8 };
   }
 
   return { build };

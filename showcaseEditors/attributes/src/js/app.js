@@ -43,6 +43,7 @@ AE.app = (function () {
   }
   /** Klick im Diagramm, auf einen Verweis oder einen Befund */
   function pick(key) {
+    if (AE.links.isLink(key)) return;   // verknüpftes Kästchen (Domäne/Source): Auswahl bleibt
     const e = key && M.entry(key);
     if (!e) { if (selectedKey) select(null); return; }
     if (e.coll === 'Attributes') select(key, { center: false });

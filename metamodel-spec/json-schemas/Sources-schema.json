@@ -25,7 +25,10 @@
           "description": "Cagegories to group sources",
           "type": "array",
           "items": {
-            "$ref": "Category-schema.json"
+            "$ref": "Category-schema.json",
+            "properties": {
+              "sourceRefs": false
+            }
           }
         },
         "Sources": {
@@ -41,7 +44,8 @@
           "items": {
             "$ref": "#/$defs/Organisation"
           }
-        }
+        },
+        "sourceRefs": false
       },
       "required": [
         "Sources",
@@ -80,7 +84,8 @@
             "parent": {
               "description": "elementId of a parent source, e.g. for chapters",
               "$ref": "#/$defs/SourceRef"
-            }
+            },
+            "sourceRefs": false
           },
           "not": {
             "required": [
@@ -117,7 +122,8 @@
             "parent": {
               "description": "elementId of a parent organisation",
               "$ref": "#/$defs/OrganisationRef"
-            }
+            },
+            "sourceRefs": false
           },
           "not": {
             "required": [

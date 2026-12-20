@@ -34,8 +34,13 @@ function fixture(verlag) {
     { elementId: 'G1', name: 'Ländervorwahl', parent: '#/Domains/D-TEL' },
     { elementId: 'G2', name: 'Nummer', parent: '#/Domains/D-TEL' },
     { elementId: 'A90', name: 'Kaufbetrag', parent: '#/Entities/E7', calculated: { formulae: 'Summe', elements: ['#/Attributes/A24'] } });
-  // Privatkunde erbt von Kunde; sein Schlüssel nutzt das geerbte Erstkaufdatum (erlaubt)
-  d.Relations.push({ elementId: 'R8', fwd: { entity: '#/Entities/E8', cardinality: '1', mandatory: true, inherits: true }, bwd: { entity: '#/Entities/E7', cardinality: '1', mandatory: false } });
+  // Privatkunde erbt von Kunde (nur ergänzen, wenn das Beispiel die Vererbung nicht schon enthält; ID frei wählen);
+  // sein Schlüssel nutzt das geerbte Erstkaufdatum (erlaubt)
+  const inh = (d.Relations || []).some(r => r.fwd && r.fwd.entity === '#/Entities/E8' && r.fwd.inherits === true && r.bwd && r.bwd.entity === '#/Entities/E7');
+  if (!inh) {
+    let n = 1; while (d.Relations.some(r => r.elementId === 'R-TEST-' + n)) n++;
+    d.Relations.push({ elementId: 'R-TEST-' + n, fwd: { entity: '#/Entities/E8', cardinality: '1', mandatory: true, inherits: true }, bwd: { entity: '#/Entities/E7', cardinality: '1', mandatory: false } });
+  }
   d.Entities.find(x => x.elementId === 'E8').keys = [{ name: 'E8-key', elements: ['#/Attributes/A26', '#/Attributes/A24'] }];
   return JSON.stringify(d, null, 2) + '\n';
 }
@@ -70,18 +75,22 @@ function fixture(verlag) {
 
   const r0 = await ev(({ verlag, fix }) => {
     const out = {}, M = AE.model;
-    AE.io.parse(verlag, 'Verlag-Beispiel-aus-dem-Whitepaper.json', null);
+    // Befunde, die der Editor verantwortet: ohne Hinweise und ohne Befunde an Diagrammen (werden nur gelesen)
+    const inScope = f => f.level !== 'hint' && !String(f.key || '').startsWith('#/Diagrams/');
+    // unter dem Namen aus $id laden: die Prüfung „$id = Dateiname“ betrifft die Beispieldatei, nicht den Editor
+    const vid = JSON.parse(verlag).$id;
+    AE.io.parse(verlag, vid ? vid.split('/').pop() : 'Verlag-Beispiel-aus-dem-Whitepaper.json', null);
     out.verlagRoundtrip = AE.io.serialize() === verlag;
     // Testdatei verwendet evtl. noch den alten Namen „derivations“: umbenennen (ein Undo-Schritt), dann prüfen
     out.legacy = M.legacySourceRefs();
     out.migrated = M.migrateSourceRefs();
     AE.app.renderAll();
-    out.verlagErrors = AE.app.findings().filter(f => f.level !== 'hint').map(f => f.message);
+    out.verlagErrors = AE.app.findings().filter(inScope).map(f => f.message);
     AE.io.parse(fix, 'fixture.json', null);
     out.fixRoundtrip = AE.io.serialize() === fix;
     M.migrateSourceRefs();
     AE.app.renderAll();
-    out.fixErrors = AE.app.findings().filter(f => f.level !== 'hint').map(f => f.message);
+    out.fixErrors = AE.app.findings().filter(inScope).map(f => f.message);
     // Filter
     Object.assign(AE.sidebar.state, { query: 'name', ent: 'kunde' });
     out.filter = AE.sidebar.filtered().map(a => M.qualified(a)).sort();

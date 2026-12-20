@@ -53,6 +53,9 @@ AE.config = {
     Binary: '#9E9E9E', Group: '#C0504D', UUID: '#1C1B1A', Document: '#B8860B'
   },
 
+  /* Farbbalken der verknüpften Kästchen (Domänen: typeColors) */
+  linkColors: { source: '#3ECDBC', other: '#9E9E9E' },
+
   /* Typbezeichnung von Elementen anderer Modelle (Schlüssel = Liste im JSON) */
   elementTypes: {
     Entities: 'Entität', Attributes: 'Attribut', Relations: 'Beziehung', Domains: 'Domäne', Categories: 'Kategorie',
@@ -83,6 +86,11 @@ AE.config = {
     nbW: 190, nbH: 48, nbGapY: 22,
     nbDist: 170,            // waagrechter Abstand gezeigte Entität ↔ Nachbarspalte
     supDist: 90,            // senkrechter Abstand zu Ober-/Untertypen (inherits)
+    // verknüpfte Domäne/Sources des gewählten Attributs (links.js), rechts neben dem Diagramm
+    lnkW: 230, lnkH: 48, lnkGapY: 16,
+    lnkDist: 150,           // Abstand gezeigte Entität ↔ Spalte, wenn rechts keine Nachbarn stehen
+    lnkGapNb: 90,           // Abstand rechte Nachbarspalte ↔ Spalte
+    lnkDist2: 110,          // Abstand Spalte 1 (Domäne, Sources des Attributs) ↔ Spalte 2 (Sources der Domäne)
     zoomMin: 0.1,
     zoomMax: 3
   },

@@ -39,6 +39,11 @@ Entität in der Mitte, Details rechts**.
 Zeilen im Diagramm: Name (fett = mandatory, kursiv = geerbt), rechts Domäne · Merkmale · Schlüssel
 (`*` mandatory, `D` descriptive, `H` historicised, `T` translated, `R` repeated, `V` encrypted, `ƒ` calculated, `K1` Schlüssel 1).
 Schalter „Abhängigkeiten“ hebt die Schlüsselpartner und Berechnungspartner des gewählten Attributs hervor.
+Schalter „Domäne/Quellen“ (an): Ist ein Attribut gewählt, erscheinen rechts **verknüpfte Kästchen** für seine Domäne
+(`domain`) und die Sources, auf die es verweist, je mit gestrichelter Linie von der Attributzeile (Beschriftung `domain`
+bzw. `derivationType`); in einer zweiten Spalte die Sources der Domäne, verbunden mit der Domäne. Verweise in andere
+Dateien werden über den eingelesenen Ordner aufgelöst (Name, Domänentyp, Organisation der Source), sonst gestrichelt mit
+ID und „Ordner nicht eingelesen“. Klick auf ein solches Kästchen ändert die Auswahl nicht; Tooltip zeigt Details.
 
 Tastatur: `Ctrl/Cmd+O`, `Ctrl/Cmd+S`, `Ctrl/Cmd+Shift+S`, `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z`, `Entf` löschen,
 `Esc` Attribut abwählen, nochmals `Esc` zurück zur Übersicht, `f` gewähltes Attribut zentrieren.
@@ -113,6 +118,7 @@ showcaseEditors/
             ├── model.js         Beziehungen (owner, keys, calculated, inherits, Relations), movePlan/moveAttribute, Anlegen, Löschen
             ├── checks.js        attribut-/schlüsselspezifische Befunde
             ├── layout.js        Übersicht (Raster) bzw. Entität mit Zeilen, Nachbarn, Multiplizitäten
+            ├── links.js         verknüpfte Domäne/Sources des gewählten Attributs (Kästchen, Linien, Tooltip)
             ├── diagram.js       SVG, Hervorhebung, Tooltips, Werkzeugleiste
             ├── sidebar.js       linke Spalte (Filter Name + Entität, Entitäten, Befunde)
             ├── inspector.js     rechte Spalte (Formular aus dem Schema, Abhängigkeiten, Umhängen)

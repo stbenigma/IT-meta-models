@@ -11,13 +11,12 @@ global.document = { createElement: () => ({ getContext: () => ({ measureText: ()
 const load = p => require(path.join(__dirname, '..', p));
 load('../common/js/util.js'); load('../common/js/schemaValidator.js'); load('src/generated/schemas.js');
 
-/* Testdatei verwendet evtl. noch den alten Namen „derivations“ (heute MetaProperties.sourceRefs): im Speicher umbenennen */
-const migrate = o => Array.isArray(o) ? o.map(migrate) : o && typeof o === 'object'
-  ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k === 'derivations' && !('sourceRefs' in o) ? 'sourceRefs' : k, migrate(v)])) : o;
-const base = migrate(SE.example.data);
+const base = SE.example.data;
 const clone = o => JSON.parse(JSON.stringify(o));
 const cases = [];
-const mut = (name, fn) => { const d = clone(base); fn(d); cases.push({ name, doc: d }); };
+const mut = (name, fn, invalid) => { const d = clone(base); fn(d); cases.push({ name, doc: d, invalid }); };
+/* sourceRefs sind in einem SourceModel nicht vorgesehen (Sources-schema: sourceRefs: false) – müssen ungültig sein */
+const SREF = [{ derivationType: 'explains', sourceElement: '#/Sources/GS1-GenSpecs' }];
 mut('Original', d => {});
 mut('ohne modelType', d => { delete d.modelType; });
 mut('falscher modelType', d => { d.modelType = 'DataModel'; });
@@ -39,11 +38,12 @@ mut('status falsch', d => { d.Sources[0].status = 'draft'; });
 mut('elementId mit Slash', d => { d.Sources[0].elementId = 'A/B'; });
 mut('elementId Leerzeichen am Rand', d => { d.Sources[0].elementId = 'A '; });
 mut('tags kein Array', d => { d.tags = 'x'; });
-mut('sourceRef ohne sourceElement', d => { d.Sources[4].sourceRefs[0] = { derivationType: 'defines' }; });
-mut('sourceRef unbekannte Eigenschaft', d => { d.Sources[4].sourceRefs[0].foo = 1; });
-mut('derivationType nicht im enum', d => { d.Sources[4].sourceRefs[0].derivationType = 'x'; });
-mut('derivationType supplements', d => { d.Sources[4].sourceRefs[0].derivationType = 'supplements'; });
-mut('alter Name derivations', d => { d.Sources[4].derivations = d.Sources[4].sourceRefs; delete d.Sources[4].sourceRefs; });
+mut('sourceRefs bei Source', d => { d.Sources[4].sourceRefs = SREF; }, true);
+mut('leere sourceRefs bei Source', d => { d.Sources[4].sourceRefs = []; }, true);
+mut('sourceRefs bei Organisation', d => { d.Organisations[1].sourceRefs = SREF; }, true);
+mut('sourceRefs bei Kategorie', d => { d.Categories[2].sourceRefs = SREF; }, true);
+mut('sourceRefs am Modell', d => { d.sourceRefs = SREF; }, true);
+mut('alter Name derivations bei Source', d => { d.Sources[4].derivations = SREF; }, true);
 mut('Kategorie unbekannte Eigenschaft', d => { d.Categories[0].color = 'FF0000'; });
 mut('Kategorie ohne elementId', d => { delete d.Categories[0].elementId; });
 mut('Kategorie ohne categoryType', d => { delete d.Categories[0].categoryType; });
@@ -70,10 +70,10 @@ const pyRes = JSON.parse(execFileSync('python3', ['-c', py], { input: JSON.strin
 let fail = 0;
 cases.forEach((c, i) => {
   const jv = js[i].length === 0, pv = pyRes[i].length === 0;
-  const ok = jv === pv;
+  const ok = jv === pv && !(c.invalid && jv);
   if (!ok) fail++;
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${c.name.padEnd(36)} js=${jv ? 'gültig' : 'ungültig'} py=${pv ? 'gültig' : 'ungültig'}` +
     (js[i].length ? `  | ${js[i].map(e => e.path + ': ' + e.message).join(' ; ')}` : ''));
 });
-console.log(`\n${cases.length - fail}/${cases.length} Fälle stimmen mit jsonschema überein`);
+console.log(`\n${cases.length - fail}/${cases.length} Fälle stimmen mit jsonschema überein (sourceRefs-Fälle zudem ungültig)`);
 process.exit(fail ? 1 : 0);

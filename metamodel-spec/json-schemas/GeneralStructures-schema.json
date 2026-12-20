@@ -62,7 +62,7 @@
         },
         "sourceRefs": {
           "type": "array",
-          "description": "List of semantic links to sources, explaining, defining, restricting this element",
+          "description": "List of semantic links to sources, explaining, defining, restricting this element. Not allowed on the elements of a source model (SourceModel).",
           "items": {
             "$ref": "#/$defs/SourceRef"
           }

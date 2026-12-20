@@ -66,3 +66,10 @@
 
 /* Legende */
 .lg-txt { font-size: 11px; font-weight: 800; text-align: center; }
+
+/* verknüpfte Domäne/Sources des gewählten Attributs (links.js) */
+.d-lnk.unres > .d-ebox { stroke-dasharray: 5 3; }
+.d-lnk:hover > .d-ebox { stroke-width: 2; }
+.d-edge-lnk .d-edge-line { stroke: var(--fyayc-teal); stroke-width: 1.6; stroke-dasharray: 6 3; opacity: .95; }
+.d-ah-lnk { fill: var(--fyayc-teal); }
+.d-lnk-lbl { font-family: var(--font-sans); font-size: 11px; font-style: italic; fill: var(--fyayc-fg); paint-order: stroke; stroke: #f3f3f3; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }

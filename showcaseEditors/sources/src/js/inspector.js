@@ -4,7 +4,9 @@
  * Eingaben werden beim Verlassen des Feldes (change) übernommen – ein Undo-Schritt je Feld.
  * Welche Felder es gibt, folgt dem Schema (MetaProperties + typspezifische Eigenschaften);
  * Eigenschaften, die das Schema nicht kennt, werden angezeigt (nur löschbar) und nie stillschweigend entfernt.
- * Gemeinsame Teile (MetaProperties, sourceRefs, Verweis-Auswahl, Ordner …): common/js/forms.js.
+ * Gemeinsame Teile (MetaProperties, Verweis-Auswahl, Ordner …): common/js/forms.js.
+ * sourceRefs sind in einem SourceModel nicht vorgesehen (Sources-schema): kein Abschnitt dafür; noch vorhandene
+ * erscheinen unter „Weitere Eigenschaften“ (löschbar, Menü → „sourceRefs entfernen“ für alle).
  */
 window.SE = window.SE || {};
 
@@ -17,7 +19,10 @@ SE.inspector = (function () {
     schemas: () => SE.schemas, extrefs: () => SE.ext, collections: C, findings: () => SE.app.findings()
   });
 
-  const META = ['elementId', 'name', 'description', 'tags', 'notes', 'version', 'status', 'sourceRefs', 'additionalProps'];
+  const META = ['elementId', 'name', 'description', 'tags', 'notes', 'version', 'status', 'additionalProps'];
+  const SR_NOTE = keys => keys.some(k => k === FY.docmodel.SOURCE_REFS || k === FY.docmodel.LEGACY_SOURCE_REFS)
+    ? h('div', { class: 'fld-hint prop-err' }, 'sourceRefs sind in einem SourceModel nicht vorgesehen: Quellen sind Ziel von sourceRefs anderer Modelle. Bitte löschen.')
+    : null;
   const SPECIFIC = {
     Categories: ['categoryType', 'parent'],
     Organisations: ['webpage', 'category', 'parent'],
@@ -70,7 +75,7 @@ SE.inspector = (function () {
     if (coll === 'Sources') wrap.append(uriField(e, 'externalReference', 'Externe Referenz (URI)', 'Dokument, Webseite … (http(s)://, urn:, file://)'));
     if (coll === 'Organisations') wrap.append(uriField(e, 'webpage', 'Webseite (URI)', 'elektronischer Einstiegspunkt der Organisation'));
 
-    F.metaTail(e, wrap, known);
+    F.metaTail(e, wrap, known, SR_NOTE, { sourceRefs: false });
 
     // Beziehungen und Befunde
     wrap.append(F.section('usage', 'Verwendet von', M.referencesTo(e.key).length, usageList(e), true));
@@ -199,7 +204,7 @@ SE.inspector = (function () {
     wrap.append(F.section('notes', 'Notizen', (d.notes || []).length, F.notesEditor('#', d.notes)));
     wrap.append(F.section('additionalProps', 'Zusätzliche Eigenschaften', F.countProps(d.additionalProps), F.additionalPropsEditor('#', d.additionalProps)));
     const unknown = Object.keys(d).filter(k => !ROOT_KNOWN.includes(k) && !k.startsWith('$'));
-    if (unknown.length) wrap.append(F.section('unknown', 'Weitere Eigenschaften', unknown.length, F.unknownEditor('#', d, unknown), true));
+    if (unknown.length) wrap.append(F.section('unknown', 'Weitere Eigenschaften', unknown.length, h('div', null, SR_NOTE(unknown), F.unknownEditor('#', d, unknown)), true));
     const folder = F.folderSection();
     if (folder) wrap.append(folder);
     wrap.append(h('div', { class: 'sec' }, h('div', { class: 'sec-h' }, h('h3', null, 'Legende')), legend()));
@@ -213,7 +218,6 @@ SE.inspector = (function () {
       sw('lg-org', 'Organisation'),
       sw('lg-src', 'Source'),
       sw('lg-line', 'Source → verantwortliche Organisation'),
-      sw('lg-der', 'Quellen-Verweis (sourceRefs): sourceElement → Element (Pfeil), Beschriftung = derivationType'),
       sw('lg-use', 'Verwendung: Source → Element eines anderen Modells im Ordner'),
       h('p', { class: 'small muted', style: { marginTop: '8px' } }, 'Organisationen stehen immer oberhalb der Sources. Eine Kategorie mit beiden Arten erscheint in beiden Bändern. Das Diagramm wird bei jedem Laden aus der Datei erzeugt und nicht gespeichert.'));
   }

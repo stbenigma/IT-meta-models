@@ -12,10 +12,9 @@ SE.diagram = (function () {
   const M = SE.model;
   const L = SE.config.layout;
   const C = SE.config.collections;
-  const SR = FY.docmodel.SOURCE_REFS;
   const { h, s, clear } = FY.util;
 
-  const opts = { focus: true, sourceRefs: true, findings: true, bands: { org: true, src: true, use: true } };
+  const opts = { focus: true, findings: true, bands: { org: true, src: true, use: true } };
   const BAND_LABEL = { org: 'Organisationen', src: 'Sources', use: 'Verwendung in Modellen' };
   let vp, gEdges, gTop, lay = null, fitted = false;
   const D = FY.diagramkit.create({ model: M, config: SE.config, app: () => SE.app, ext: () => SE.ext, io: () => SE.io, example: () => SE.example,
@@ -31,7 +30,7 @@ SE.diagram = (function () {
       tooltip: key => tooltipContent(key)
     });
     vp.defs.append(
-      marker('arrow', 'd-arrowhead'), marker('arrowUse', 'd-arrowhead-use'),
+      marker('arrowUse', 'd-arrowhead-use'),
       s('marker', { id: 'dot', viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 6, markerHeight: 6 }, s('circle', { cx: 5, cy: 5, r: 4, class: 'd-dot' })));
   }
   const marker = (id, cls) => s('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' },
@@ -46,7 +45,6 @@ SE.diagram = (function () {
     D.setTools(
       D.zoomRow(
         chk('Fokus', ...opt('focus'), 'Nur Ausgewähltes und Verknüpftes hervorheben'),
-        chk('Quellen-Verweise', ...opt('sourceRefs'), 'sourceRefs zwischen Elementen dieser Datei als gestrichelte Pfeile zeigen'),
         chk('Befunde markieren', ...opt('findings'), 'Elemente mit Fehlern/Warnungen markieren')),
       h('div', { class: 'cv-row' },
         h('span', { class: 'cv-lbl' }, 'Bereiche'),
@@ -65,7 +63,7 @@ SE.diagram = (function () {
     if (!M.state.doc) { lay = null; showEmpty(true); return; }
     showEmpty(false);
     toolbar();
-    lay = SE.layout.build({ sourceRefs: opts.sourceRefs, bands: opts.bands });
+    lay = SE.layout.build({ bands: opts.bands });
     const sel = SE.app.selected();
     const rel = sel && opts.focus ? related(sel) : null;
     const findings = opts.findings ? findingLevels() : new Map();
@@ -95,8 +93,7 @@ SE.diagram = (function () {
       const cls = `d-edge d-edge-${e.type}${hot ? ' hot' : ''}`;
       const g = s('g', { class: cls, opacity: on ? 1 : SE.config.dimOpacity, 'data-from': e.fromKey, 'data-to': e.toKey });
       g.append(s('path', { d: e.d, class: 'd-edge-hit' }));
-      g.append(s('path', { d: e.d, class: 'd-edge-line', 'marker-end': e.type === 'org' ? 'url(#dot)' : e.type === 'use' ? 'url(#arrowUse)' : 'url(#arrow)' }));
-      if (e.type === 'der' && e.label) g.append(s('text', { x: e.mid.x, y: e.mid.y - 4, class: 'd-verb', 'text-anchor': 'middle' }, e.label));
+      g.append(s('path', { d: e.d, class: 'd-edge-line', 'marker-end': e.type === 'org' ? 'url(#dot)' : 'url(#arrowUse)' }));
       (hot || (rel && on) ? gTop : gEdges).append(g);
     }
     vp.apply();
@@ -167,7 +164,7 @@ SE.diagram = (function () {
 
   /**
    * Fokus-Menge: Element, umhüllende (Vorfahren inkl. Kategorien), eingeschlossene (Nachfahren),
-   * direkt verknüpfte (Organisation, Sources einer Organisation, sourceRefs in beide Richtungen)
+   * direkt verknüpfte (Organisation, Sources einer Organisation, Elemente anderer Modelle im Band „Verwendung“)
    * – letztere jeweils samt ihren umhüllenden Kästchen, damit sie im Kontext sichtbar bleiben.
    */
   function related(key) {
@@ -187,12 +184,6 @@ SE.diagram = (function () {
     const coreSet = new Set(core);
     for (const x of M.state.entries.values()) {
       if (x.organisation && coreSet.has(x.organisation)) addWithAncestors(x);
-      for (const d of Array.isArray(x.obj[SR]) ? x.obj[SR] : []) {
-        const t = d && M.resolve(d.sourceElement);
-        if (!t) continue;
-        if (coreSet.has(x)) addWithAncestors(t);
-        if (coreSet.has(t)) addWithAncestors(x);
-      }
     }
     for (const x of core) if (x.organisation) addWithAncestors(x.organisation);
     for (const it of U.items()) if (it.targets.some(t => coreSet.has(M.entry(t.key)))) { out.add(it.key); out.add('model:' + it.file); }

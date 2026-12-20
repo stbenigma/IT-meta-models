@@ -13,9 +13,9 @@ Gespeichert wird ausschliesslich das JSON-Modell.
 
 | Bereich | Funktion |
 |---|---|
-| Kopfzeile | Modellmenü (Öffnen, Ordner öffnen, Speichern, Speichern unter, Neues Modell, Beispiel laden, Modell-Eigenschaften, ggf. „derivations → sourceRefs umbenennen“, Ordner für Verweise wählen/neu einlesen), Rückgängig/Wiederholen, Status „ungespeicherte Änderungen“ |
+| Kopfzeile | Modellmenü (Öffnen, Ordner öffnen, Speichern, Speichern unter, Neues Modell, Beispiel laden, Modell-Eigenschaften, ggf. „sourceRefs entfernen“, Ordner für Verweise wählen/neu einlesen), Rückgängig/Wiederholen, Status „ungespeicherte Änderungen“ |
 | Links | Suche über alle Typen; Reiter **Kategorien / Organisationen / Sources** als Baum (parent-Hierarchie) mit Suche nach Name oder elementId; Reiter **Befunde** (Fehler, Warnungen, Hinweise). Klick → Element wird gewählt und im Diagramm mittig gezeigt. |
-| Mitte | Diagramm. Ziehen = verschieben, Mausrad = zoomen, Klick = auswählen, Esc = Auswahl aufheben, `f` = gewähltes Element zentrieren. Schalter: Fokus, Quellen-Verweise, Befunde markieren, Einpassen, Ordner „Verweise auflösen …“. |
+| Mitte | Diagramm. Ziehen = verschieben, Mausrad = zoomen, Klick = auswählen, Esc = Auswahl aufheben, `f` = gewähltes Element zentrieren. Schalter: Fokus, Befunde markieren, Einpassen, Ordner „Verweise auflösen …“. |
 | Rechts | Eigenschaften des gewählten Elements bzw. – ohne Auswahl – des Modells. Übernahme beim Verlassen des Feldes (ein Undo-Schritt je Feld). |
 
 Tastatur: `Ctrl/Cmd+O` öffnen, `Ctrl/Cmd+S` speichern, `Ctrl/Cmd+Shift+S` speichern unter, `Ctrl/Cmd+Z` / `Ctrl/Cmd+Shift+Z` rückgängig/wiederholen, `Entf` löschen.
@@ -35,12 +35,13 @@ Ausgabe: 2 Leerzeichen Einrückung, abschliessender Zeilenumbruch, Reihenfolge d
 - **Organisationen** (Kästchen mit türkisem Rand links) und **Sources** (Kästchen) sind ebenfalls hierarchisch:
   Unterelemente (`parent`) liegen im Kästchen des übergeordneten Elements.
 - **Source → Organisation** (`organisation`): Linie von der Oberkante der Source zur Unterkante der Organisation.
-- **Quellen-Verweise** (`sourceRefs`, optional): gestrichelter orangefarbener Pfeil von `sourceElement` zum Element, beschriftet mit `derivationType`.
+- **Keine `sourceRefs`:** In einem SourceModel tragen weder Sources noch Organisationen, Kategorien oder das Modell selbst
+  `sourceRefs` (Sources-schema: `"sourceRefs": false`). Quellen sind das *Ziel* von `sourceRefs` anderer Modelle (Band „Verwendung“).
 - Eine Kategorie, die sowohl Organisationen als auch Sources enthält, erscheint **in beiden Bändern** (gleicher Name).
   Anders ist „Sources unterhalb der Organisationen“ bei Kategorien mit gemischtem Inhalt nicht einzuhalten.
   Leere Kategorien stehen im Source-Band.
 - **Fokus:** Ist ein Element gewählt, bleiben voll sichtbar: das Element, alle umhüllenden Kästchen (Vorfahren inkl. Kategorien),
-  alle eingeschlossenen (Nachfahren), alle direkt verknüpften Elemente (Organisation ↔ Sources, sourceRefs in beide Richtungen)
+  alle eingeschlossenen (Nachfahren), alle direkt verknüpften Elemente (Organisation ↔ Sources, Elemente im Band „Verwendung“)
   samt deren umhüllenden Kästchen. Alles andere wird abgeblendet.
 - **Layout:** deterministisch, Reihenfolge = Reihenfolge in der Datei. Je Container zeilenweises Packen mit einstellbarem
   Seitenverhältnis (`config.js → layout.aspectOrg / aspectSrc`). Organisationen werden bevorzugt nebeneinander gelegt,
@@ -68,8 +69,7 @@ referenzierten Sources samt `derivationType`. Linie: Source → Element (blau).
     die übrigen Dateien werden ausgewertet. In Chrome/Edge bleibt „Speichern“ dabei direkt in die Datei möglich.
   - **Verweise auflösen …** (Werkzeugleiste, oder Menü → Ordner wählen …) bei bereits geöffneter Datei. In Chrome/Edge
     startet der Dialog im Ordner der Datei, **↻** liest den Ordner ohne erneuten Dialog neu ein. Derselbe Ordner dient
-    auch dazu, Verweise dieser Datei in andere Modelle aufzulösen und in der Auswahl für `sourceRefs` die Sources anderer
-    Modelle anzubieten.
+    auch dazu, Verweise dieser Datei in andere Modelle aufzulösen.
   - Firefox/Safari: Ordnerauswahl über `<input webkitdirectory>`. Neu einlesen heisst dort: Ordner erneut wählen.
 - Das Band wird nicht gespeichert. Elemente daraus lassen sich auswählen und anzeigen (nur lesen), Fokus funktioniert in
   beide Richtungen.
@@ -82,10 +82,11 @@ referenzierten Sources samt `derivationType`. Linie: Source → Element (blau).
    alle Urteile stimmen überein.
 2. **Semantik** (wie `metamodel-spec/validation/validate_semantics.py`, soweit in einer Datei prüfbar):
    elementId je Liste eindeutig (Fehler), lokale Verweise auflösbar (Fehler; externe Verweise: ohne Ordner Hinweis,
-   mit Ordner Warnung, wenn Datei/Element fehlt), Zyklen über `parent` (Fehler) bzw. über `sourceRefs` (Warnung),
-   doppelte Verweise in `sourceRefs` (Warnung), `name` je Liste und Elternteil eindeutig (Warnung), `$id` = Dateiname (Warnung),
+   mit Ordner Warnung, wenn Datei/Element fehlt), Zyklen über `parent` (Fehler),
+   `name` je Liste und Elternteil eindeutig (Warnung), `$id` = Dateiname (Warnung),
    Verweise anderer Modelle im Ordner auf Sources, die es hier nicht gibt (Warnung).
-   Noch `derivations` statt `sourceRefs` (alter Name): Schemafehler plus Hinweis; Menü bzw. Inspector bieten das Umbenennen an.
+   Noch `sourceRefs` (oder der alte Name `derivations`) an Modell/Elementen: Schemafehler plus Hinweis; der Inspector zeigt sie
+   unter „Weitere Eigenschaften“ (einzeln löschbar), Menü → „sourceRefs entfernen“ bereinigt alle in einem Undo-Schritt.
 
 Fehlerhafte Dateien werden trotzdem geladen und angezeigt (Zyklen werden aufgebrochen, unauflösbare Verweise ignoriert).
 
@@ -96,11 +97,9 @@ Fehlerhafte Dateien werden trotzdem geladen und angezeigt (Zyklen werden aufgebr
 - **Einordnung:** `category` und `parent` schliessen sich gemäss Schema aus (`not: required [category, parent]`);
   der Inspector bietet deshalb einen Umschalter „Kategorie | Übergeordnete …“.
 - **Löschen:** Unterelemente rücken eine Ebene hoch (erhalten `parent` bzw. `category` des gelöschten Elements),
-  `organisation`-Verweise auf eine gelöschte Organisation werden entfernt, `sourceRefs`-Einträge auf das gelöschte Element gelöscht.
+  `organisation`-Verweise auf eine gelöschte Organisation werden entfernt.
   Die Bestätigung nennt die Anzahl betroffener Verweise. Rückgängig ist möglich.
-- **Quellen (`sourceRefs`):** `derivationType` als Auswahl aus dem Schema-enum (`defines`, `restricts`, `explains`,
-  `supplements`); `sourceElement` per Auswahl Modell → Elementtyp → Element: dieses Modell (alle Listen) und – nach dem
-  Einlesen des Ordners – die Sources der anderen Modelle. Von Hand eingeben geht weiterhin.
+- **Kein Abschnitt „Quellen (`sourceRefs`)“:** im SourceModel nicht vorgesehen (siehe oben).
 - **Unbekannte Eigenschaften** (nicht im Schema) werden angezeigt, als Befund gemeldet und unverändert gespeichert – nie stillschweigend entfernt.
 - **additionalProps:** je Zeile ein Schlüssel; Werte, die als JSON lesbar sind (Zahl, true/false, null, `[…]`, `{…}`), werden als JSON gespeichert, sonst als Text.
 

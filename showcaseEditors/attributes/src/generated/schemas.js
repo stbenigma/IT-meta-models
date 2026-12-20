@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.AE = window.AE || {};
 AE.build = {
- "date": "2026-12-20T15:56:36",
+ "date": "2026-12-20T20:19:56",
  "schemas": {
   "InformationModel-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -493,7 +493,7 @@ AE.schemas = {
      },
      "sourceRefs": {
       "type": "array",
-      "description": "List of semantic links to sources, explaining, defining, restricting this element",
+      "description": "List of semantic links to sources, explaining, defining, restricting this element. Not allowed on the elements of a source model (SourceModel).",
       "items": {
        "$ref": "#/$defs/SourceRef"
       }
@@ -1508,7 +1508,7 @@ AE.schemas = {
 AE.example = {
  "fileName": "Verlag-Beispiel-aus-dem-Whitepaper.json",
  "data": {
-  "$id": "Verlag-Beispiel-aus-dem-Whitepaper.json",
+  "$id": "Verlag-Beispiel-aus-dem-Whitepaper-neue-Diagramme.json",
   "$schema": "../../json-schemas/InformationModel-schema.json",
   "description": "Miniwelt eines Buchverlags: wer Manuskripte schreibt und lektoriert, wie daraus Buch-Editionen und Auflagen entstehen und wer sie kauft. Prozesse, Darstellung und Datenbankanbindung gehören nicht dazu.",
   "name": "Verlag – Beispiel aus dem Whitepaper",
@@ -1596,7 +1596,8 @@ AE.example = {
       "derivationType": "explains",
       "sourceElement": "testsources.json#/Sources/ISO-3166-1"
      }
-    ]
+    ],
+    "category": "#/Categories/c_8imcmss"
    },
    {
     "elementId": "E2",
@@ -1613,7 +1614,8 @@ AE.example = {
        "#/Relations/R1"
       ]
      }
-    ]
+    ],
+    "category": "#/Categories/c_8imcmss"
    },
    {
     "elementId": "E3",
@@ -1630,7 +1632,8 @@ AE.example = {
        "#/Attributes/A10"
       ]
      }
-    ]
+    ],
+    "category": "#/Categories/c_wdtqe0p"
    },
    {
     "elementId": "E4",
@@ -1654,7 +1657,8 @@ AE.example = {
        "#/Attributes/A11"
       ]
      }
-    ]
+    ],
+    "category": "#/Categories/c_wdtqe0p"
    },
    {
     "elementId": "E5",
@@ -1672,7 +1676,8 @@ AE.example = {
        "#/Attributes/A16"
       ]
      }
-    ]
+    ],
+    "category": "#/Categories/c_wdtqe0p"
    },
    {
     "elementId": "E6",
@@ -1689,7 +1694,8 @@ AE.example = {
        "#/Attributes/A21"
       ]
      }
-    ]
+    ],
+    "category": "#/Categories/c_wdtqe0p"
    },
    {
     "elementId": "E7",
@@ -2076,9 +2082,45 @@ AE.example = {
     },
     "bwd": {
      "entity": "#/Entities/E4",
-     "assocText": null,
+     "assocText": "??",
      "cardinality": "M",
      "mandatory": false
+    }
+   },
+   {
+    "elementId": "R8",
+    "fwd": {
+     "entity": "#/Entities/E8",
+     "assocText": "ist ein(e)",
+     "cardinality": "1",
+     "mandatory": true,
+     "inherits": true
+    },
+    "bwd": {
+     "entity": "#/Entities/E7",
+     "assocText": "kann sein",
+     "cardinality": "1",
+     "mandatory": true,
+     "arcNumber": 1,
+     "inboxArc": true
+    }
+   },
+   {
+    "elementId": "R9",
+    "fwd": {
+     "entity": "#/Entities/E9",
+     "assocText": "ist ein(e)",
+     "cardinality": "1",
+     "mandatory": true,
+     "inherits": true
+    },
+    "bwd": {
+     "entity": "#/Entities/E7",
+     "assocText": "kann sein",
+     "cardinality": "1",
+     "mandatory": true,
+     "arcNumber": 1,
+     "inboxArc": true
     }
    }
   ],
@@ -2225,240 +2267,362 @@ AE.example = {
      "attributes": "all",
      "examples": false
     },
+    "diagramType": "Information model",
     "nodes": [
      {
-      "ref": "#/Entities/E1",
-      "x": 60,
-      "y": 60,
-      "w": 198,
-      "h": 122,
-      "category": "c_8imcmss"
-     },
-     {
-      "ref": "#/Entities/E2",
-      "x": 460,
-      "y": 60,
-      "w": 198,
-      "h": 122,
-      "category": "c_8imcmss"
-     },
-     {
-      "ref": "#/Entities/E3",
-      "x": 444,
-      "y": -159,
-      "w": 198,
-      "h": 84,
-      "category": "c_wdtqe0p"
-     },
-     {
-      "ref": "#/Entities/E4",
-      "x": 60,
-      "y": 443,
-      "w": 198,
-      "h": 122,
-      "category": "c_wdtqe0p"
-     },
-     {
-      "ref": "#/Entities/E5",
-      "x": 460,
-      "y": 420,
-      "w": 198,
-      "h": 160,
-      "category": "c_wdtqe0p"
-     },
-     {
-      "ref": "#/Entities/E6",
-      "x": 904,
-      "y": 646,
-      "w": 198,
-      "h": 103,
-      "category": "c_wdtqe0p"
-     },
-     {
-      "ref": "#/Entities/E7",
-      "x": 341,
-      "y": 767,
-      "w": 451,
-      "h": 192
-     },
-     {
-      "ref": "#/Entities/E8",
-      "x": 364,
-      "y": 861,
-      "w": 198,
-      "h": 84,
-      "nested": {
-       "x": 9,
-       "y": 0
+      "elementRef": "#/Entities/E1",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 60,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
       }
      },
      {
-      "ref": "#/Entities/E9",
-      "x": 580,
-      "y": 861,
-      "w": 198,
-      "h": 84,
-      "nested": {
-       "x": 225,
-       "y": 0
+      "elementRef": "#/Entities/E2",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 460,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E3",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 444,
+       "y": -159
+      },
+      "size": {
+       "w": 198,
+       "h": 84
+      }
+     },
+     {
+      "elementRef": "#/Entities/E4",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": -76,
+       "y": 416
+      },
+      "size": {
+       "w": 198,
+       "h": 141
+      }
+     },
+     {
+      "elementRef": "#/Entities/E5",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 460,
+       "y": 420
+      },
+      "size": {
+       "w": 198,
+       "h": 179
+      }
+     },
+     {
+      "elementRef": "#/Entities/E6",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 904,
+       "y": 646
+      },
+      "size": {
+       "w": 198,
+       "h": 103
+      }
+     },
+     {
+      "elementRef": "#/Entities/E7",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 341,
+       "y": 767
+      },
+      "size": {
+       "w": 451,
+       "h": 192
+      }
+     },
+     {
+      "elementRef": "#/Entities/E8",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 23,
+       "y": 94
+      },
+      "size": {
+       "w": 198,
+       "h": 84
+      }
+     },
+     {
+      "elementRef": "#/Entities/E9",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 239,
+       "y": 94
+      },
+      "size": {
+       "w": 198,
+       "h": 84
       }
      }
     ],
     "edges": [
      {
-      "ref": "#/Relations/R1",
-      "anchorFwd": {
-       "side": "E",
-       "pos": 50,
-       "auto": true
-      },
-      "anchorBwd": {
-       "side": "W",
-       "pos": 50,
-       "auto": true
-      },
-      "labelFwd": {
-       "x": 278,
-       "y": 113
-      },
-      "labelBwd": {
-       "x": 440,
-       "y": 137
-      }
-     },
-     {
-      "ref": "#/Relations/R2",
-      "anchorFwd": {
-       "side": "S",
-       "pos": 51.4,
-       "auto": true
-      },
-      "anchorBwd": {
-       "side": "N",
-       "pos": 47.9,
-       "auto": true
-      },
-      "labelFwd": {
-       "x": 557,
-       "y": -42
-      },
-      "labelBwd": {
-       "x": 632,
-       "y": 41
-      }
-     },
-     {
-      "ref": "#/Relations/R3",
-      "anchorFwd": {
-       "side": "N",
-       "pos": 50,
-       "auto": true
-      },
-      "anchorBwd": {
-       "side": "S",
-       "pos": 50,
-       "auto": true
-      },
-      "labelFwd": {
-       "x": 569,
-       "y": 396
-      },
-      "labelBwd": {
-       "x": 549,
-       "y": 215
-      }
-     },
-     {
-      "ref": "#/Relations/R4",
-      "anchorFwd": {
-       "side": "E",
-       "pos": 49.2,
-       "auto": true
-      },
-      "anchorBwd": {
-       "side": "W",
-       "pos": 50.6,
-       "auto": true
-      },
-      "labelFwd": {
-       "x": 278,
-       "y": 495
-      },
-      "labelBwd": {
-       "x": 440,
-       "y": 517
-      }
-     },
-     {
-      "ref": "#/Relations/R5",
-      "route": "ortho",
-      "bends": [
-       {
-        "x": 971.426,
-        "y": 501
+      "elementRef": "#/Relations/R1",
+      "startPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 50,
+        "auto": true
        },
-       {
-        "x": 776,
-        "y": 501
-       },
-       {
-        "x": 776,
-        "y": 500
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 278,
+        "y": 113
        }
-      ],
-      "anchorFwd": {
-       "side": "N",
-       "pos": 48.7
       },
-      "anchorBwd": {
-       "side": "E",
-       "pos": 50,
-       "auto": true
-      },
-      "labelFwd": {
-       "x": 1010,
-       "y": 622
-      },
-      "labelBwd": {
-       "x": 790,
-       "y": 505
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 440,
+        "y": 137
+       }
       }
      },
      {
-      "ref": "#/Relations/R6",
-      "anchorFwd": {
-       "side": "N",
-       "pos": 49.6,
-       "auto": true
+      "elementRef": "#/Relations/R2",
+      "startPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 51.4,
+        "auto": true
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 557,
+        "y": -42
+       }
       },
-      "anchorBwd": {
-       "side": "S",
-       "pos": 50.8,
-       "auto": true
-      },
-      "labelFwd": {
-       "x": 574,
-       "y": 743
-      },
-      "labelBwd": {
-       "x": 551,
-       "y": 613
+      "endPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 47.9,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 632,
+        "y": 41
+       }
       }
      },
      {
-      "ref": "#/Relations/R7",
-      "anchorFwd": {
-       "side": "S",
-       "pos": 53.6,
-       "auto": true
+      "elementRef": "#/Relations/R3",
+      "startPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 569,
+        "y": 396
+       }
       },
-      "anchorBwd": {
-       "side": "N",
-       "pos": 69.2
+      "endPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 549,
+        "y": 215
+       }
+      }
+     },
+     {
+      "elementRef": "#/Relations/R4",
+      "startPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 86.8
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 106,
+        "y": 581
+       }
       },
-      "labelFwd": {
-       "x": 179,
-       "y": 215
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 430,
+        "y": 501
+       }
+      },
+      "route": [
+       {
+        "point": {
+         "x": 70,
+         "y": 678
+        },
+        "lineType": "dashed"
+       },
+       {
+        "point": {
+         "x": 440,
+         "y": 678
+        },
+        "lineType": "solid"
+       },
+       {
+        "point": {
+         "x": 440,
+         "y": 510
+        },
+        "lineType": "solid"
+       }
+      ]
+     },
+     {
+      "elementRef": "#/Relations/R5",
+      "startPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 48.7
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 1010,
+        "y": 622
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 790,
+        "y": 506
+       }
+      },
+      "route": [
+       {
+        "point": {
+         "x": 971.426,
+         "y": 501
+        },
+        "lineType": "solid"
+       },
+       {
+        "point": {
+         "x": 776,
+         "y": 501
+        },
+        "lineType": "dashed"
+       },
+       {
+        "point": {
+         "x": 776,
+         "y": 500
+        },
+        "lineType": "dashed"
+       }
+      ]
+     },
+     {
+      "elementRef": "#/Relations/R6",
+      "startPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 49.6,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 573,
+        "y": 743
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 50.8,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 551,
+        "y": 613
+       }
+      }
+     },
+     {
+      "elementRef": "#/Relations/R7",
+      "startPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 39.8,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 142,
+        "y": 215
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 69.2
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 57,
+        "y": 393
+       }
       }
      }
     ]
@@ -2471,140 +2635,718 @@ AE.example = {
      "attributes": "all",
      "examples": false
     },
+    "diagramType": "Information model",
     "nodes": [
      {
-      "ref": "#/Entities/E1",
-      "x": 98,
-      "y": 242,
-      "w": 198,
-      "h": 122
+      "elementRef": "#/Entities/E1",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 98,
+       "y": 242
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
      },
      {
-      "ref": "#/Entities/E2",
-      "x": 446,
-      "y": 20,
-      "w": 198,
-      "h": 122
+      "elementRef": "#/Entities/E2",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 446,
+       "y": 20
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
      },
      {
-      "ref": "#/Entities/E4",
-      "x": 97,
-      "y": 449,
-      "w": 198,
-      "h": 122
+      "elementRef": "#/Entities/E4",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 97,
+       "y": 449
+      },
+      "size": {
+       "w": 198,
+       "h": 141
+      }
      },
      {
-      "ref": "#/Entities/E5",
-      "x": 572,
-      "y": 432,
-      "w": 198,
-      "h": 160
+      "elementRef": "#/Entities/E5",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 572,
+       "y": 432
+      },
+      "size": {
+       "w": 198,
+       "h": 179
+      }
      },
      {
-      "ref": "#/Entities/E6",
-      "x": 575,
-      "y": 656,
-      "w": 198,
-      "h": 103
+      "elementRef": "#/Entities/E6",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 575,
+       "y": 656
+      },
+      "size": {
+       "w": 198,
+       "h": 103
+      }
      }
     ],
     "edges": [
      {
-      "ref": "#/Relations/R1",
-      "route": "ortho",
-      "anchorFwd": {
-       "side": "E",
-       "pos": 50,
-       "auto": true
+      "elementRef": "#/Relations/R1",
+      "startPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 11.7,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 316,
+        "y": 295
+       }
       },
-      "anchorBwd": {
-       "side": "S",
-       "pos": 46.4
-      },
-      "labelFwd": {
-       "x": 316,
-       "y": 295
-      },
-      "labelBwd": {
-       "x": 538,
-       "y": 178
+      "endPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 46.4
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 538,
+        "y": 178
+       }
       }
      },
      {
-      "ref": "#/Relations/R3",
-      "anchorFwd": {
-       "side": "N",
-       "pos": 24.3
+      "elementRef": "#/Relations/R3",
+      "startPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 24.3
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 630,
+        "y": 408
+       }
       },
-      "anchorBwd": {
-       "side": "S",
-       "pos": 88.3
-      },
-      "labelFwd": {
-       "x": 630,
-       "y": 408
-      },
-      "labelBwd": {
-       "x": 611,
-       "y": 175
+      "endPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 88.3
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 611,
+        "y": 175
+       }
       }
      },
      {
-      "ref": "#/Relations/R4",
-      "anchorFwd": {
-       "side": "E",
-       "pos": 50.3,
-       "auto": true
+      "elementRef": "#/Relations/R4",
+      "startPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 50.3,
+        "auto": true
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 315,
+        "y": 503
+       }
       },
-      "anchorBwd": {
-       "side": "W",
-       "pos": 49.7,
-       "auto": true
-      },
-      "labelFwd": {
-       "x": 315,
-       "y": 503
-      },
-      "labelBwd": {
-       "x": 552,
-       "y": 527
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 49.7,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 552,
+        "y": 527
+       }
       }
      },
      {
-      "ref": "#/Relations/R5",
-      "anchorFwd": {
-       "side": "N",
-       "pos": 49.8,
-       "auto": true
+      "elementRef": "#/Relations/R5",
+      "startPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 49.8,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 683,
+        "y": 632
+       }
       },
-      "anchorBwd": {
-       "side": "S",
-       "pos": 51
-      },
-      "labelFwd": {
-       "x": 683,
-       "y": 632
-      },
-      "labelBwd": {
-       "x": 663,
-       "y": 625
+      "endPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 51
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 663,
+        "y": 625
+       }
       }
      },
      {
-      "ref": "#/Relations/R7",
-      "anchorFwd": {
-       "side": "S",
-       "pos": 49.9,
-       "auto": true
+      "elementRef": "#/Relations/R7",
+      "startPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 49.9,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 207,
+        "y": 397
+       }
       },
-      "anchorBwd": {
-       "side": "N",
-       "pos": 50.1,
-       "auto": true
+      "endPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 50.1,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 186,
+        "y": 425
+       }
+      }
+     }
+    ]
+   },
+   {
+    "elementId": "D4",
+    "name": "Ausschnitt um Privatkunde",
+    "diagramType": "Information model",
+    "scope": "selection",
+    "view": {
+     "attributes": "all",
+     "examples": false
+    },
+    "nodes": [
+     {
+      "elementRef": "#/Entities/E8",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 23,
+       "y": 94
       },
-      "labelFwd": {
-       "x": 207,
-       "y": 397
+      "size": {
+       "w": 198,
+       "h": 84
+      }
+     },
+     {
+      "elementRef": "#/Entities/E7",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 341,
+       "y": 767
+      },
+      "size": {
+       "w": 235,
+       "h": 192
+      }
+     }
+    ]
+   },
+   {
+    "elementId": "D5",
+    "name": "Ausschnitt um Autor",
+    "diagramType": "Information model",
+    "scope": "selection",
+    "view": {
+     "attributes": "all",
+     "examples": false
+    },
+    "nodes": [
+     {
+      "elementRef": "#/Entities/E1",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 60,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E2",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 460,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E4",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": -76,
+       "y": 416
+      },
+      "size": {
+       "w": 198,
+       "h": 141
+      }
+     }
+    ],
+    "edges": [
+     {
+      "elementRef": "#/Relations/R1",
+      "startPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 278,
+        "y": 113
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 440,
+        "y": 137
+       }
+      }
+     },
+     {
+      "elementRef": "#/Relations/R7",
+      "startPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 38.5,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 139,
+        "y": 213
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 63.2,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 46,
+        "y": 394
+       }
+      }
+     }
+    ]
+   },
+   {
+    "elementId": "D6",
+    "name": "Ausschnitt um Autor",
+    "diagramType": "Information model",
+    "scope": "selection",
+    "view": {
+     "attributes": "all",
+     "examples": false
+    },
+    "nodes": [
+     {
+      "elementRef": "#/Entities/E1",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 60,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E2",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 460,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E4",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": -76,
+       "y": 416
+      },
+      "size": {
+       "w": 198,
+       "h": 141
+      }
+     }
+    ],
+    "edges": [
+     {
+      "elementRef": "#/Relations/R1",
+      "startPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 278,
+        "y": 113
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 440,
+        "y": 137
+       }
+      }
+     },
+     {
+      "elementRef": "#/Relations/R7",
+      "startPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 38.5,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 139,
+        "y": 213
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 63.2,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 46,
+        "y": 394
+       }
+      }
+     }
+    ]
+   },
+   {
+    "elementId": "D7",
+    "name": "Ausschnitt um Autor",
+    "diagramType": "Information model",
+    "scope": "selection",
+    "view": {
+     "attributes": "all",
+     "examples": false
+    },
+    "nodes": [
+     {
+      "elementRef": "#/Entities/E1",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 60,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E2",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 460,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E4",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": -76,
+       "y": 416
+      },
+      "size": {
+       "w": 198,
+       "h": 141
+      }
+     }
+    ],
+    "edges": [
+     {
+      "elementRef": "#/Relations/R1",
+      "startPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 278,
+        "y": 113
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 440,
+        "y": 137
+       }
+      }
+     },
+     {
+      "elementRef": "#/Relations/R7",
+      "startPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 38.5,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 139,
+        "y": 213
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 63.2,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 46,
+        "y": 394
+       }
+      }
+     }
+    ]
+   },
+   {
+    "elementId": "D8",
+    "name": "Ausschnitt um Manuskript",
+    "diagramType": "Information model",
+    "scope": "selection",
+    "view": {
+     "attributes": "all",
+     "examples": false
+    },
+    "nodes": [
+     {
+      "elementRef": "#/Entities/E2",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 460,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E1",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 60,
+       "y": 60
+      },
+      "size": {
+       "w": 198,
+       "h": 122
+      }
+     },
+     {
+      "elementRef": "#/Entities/E3",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 60,
+       "y": 252
+      },
+      "size": {
+       "w": 198,
+       "h": 84
+      }
+     },
+     {
+      "elementRef": "#/Entities/E5",
+      "nodeType": "rounded rectangle",
+      "position": {
+       "x": 338,
+       "y": 252
+      },
+      "size": {
+       "w": 198,
+       "h": 179
+      }
+     }
+    ],
+    "edges": [
+     {
+      "elementRef": "#/Relations/R1",
+      "startPoint": {
+       "anchor": {
+        "side": "E",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 278,
+        "y": 113
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 50,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 440,
+        "y": 137
+       }
+      }
+     },
+     {
+      "elementRef": "#/Relations/R2",
+      "startPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 99,
+        "auto": true
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 274,
+        "y": 236
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "W",
+        "pos": 85.1,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 442,
+        "y": 188
+       }
+      }
+     },
+     {
+      "elementRef": "#/Relations/R3",
+      "startPoint": {
+       "anchor": {
+        "side": "N",
+        "pos": 75,
+        "auto": true
+       },
+       "lineEndType": "crow's foot",
+       "lineType": "solid",
+       "labelPos": {
+        "x": 506,
+        "y": 231
+       }
+      },
+      "endPoint": {
+       "anchor": {
+        "side": "S",
+        "pos": 33,
+        "auto": true
+       },
+       "lineEndType": "none",
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 506,
+        "y": 212
+       }
       }
      }
     ]

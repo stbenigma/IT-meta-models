@@ -313,15 +313,15 @@ FY.forms = (function () {
     /**
      * Gemeinsamer Schluss jedes Element-Formulars: Version, Status, Beschreibung, Tags, Notizen, Quellen-Verweise,
      * additionalProps und nicht vorgesehene Eigenschaften (known: Set der bekannten Eigenschaften; unknownNote(keys) →
-     * Zusatzhinweis oder null).
+     * Zusatzhinweis oder null; opt.sourceRefs === false: ohne Abschnitt Quellen-Verweise, z. B. im SourceModel).
      */
-    function metaTail(e, wrap, known, unknownNote) {
+    function metaTail(e, wrap, known, unknownNote, opt) {
       const o = e.obj;
       wrap.append(h('div', { class: 'ed-grid2' }, fld('Version', input(e.key, 'version', typeof o.version === 'string' ? o.version : undefined)), fld('Status', statusSelect(e.key, o.status))));
       wrap.append(fld('Beschreibung', textarea('description', o.description, v => M.setProp(e.key, 'description', v))));
       wrap.append(fld('Tags', tagInput(e.key, 'tags', o.tags)));
       wrap.append(section('notes', 'Notizen', (o.notes || []).length, notesEditor(e.key, o.notes)));
-      wrap.append(section(SR, 'Quellen (sourceRefs)', (Array.isArray(o[SR]) ? o[SR] : []).length, sourceRefsEditor(e)));
+      if (!opt || opt.sourceRefs !== false) wrap.append(section(SR, 'Quellen (sourceRefs)', (Array.isArray(o[SR]) ? o[SR] : []).length, sourceRefsEditor(e)));
       wrap.append(section('additionalProps', 'Zusätzliche Eigenschaften', countProps(o.additionalProps), additionalPropsEditor(e.key, o.additionalProps)));
       const unknown = Object.keys(o).filter(k => !known.has(k));
       if (unknown.length) {

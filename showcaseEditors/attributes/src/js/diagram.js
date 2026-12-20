@@ -8,6 +8,7 @@
  * Hervorhebung (Schalter „Abhängigkeiten“): Ist ein Attribut gewählt, werden markiert: die anderen Elemente seiner
  * Schlüssel, die Attribute, aus denen es berechnet wird, und die, die aus ihm berechnet werden; die Schlüsselzeilen,
  * die es enthalten.
+ * Schalter „Domäne/Quellen“: Domäne und Sources des gewählten Attributs als verknüpfte Kästchen (links.js).
  */
 window.AE = window.AE || {};
 
@@ -17,7 +18,7 @@ AE.diagram = (function () {
   const F = AE.config.fonts;
   const { h, s, clear } = FY.util;
 
-  const opts = { deps: true, findings: true };
+  const opts = { deps: true, links: true, findings: true };
   let vp, lay = null, fittedFor = undefined;
   const D = FY.diagramkit.create({ model: M, config: AE.config, app: () => AE.app, ext: () => AE.ext, io: () => AE.io, example: () => AE.example,
     vp: () => vp, render: () => render(), fit: () => fit(), localLabel: t => t.coll === 'Attributes' ? M.qualified(t) : M.short(t) });
@@ -28,11 +29,13 @@ AE.diagram = (function () {
       zoomMin: L.zoomMin, zoomMax: L.zoomMax,
       onSelect: key => AE.app.pick(key),
       onHover: () => null,
-      tooltip: key => tooltipContent(key),
+      tooltip: key => AE.links.isLink(key) ? AE.links.tooltip(key) : tooltipContent(key),
       hint: 'Ziehen: verschieben · Mausrad: zoomen · Klick auf Attribut: Details · Klick auf Entität: zeigen · Esc: zurück'
     });
     vp.defs.append(s('marker', { id: 'arrowGen', viewBox: '0 0 12 12', refX: 11, refY: 6, markerWidth: 12, markerHeight: 12, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' },
-      s('path', { d: 'M1,1 L11,6 L1,11 z', class: 'd-ah-gen' })));
+      s('path', { d: 'M1,1 L11,6 L1,11 z', class: 'd-ah-gen' })),
+    s('marker', { id: 'arrowLnk', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto', markerUnits: 'userSpaceOnUse' },
+      s('path', { d: 'M1,1 L9,5 L1,9 z', class: 'd-ah-lnk' })));
   }
 
   /* ---------------- Werkzeugleiste ---------------- */
@@ -42,6 +45,7 @@ AE.diagram = (function () {
     D.setTools(D.zoomRow(
       h('button', { class: 'btn btn-s ' + (ent ? 'btn-g' : 'btn-p'), title: 'Alle Entitäten mit ihren Attributen', onclick: () => AE.app.showEntity(null) }, 'Übersicht'),
       chk('Abhängigkeiten', 'deps', 'Schlüssel- und Berechnungs-Partner des gewählten Attributs hervorheben'),
+      chk('Domäne/Quellen', 'links', 'Domäne und Quellen (Sources) des gewählten Attributs als verknüpfte Kästchen zeigen'),
       chk('Befunde markieren', 'findings', 'Attribute mit Fehlern/Warnungen markieren')));
   }
 
@@ -57,22 +61,24 @@ AE.diagram = (function () {
     lay = AE.layout.build({ center });
     const sel = AE.app.selected();
     const rel = sel && opts.deps ? related(sel) : null;
+    const nLinks = sel && opts.links ? AE.links.add(lay, sel) : 0;
     const fl = opts.findings ? findingLevels() : new Map();
 
     const gEdges = s('g', { class: 'd-edges' }), gNodes = s('g', { class: 'd-nodes' });
     vp.world.append(gEdges, gNodes);
     if (lay.mode === 'overview' && !lay.nodes.length) gNodes.append(s('text', { x: L.margin, y: L.margin + 18, class: 'd-band' }, 'Keine Entitäten im Modell'));
     if (lay.mode === 'overview' && lay.nodes.length) gNodes.append(s('text', { x: L.margin, y: L.margin - 14, class: 'd-band' }, `Übersicht: ${M.list('Entities').length} Entitäten, ${M.list('Attributes').length} Attribute`));
-    for (const n of lay.nodes) gNodes.append(n.type === 'nb' ? nbEl(n) : boxEl(n, sel, rel, fl));
+    for (const n of lay.nodes) gNodes.append(n.type === 'nb' ? nbEl(n) : n.type === 'lnk' ? AE.links.nodeEl(n) : boxEl(n, sel, rel, fl));
     for (const e of lay.edges) {
       const g = s('g', { class: `d-edge d-edge-${e.type}`, 'data-from': e.toKey === lay.main.key ? e.fromKey : e.toKey });
-      g.append(s('path', { d: e.d, class: 'd-edge-hit' }), s('path', { d: e.d, class: 'd-edge-line', 'marker-end': e.type === 'gen' ? 'url(#arrowGen)' : null }));
+      g.append(s('path', { d: e.d, class: 'd-edge-hit' }), s('path', { d: e.d, class: 'd-edge-line', 'marker-end': e.type === 'gen' ? 'url(#arrowGen)' : e.type === 'lnk' ? 'url(#arrowLnk)' : null }));
       for (const lb of e.labels) if (lb.text) g.append(s('text', { x: lb.x, y: lb.y, class: lb.cls, 'text-anchor': lb.anchor }, lb.text));
       gEdges.append(g);
     }
     vp.apply();
     const fitKey = center || '';
     if (fittedFor !== fitKey) { fittedFor = fitKey; requestAnimationFrame(() => { if (lay.mode === 'entity') centerMain(); else fit(); }); }
+    else if (nLinks) requestAnimationFrame(() => AE.links.ensureVisible(vp, lay));
   }
 
   const entColor = x => { for (const c of M.catPath(x && x.category).reverse()) { const col = catColor(c); if (col) return col; } return null; };

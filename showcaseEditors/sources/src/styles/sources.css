@@ -10,7 +10,6 @@
 .lg-org { border: 1px solid var(--fyayc-ink); background: linear-gradient(90deg, var(--fyayc-teal) 0 4px, #fff 4px); }
 .lg-src { border: 1px solid var(--fyayc-ink); background: #fff; }
 .lg-line { height: 1px; background: var(--fyayc-ink); }
-.lg-der { height: 0; border-top: 1.5px dashed var(--fyayc-orange); }
 .lg-use { height: 0; border-top: 1.5px solid #6C8EBF; }
 
 /* Diagramm: Kategorien, Organisationen, Sources */
@@ -25,10 +24,8 @@
 .d-sep { stroke: var(--fyayc-surface-2); }
 .d-node.sel .d-box { stroke: var(--fyayc-teal); stroke-width: 2.5; stroke-dasharray: none; }
 
-/* Kanten: Quellen-Verweise (sourceRefs), Source → Organisation */
-.d-edge-der .d-edge-line { stroke: var(--fyayc-orange); stroke-dasharray: 5 3; stroke-width: 1.4; opacity: .9; }
+/* Kanten: Source → Organisation */
 .d-edge-org.hot .d-edge-line, .d-edge-org.hover .d-edge-line { stroke: var(--fyayc-teal-dark); }
-.d-arrowhead { fill: var(--fyayc-orange); }
 .d-dot { fill: var(--fyayc-ink); }
 
 /* Band „Verwendung“ */

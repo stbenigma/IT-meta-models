@@ -47,13 +47,7 @@
       "version": "Edition 2, 2023",
       "description": "Code for individual languages and language groups",
       "category": "#/Categories/ISO",
-      "externalReference": "https://www.iso.org/standard/74575.html",
-      "sourceRefs": [
-        {
-          "derivationType": "explains",
-          "sourceElement": "#/Sources/wiki-ISO-languages"
-        }
-      ]
+      "externalReference": "https://www.iso.org/standard/74575.html"
     },
     {
       "elementId": "Wikipedia",
@@ -80,13 +74,7 @@
       "name": "Astronomische Einheiten",
       "category": "#/Categories/Standards",
       "description":"The astronomical system of units, formerly called the IAU (1976) System of Astronomical Constants, is a system of measurement developed for use in astronomy. It was adopted by the International Astronomical Union (IAU) in 1976 via Resolution No. 1, and has been significantly updated in 1994 and 2009.",
-      "externalReference": "https://en.wikipedia.org/wiki/Astronomical_system_of_units",
-      "sourceRefs": [
-        {
-          "derivationType": "explains",
-          "sourceElement": "#/Sources/Wikipedia"
-        }
-      ]
+      "externalReference": "https://en.wikipedia.org/wiki/Astronomical_system_of_units"
     }
 
   ]

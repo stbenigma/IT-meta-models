@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.SE = window.SE || {};
 SE.build = {
- "date": "2026-12-20T15:56:29",
+ "date": "2026-12-20T20:02:43",
  "schemas": {
   "Sources-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -36,7 +36,10 @@ SE.schemas = {
       "description": "Cagegories to group sources",
       "type": "array",
       "items": {
-       "$ref": "Category-schema.json"
+       "$ref": "Category-schema.json",
+       "properties": {
+        "sourceRefs": false
+       }
       }
      },
      "Sources": {
@@ -52,7 +55,8 @@ SE.schemas = {
       "items": {
        "$ref": "#/$defs/Organisation"
       }
-     }
+     },
+     "sourceRefs": false
     },
     "required": [
      "Sources",
@@ -91,7 +95,8 @@ SE.schemas = {
        "parent": {
         "description": "elementId of a parent source, e.g. for chapters",
         "$ref": "#/$defs/SourceRef"
-       }
+       },
+       "sourceRefs": false
       },
       "not": {
        "required": [
@@ -128,7 +133,8 @@ SE.schemas = {
        "parent": {
         "description": "elementId of a parent organisation",
         "$ref": "#/$defs/OrganisationRef"
-       }
+       },
+       "sourceRefs": false
       },
       "not": {
        "required": [
@@ -231,7 +237,7 @@ SE.schemas = {
      },
      "sourceRefs": {
       "type": "array",
-      "description": "List of semantic links to sources, explaining, defining, restricting this element",
+      "description": "List of semantic links to sources, explaining, defining, restricting this element. Not allowed on the elements of a source model (SourceModel).",
       "items": {
        "$ref": "#/$defs/SourceRef"
       }
@@ -492,7 +498,7 @@ SE.example = {
   "$schema": "../../json-schemas/Sources-schema.json",
   "elementId": "TestSources",
   "name": "Testquellen Produktdaten und Handel",
-  "description": "Beispiel eines SourceModel: externe Standards, Gesetze und Leitfäden, auf die sich Modellelemente über sourceRefs beziehen können.",
+  "description": "Beispiel eines SourceModel: externe Standards, Gesetze und Leitfäden, auf die sich Elemente anderer Modelle über sourceRefs beziehen können.",
   "modelType": "SourceModel",
   "version": "0.1",
   "status": "working",
@@ -582,12 +588,6 @@ SE.example = {
     "description": "Online-Werkzeug zur Berechnung der GTIN-Prüfziffer, erläutert den Algorithmus aus den General Specifications.",
     "category": "#/Categories/CAT-STD-GS1",
     "externalReference": "https://www.gs1.org/services/check-digit-calculator",
-    "sourceRefs": [
-     {
-      "derivationType": "explains",
-      "sourceElement": "#/Sources/GS1-GenSpecs"
-     }
-    ],
     "organisation": "#/Organisations/ORG-GS1"
    },
    {
@@ -605,12 +605,6 @@ SE.example = {
     "description": "Interne Gestaltungsrichtlinien; restringiert die Darstellung von Codes aus ISO 3166-1.",
     "category": "#/Categories/CAT-INT",
     "externalReference": "file:///Shared/Guidelines/UIX-guidelines.pdf",
-    "sourceRefs": [
-     {
-      "derivationType": "restricts",
-      "sourceElement": "#/Sources/ISO-3166-1"
-     }
-    ],
     "additionalProps": [
      {
       "owner": "Design Office"

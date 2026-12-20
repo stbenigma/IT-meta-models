@@ -40,6 +40,7 @@ SE.app = (function () {
   const S = FY.shell.create({
     config: SE.config, model: M, ext: () => SE.ext, example: () => SE.example, app: () => SE.app, fallbackName: 'sources',
     overview: { label: 'Modell-Eigenschaften', run: () => select(null) },
+    extraItems: () => { const n = M.sourceRefCount(); return n ? [{ label: `sourceRefs entfernen (${n})`, run: () => removeSourceRefs() }] : []; },
     folderChoice: { title: 'Source-Datei wählen', text: 'mehrere SourceModels' },
     keys: { selected: () => selectedKey, escape: () => select(null), remove: key => removeElement(key), focus: key => SE.diagram.centerOn(key) },
     mount: { side: () => SE.sidebar, canvas: () => SE.diagram, insp: () => SE.inspector },
@@ -80,6 +81,12 @@ SE.app = (function () {
     setTimeout(() => { const n = document.querySelector('.ed-name'); if (n && n.select) { n.focus(); n.select(); } }, 30);
   }
 
+  /** sourceRefs sind im SourceModel nicht vorgesehen: aus allen Objekten entfernen (ein Undo-Schritt). */
+  function removeSourceRefs() {
+    const n = M.removeSourceRefs();
+    if (n) note('ok', `sourceRefs aus ${n} Objekt(en) entfernt`, ['Rückgängig: Ctrl+Z']);
+  }
+
   function removeElement(key) {
     const e = M.entry(key);
     if (!e) return;
@@ -88,7 +95,7 @@ SE.app = (function () {
     const others = refs.length - kids;
     const lines = [`${C[e.coll].single} „${M.label(e)}“${e.id ? ' (' + e.id + ')' : ''} löschen?`];
     if (kids) lines.push(`${kids} untergeordnete Element(e) rücken eine Ebene nach oben.`);
-    if (others) lines.push(`${others} weitere Verweis(e) (organisation, sourceRefs) werden entfernt.`);
+    if (others) lines.push(`${others} weitere Verweis(e) (organisation) werden entfernt.`);
     const used = e.coll === 'Sources' ? SE.usage.itemsFor(key).length : 0;
     if (used) lines.push(`Achtung: ${used} Element(e) anderer Modelle im Ordner verweisen auf diese Source (dort nicht geändert).`);
     if (!window.confirm(lines.join('\n'))) return;
