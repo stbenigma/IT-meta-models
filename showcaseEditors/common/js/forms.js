@@ -425,7 +425,16 @@ FY.forms = (function () {
       root.querySelectorAll('textarea.ta').forEach(autosize);
     }
 
-    return { fld, section, textarea, input, autosize, tagInput, notesEditor, statusSelect, statusValues, refBadge,
+    /** Auswahl des categoryType einer Category; values = erlaubte Typen dieses Editors (andere Werte bleiben sichtbar). */
+    function categoryTypeSelect(key, cur, values) {
+      const sel = h('select', { class: 'inp sel', 'data-f': 'categoryType', onchange: ev => M.setProp(key, 'categoryType', ev.target.value || undefined) },
+        cur ? null : h('option', { value: '', selected: true }, '⚠ fehlt (Pflicht)'),
+        values.map(v => h('option', { value: v, selected: cur === v }, v)));
+      if (cur && !values.includes(cur)) sel.append(h('option', { value: cur, selected: true }, '⚠ ' + cur + ' (in diesem Editor nicht verwendet)'));
+      return sel;
+    }
+
+    return { fld, section, textarea, input, autosize, tagInput, notesEditor, statusSelect, statusValues, refBadge, categoryTypeSelect,
       sourceRefsEditor, derivationTypes, additionalPropsEditor, countProps, unknownEditor, findingsList, keepFocus, folded,
       pickSources, candidates, addBox, refChip, refList, refSelect, externalPick, chips, roRow, idField, examplesEditor, metaTail,
       incomingSection, findingsSection, folderSection };

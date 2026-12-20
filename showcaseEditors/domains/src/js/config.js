@@ -30,7 +30,7 @@ DE.config = {
   },
 
   /* Reihenfolge der Eigenschaften neuer Elemente bzw. neu eingefügter Eigenschaften (bestehende bleiben, wo sie sind). */
-  propertyOrder: ['elementId', 'name', 'technicalName', 'description', 'parent', 'category', 'basedOn', 'domainType',
+  propertyOrder: ['elementId', 'name', 'categoryType', 'technicalName', 'description', 'parent', 'category', 'basedOn', 'domainType',
     'minValue', 'maxValue', 'totalDigits', 'fractDigits', 'roundValue', 'unit', 'floatPrecision',
     'minLength', 'maxLength', 'syntaxRule',
     'minDate', 'maxDate', 'granularity', 'timezone',

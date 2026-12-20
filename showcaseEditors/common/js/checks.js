@@ -8,8 +8,11 @@
  *       externe Verweise: ohne Ordner Hinweis; mit Ordner Warnung, wenn Datei/Element fehlt
  *   (5) doppelte Verweise in sourceRefs                                   → Warnung
  *       noch „derivations“ (alter Name von sourceRefs)                     → Hinweis (Schema meldet den Fehler)
- *   (6) name je Liste und Elternteil eindeutig                            → Warnung
+ *   (6) name je Liste und Elternteil eindeutig (Categories: je categoryType und Elternteil) → Warnung
  *   (7) $id entspricht dem Dateinamen                                     → Warnung
+ *  (10) category (lokal) zeigt auf eine Category mit passendem categoryType (CATEGORY_TYPE_OF),
+ *       parent einer Category auf eine Category gleichen categoryType       → Fehler
+ *       fehlender categoryType meldet die Schema-Validierung.
  * Editorspezifische Regeln (Zyklen, Typ der Verweisziele …) ergänzt der jeweilige Editor.
  *
  *   const C = FY.checks.create({ model, schemas, rootSchema, extrefs })
@@ -19,6 +22,13 @@
 window.FY = window.FY || {};
 
 FY.checks = (function () {
+  /** Liste der Elemente → categoryType der Categories, auf die ihr „category“ zeigen darf (wie validate_semantics.py). */
+  const CATEGORY_TYPE_OF = {
+    Entities: 'Entity', Domains: 'Domain', DataObjects: 'DataObject',
+    Sources: 'Source', Organisations: 'Organisation', Systems: 'System'
+  };
+  const categoryTypeOf = coll => CATEGORY_TYPE_OF[coll];
+
   function create(opts) {
     const M = opts.model;
     let validator = null;
@@ -95,10 +105,20 @@ FY.checks = (function () {
         const groups = new Map();
         for (const e of M.list(coll)) {
           if (typeof e.obj.name !== 'string') continue;
-          const g = (e.obj.parent || '') + '\u0000' + e.obj.name + '\u0000' + (e.obj.firstName || '');
+          const g = (e.obj.parent || '') + '\u0000' + e.obj.name + '\u0000' + (e.obj.firstName || '') + '\u0000' + (e.obj.categoryType || '');
           if (groups.has(g)) add('warn', e.key, `Name „${e.obj.name}“ doppelt (wie ${groups.get(g).id})`, `/${coll}/${e.pos}/name`);
           else groups.set(g, e);
         }
+      }
+
+      // (10) Category-Typ: ein Element referenziert nur Categories seines Typs (nur lokale Verweise)
+      for (const e of M.state.entries.values()) {
+        const prop = e.coll === 'Categories' ? 'parent' : 'category';
+        const want = e.coll === 'Categories' ? e.obj.categoryType : CATEGORY_TYPE_OF[e.coll];
+        if (typeof want !== 'string' || typeof e.obj[prop] !== 'string') continue;
+        const t = M.resolve(e.obj[prop]);
+        if (!t || t.coll !== 'Categories' || typeof t.obj.categoryType !== 'string' || t.obj.categoryType === want) continue;
+        add('error', e.key, `${prop} zeigt auf Kategorie „${M.label(t)}“ mit categoryType ${t.obj.categoryType}, erwartet ${want}`, `/${e.coll}/${e.pos}/${prop}`);
       }
 
       // (7) $id = Dateiname
@@ -147,5 +167,5 @@ FY.checks = (function () {
     return out;
   }
 
-  return { create, cycles };
+  return { create, cycles, CATEGORY_TYPE_OF, categoryTypeOf };
 })();

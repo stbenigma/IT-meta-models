@@ -46,6 +46,9 @@ mut('derivationType supplements', d => { d.Sources[4].sourceRefs[0].derivationTy
 mut('alter Name derivations', d => { d.Sources[4].derivations = d.Sources[4].sourceRefs; delete d.Sources[4].sourceRefs; });
 mut('Kategorie unbekannte Eigenschaft', d => { d.Categories[0].color = 'FF0000'; });
 mut('Kategorie ohne elementId', d => { delete d.Categories[0].elementId; });
+mut('Kategorie ohne categoryType', d => { delete d.Categories[0].categoryType; });
+mut('Kategorie categoryType nicht im enum', d => { d.Categories[0].categoryType = 'Sources'; });
+mut('Kategorie categoryType Organisation', d => { d.Categories[0].categoryType = 'Organisation'; });
 mut('additionalProps Objekt', d => { d.Sources[6].additionalProps = { a: 1 }; });
 mut('version Zahl', d => { d.Sources[0].version = 2020; });
 mut('notes mit Zahl', d => { d.notes = [1]; });

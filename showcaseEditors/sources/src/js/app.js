@@ -57,15 +57,21 @@ SE.app = (function () {
   function createElement(coll) {
     const sel = selectedKey && M.entry(selectedKey);
     const init = {};
-    if (sel && sel.coll === 'Categories' && coll !== 'Categories') init.category = sel.key;
-    if (sel && sel.coll === 'Categories' && coll === 'Categories') init.parent = sel.key;
+    const typeOf = FY.checks.categoryTypeOf;
+    if (coll === 'Categories') {
+      // neue Kategorie: Typ der gewählten Kategorie (wird Unterkategorie) bzw. passend zum gewählten Element, sonst Source
+      init.categoryType = sel && sel.coll === 'Categories' && sel.obj.categoryType ? sel.obj.categoryType : (sel && typeOf(sel.coll)) || 'Source';
+      if (sel && sel.coll === 'Categories') init.parent = sel.key;
+    } else if (sel && sel.coll === 'Categories' && sel.obj.categoryType === typeOf(coll)) init.category = sel.key;
     if (sel && sel.coll === 'Organisations' && coll === 'Sources') init.organisation = sel.key;
     afterCreate(M.create(coll, init));
   }
   function createChild(key) {
     const e = M.entry(key);
     if (!e || !e.id) return;
-    afterCreate(M.create(e.coll, { parent: M.refOf(e.coll, e.id) }));
+    const init = { parent: M.refOf(e.coll, e.id) };
+    if (e.coll === 'Categories') init.categoryType = e.obj.categoryType || 'Source';
+    afterCreate(M.create(e.coll, init));
   }
   const createInCategory = (catKey, coll) => afterCreate(M.create(coll, { category: catKey }));
   const createSourceFor = orgKey => afterCreate(M.create('Sources', { organisation: orgKey }));

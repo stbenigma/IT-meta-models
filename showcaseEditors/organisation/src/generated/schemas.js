@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.OE = window.OE || {};
 OE.build = {
- "date": "2026-12-17T13:53:13",
+ "date": "2026-12-20T15:56:39",
  "schemas": {
   "Organisation-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9"
@@ -750,7 +750,7 @@ OE.example = {
     ],
     "version": "2026.1",
     "status": "commited",
-    "derivations": [
+    "sourceRefs": [
      {
       "derivationType": "defines",
       "sourceElement": "testsources.json#/Sources/CH-ZG"
@@ -774,7 +774,7 @@ OE.example = {
     "phone": "+33 11312335",
     "reportsTo": null,
     "hasRoles": [],
-    "derivations": [
+    "sourceRefs": [
      {
       "derivationType": "explains",
       "sourceElement": "testsources.json#/Sources/ISO-3166-1"
@@ -814,7 +814,7 @@ OE.example = {
     "name": "Zollverantwortliche:r",
     "description": "Minimaler Post mit Herleitung aus einer externen Quelle.",
     "status": "published",
-    "derivations": [
+    "sourceRefs": [
      {
       "derivationType": "restricts",
       "sourceElement": "testsources.json#/Sources/CH-ZG"

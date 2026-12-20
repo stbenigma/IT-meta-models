@@ -152,3 +152,11 @@ Der Build-Zeitpunkt steht unten im Reiter „Befunde“.
 - Verweise in andere Dateien (`datei.json#/…`) werden erst aufgelöst, wenn der Ordner gewählt wurde (Browser-Sicherheit).
 - `format` wird (wie in Draft 2020-12 standardmässig) nicht geprüft; URIs prüft das Schema per `pattern`.
 - Nur Deutsch; Texte stehen in den Modulen bzw. `config.js`.
+
+## categoryType
+Jede Kategorie hat einen `categoryType` (Pflicht, siehe `Category-schema.json`). Im SourceModel kommen `Source` und
+`Organisation` vor. Neue Kategorien erhalten den Typ der gewählten Kategorie (als Unterkategorie) bzw. `Organisation`,
+wenn eine Organisation gewählt ist, sonst `Source`. Die Auswahl „Kategorie“ bietet nur Kategorien passenden Typs an,
+die Auswahl „Übergeordnete Kategorie“ nur Kategorien gleichen Typs. Ein Verweis auf eine Kategorie falschen Typs ist ein
+Fehler (Regel 10, `common/js/checks.js`, wie `validate_semantics.py`); Kategorienamen sind je `categoryType` und
+`parent` eindeutig.

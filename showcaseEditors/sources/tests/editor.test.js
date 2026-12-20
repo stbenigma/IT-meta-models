@@ -8,6 +8,8 @@
  * Unterkategorien erhalten die übergeordnete Kategorie, sourceRefs auf das Element fallen weg), Anlegen, Undo bis zum
  * Original, Band „Verwendung“ aus einem simulierten Ordner, sourceRefs-Formular (derivationType als Auswahl gemäss
  * Schema), Tooltip, Auswahl per Klick, keine Skriptfehler.
+ * categoryType: neue Kategorie erbt den Typ der gewählten Kategorie bzw. passt zum gewählten Element, eine Source wird
+ * nicht in eine Organisation-Kategorie gelegt, falscher Typ wird als Fehler gemeldet, Auswahl nur passender Kategorien.
  */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), assert = require('assert');
@@ -63,6 +65,22 @@ const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles',
     const created = M.state.doc.Sources[M.state.doc.Sources.length - 1];
     out.created = { name: created.name, organisation: created.organisation };
     out.errorsAfterEdits = SE.app.findings().filter(f => f.level === 'error').map(f => f.message);
+    // categoryType
+    const last = coll => M.state.doc[coll][M.state.doc[coll].length - 1];
+    SE.app.select('#/Categories/CAT-LAW');
+    SE.app.createElement('Categories');
+    out.subCat = { type: last('Categories').categoryType, parent: last('Categories').parent };
+    SE.app.select('#/Organisations/ORG-GS1');
+    SE.app.createElement('Categories');
+    out.orgCat = { type: last('Categories').categoryType, parent: last('Categories').parent };
+    SE.app.select('#/Categories/CAT-ORG');
+    SE.app.createElement('Sources');
+    out.srcInOrgCat = last('Sources').category;
+    SE.app.select('#/Categories/CAT-ORG');
+    SE.app.createElement('Organisations');
+    out.orgInOrgCat = last('Organisations').category;
+    M.setProp('#/Sources/ISO-4217', 'category', '#/Categories/CAT-ORG');
+    out.typeError = SE.checks.run().filter(f => f.level === 'error' && f.key === '#/Sources/ISO-4217').map(f => f.message);
     while (M.state.undo.length) M.undo();
     out.undoRoundtrip = SE.io.serialize() === orig;
     return out;
@@ -86,6 +104,11 @@ const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles',
   assert.strictEqual(r.isoOrg, false, 'organisation-Verweis entfernt');
   assert.deepStrictEqual(r.created, { name: 'Neue Source', organisation: '#/Organisations/ORG-GS1' });
   assert.deepStrictEqual(r.errorsAfterEdits, []);
+  assert.deepStrictEqual(r.subCat, { type: 'Source', parent: '#/Categories/CAT-LAW' }, 'Unterkategorie erbt categoryType');
+  assert.deepStrictEqual(r.orgCat, { type: 'Organisation', parent: undefined }, 'Kategorie bei gewählter Organisation: Typ Organisation');
+  assert.strictEqual(r.srcInOrgCat, undefined, 'Source nicht in Organisation-Kategorie gelegt');
+  assert.strictEqual(r.orgInOrgCat, '#/Categories/CAT-ORG', 'Organisation in Organisation-Kategorie gelegt');
+  assert.deepStrictEqual(r.typeError, ['category zeigt auf Kategorie „Herausgeber“ mit categoryType Organisation, erwartet Source'], 'falscher categoryType gemeldet');
   assert.strictEqual(r.undoRoundtrip, true, 'Undo bis zum Original');
 
   // sourceRefs-Formular: derivationType als Auswahl (enum aus dem Schema), Verweis von Hand
@@ -106,6 +129,12 @@ const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles',
   const sr = await gtin();
   assert.deepStrictEqual(sr[1], { derivationType: 'defines', sourceElement: '#/Sources/ISO-4217' }, 'neuer Eintrag mit erstem enum-Wert');
   await p.evaluate(() => { while (SE.model.state.undo.length) SE.model.undo(); SE.app.select(null); });
+  // Kategorie-Auswahl: bei Sources nur Source-, bei Organisationen nur Organisation-Kategorien
+  const catOpts = async key => { await p.evaluate(k => SE.app.select(k), key); await p.waitForTimeout(100); return p.$$eval('#insp select[data-f="category"] option', os => os.map(o => o.value).filter(Boolean)); };
+  const srcCats = await catOpts('#/Sources/ISO-4217'), orgCats = await catOpts('#/Organisations/ORG-GS1');
+  assert.ok(srcCats.includes('#/Categories/CAT-STD-ISO') && !srcCats.includes('#/Categories/CAT-ORG'), 'Source-Kategorien: ' + srcCats.join(', '));
+  assert.deepStrictEqual(orgCats, ['#/Categories/CAT-ORG'], 'Organisation-Kategorien');
+  await p.evaluate(() => SE.app.select(null));
 
   await p.waitForTimeout(400);
   const bb = await (await p.$('.d-node[data-key="#/Sources/ISO-4217"]')).boundingBox();

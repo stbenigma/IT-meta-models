@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.SE = window.SE || {};
 SE.build = {
- "date": "2026-12-17T13:53:25",
+ "date": "2026-12-20T15:56:29",
  "schemas": {
   "Sources-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -423,7 +423,7 @@ SE.schemas = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "0.9",
   "type": "object",
-  "description": "Categories, Categorysing Systems or other Categories for better overview, understanding of the whole picture",
+  "description": "Categories, grouping elements of one type (see categoryType) or other categories of the same type, for better overview and understanding of the whole picture",
   "allOf": [
    {
     "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
@@ -431,18 +431,45 @@ SE.schemas = {
    {
     "type": "object",
     "properties": {
+     "categoryType": {
+      "description": "Type of the elements this category may contain: only elements of this type may refer to the category (property 'category').\n\n**Entity**: entities of an information model\n\n**Domain**: domains (value ranges) of an information or data model\n\n**DataObject**: data objects of a data model\n\n**Source**: sources of a source model\n\n**Organisation**: organisations of a source model\n\n**System**: systems of a system landscape (applications, modules, platforms, hosts), also the from/to of dataflows\n\nA subcategory (parent) has the same categoryType as its parent. Category names are unique per categoryType and parent.",
+      "type": "string",
+      "enum": [
+       "Entity",
+       "Domain",
+       "DataObject",
+       "Source",
+       "Organisation",
+       "System"
+      ]
+     },
      "parent": {
-      "description": "elementId of the category that this category belongs to",
+      "description": "elementId of the category that this category belongs to (same categoryType)",
       "$ref": "#/$defs/CategoryRef"
      }
-    }
+    },
+    "required": [
+     "categoryType"
+    ]
    }
   ],
   "unevaluatedProperties": false,
   "examples": [
-   "SAP-systems",
-   "Accounting",
-   "external databases"
+   {
+    "elementId": "SAP",
+    "name": "SAP-systems",
+    "categoryType": "System"
+   },
+   {
+    "elementId": "ACC",
+    "name": "Accounting",
+    "categoryType": "Entity"
+   },
+   {
+    "elementId": "EXT-DB",
+    "name": "external databases",
+    "categoryType": "Source"
+   }
   ],
   "$defs": {
    "CategoryRef": {
@@ -465,7 +492,7 @@ SE.example = {
   "$schema": "../../json-schemas/Sources-schema.json",
   "elementId": "TestSources",
   "name": "Testquellen Produktdaten und Handel",
-  "description": "Beispiel eines SourceModel: externe Standards, Gesetze und Leitfäden, auf die sich Modellelemente über derivations beziehen können.",
+  "description": "Beispiel eines SourceModel: externe Standards, Gesetze und Leitfäden, auf die sich Modellelemente über sourceRefs beziehen können.",
   "modelType": "SourceModel",
   "version": "0.1",
   "status": "working",
@@ -477,34 +504,41 @@ SE.example = {
   "Categories": [
    {
     "elementId": "CAT-STD",
-    "name": "Standards"
+    "name": "Standards",
+    "categoryType": "Source"
    },
    {
     "elementId": "CAT-STD-ISO",
     "name": "ISO-Normen",
+    "categoryType": "Source",
     "parent": "#/Categories/CAT-STD"
    },
    {
     "elementId": "CAT-STD-GS1",
     "name": "GS1-Standards",
+    "categoryType": "Source",
     "parent": "#/Categories/CAT-STD"
    },
    {
     "elementId": "CAT-LAW",
-    "name": "Gesetze und Verordnungen"
+    "name": "Gesetze und Verordnungen",
+    "categoryType": "Source"
    },
    {
     "elementId": "CAT-LAW-CH",
     "name": "Schweizer Recht",
+    "categoryType": "Source",
     "parent": "#/Categories/CAT-LAW"
    },
    {
     "elementId": "CAT-ORG",
-    "name": "Herausgeber"
+    "name": "Herausgeber",
+    "categoryType": "Organisation"
    },
    {
     "elementId": "CAT-INT",
-    "name": "Interne Richtlinien"
+    "name": "Interne Richtlinien",
+    "categoryType": "Source"
    }
   ],
   "Sources": [
@@ -548,7 +582,7 @@ SE.example = {
     "description": "Online-Werkzeug zur Berechnung der GTIN-Prüfziffer, erläutert den Algorithmus aus den General Specifications.",
     "category": "#/Categories/CAT-STD-GS1",
     "externalReference": "https://www.gs1.org/services/check-digit-calculator",
-    "derivations": [
+    "sourceRefs": [
      {
       "derivationType": "explains",
       "sourceElement": "#/Sources/GS1-GenSpecs"
@@ -571,7 +605,7 @@ SE.example = {
     "description": "Interne Gestaltungsrichtlinien; restringiert die Darstellung von Codes aus ISO 3166-1.",
     "category": "#/Categories/CAT-INT",
     "externalReference": "file:///Shared/Guidelines/UIX-guidelines.pdf",
-    "derivations": [
+    "sourceRefs": [
      {
       "derivationType": "restricts",
       "sourceElement": "#/Sources/ISO-3166-1"

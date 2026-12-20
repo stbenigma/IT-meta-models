@@ -167,3 +167,10 @@ Nach jeder Schemaänderung `build.py` erneut ausführen.
   Fokus/Mouseover hervorheben. Keine Kantenführung um Kästchen herum.
 - Modell-Eigenschaften (Name, `$id`, Version …) werden nicht bearbeitet.
 - Keine Umordnung per Drag & Drop (die Anordnung ist per Definition alphabetisch).
+
+## categoryType
+Jede Kategorie hat einen `categoryType` (Pflicht, siehe `Category-schema.json`). Der Editor bearbeitet Kategorien vom
+Typ `Domain`: neue Kategorien erhalten diesen Typ, gezeigt und als Kategorie einer Domäne wählbar sind nur Kategorien
+vom Typ `Domain` (Kategorien anderen Typs, die eine Domäne trotzdem verwendet, bleiben sichtbar und werden als Fehler
+gemeldet). Kategorien vom Typ `Entity` derselben Datei bleiben unverändert. Kategorienamen sind je `categoryType` und
+`parent` eindeutig.

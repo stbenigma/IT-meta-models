@@ -63,7 +63,7 @@ DE.app = (function () {
     afterCreate(M.create('Domains', o));
   }
   function createCategory(init) {
-    const key = M.create('Categories', init || {});
+    const key = M.create('Categories', Object.assign({ categoryType: M.DOMAIN }, init || {}));
     M.markCreated(key);
     afterCreate(key);
   }

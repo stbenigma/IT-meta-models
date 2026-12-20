@@ -8,6 +8,8 @@
  * ausser nachgezogenen Verweisen beim Umbenennen; Löschen mit Aufräumen bzw. Ablehnen bei Verwendung durch Attribute;
  * domainType-Wechsel; semantische Befunde; Layout (Raster ≤ 4, alphabetisch, „Ohne Kategorie“ darunter, basedOn-Linien
  * ausschaltbar); Fokus; Tooltip; Auswahl per Klick; Undo bis zum Original; keine Skriptfehler.
+ * categoryType: neue Kategorien erhalten Domain, Kategorien anderen Typs (Entity) sind verborgen und nicht wählbar,
+ * gleicher Name bei anderem Typ ist kein Duplikat, Entität mit Domain-Kategorie wird als Fehler gemeldet.
  */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), assert = require('assert');
@@ -21,7 +23,9 @@ const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles',
 function fixture(basic) {
   const d = JSON.parse(basic);
   d.$id = 'fixture.json';
+  // E1 verweist absichtlich auf eine Domain-Kategorie (Fehler categoryType); ECAT-1 (Entity) heisst wie DOMCAT-01
   d.Entities = [{ elementId: 'E1', name: 'Kunde', category: '#/Categories/DOMCAT-01' }];
+  d.Categories.push({ elementId: 'ECAT-1', name: d.Categories.find(c => c.elementId === 'DOMCAT-01').name, categoryType: 'Entity' });
   d.Attributes = [
     { elementId: 'A1', name: 'Alter', parent: '#/Entities/E1', domain: '#/Domains/DOMA-01-2' },
     { elementId: 'A2', name: 'Name', parent: '#/Entities/E1', domain: '#/Domains/DOMA-02' }];
@@ -59,6 +63,14 @@ function fixture(basic) {
     out.fixRoundtrip = DE.io.serialize() === fix;
     const before = outside();
     out.unknownWarn = DE.app.findings().some(f => f.key === '#/Domains/DOMA-10' && /unknownProp/.test(f.message));
+    // categoryType: Entity-Kategorie verborgen, gleicher Name bei anderem Typ ist kein Duplikat
+    out.ecatHidden = M.entry('#/Categories/ECAT-1').shown === false;
+    out.nameDup = DE.app.findings().some(f => /doppelt/.test(f.message) && f.key.startsWith('#/Categories/'));
+    DE.app.createCategory();
+    out.newCatType = M.entry(DE.app.selected()).obj.categoryType;
+    DE.app.createCategory({ parent: '#/Categories/DOMCAT-01' });
+    out.newSubType = M.entry(DE.app.selected()).obj.categoryType;
+    M.undo(); M.undo();
 
     // Layout: DOMCAT-01 – höchstens 4 Spalten, alphabetisch zeilenweise; Sprachen (ohne Kategorie) darunter
     DE.app.select(null);
@@ -119,6 +131,10 @@ function fixture(basic) {
   assert.deepStrictEqual(r.errors, [], 'Basic Domains fehlerfrei');
   assert.strictEqual(r.fixRoundtrip, true, 'Testdatei mit Entities usw.: byte-identisch');
   assert.strictEqual(r.unknownWarn, true, 'unbekannte Eigenschaft gemeldet');
+  assert.strictEqual(r.ecatHidden, true, 'Kategorie vom Typ Entity verborgen');
+  assert.strictEqual(r.nameDup, false, 'gleicher Kategoriename bei anderem categoryType ist kein Duplikat');
+  assert.strictEqual(r.newCatType, 'Domain', 'neue Kategorie: categoryType Domain');
+  assert.strictEqual(r.newSubType, 'Domain', 'neue Unterkategorie: categoryType Domain');
   assert.deepStrictEqual(r.order, ['Binary', 'Boolean', 'Date', 'DateTime', 'Float', 'Number', 'Text', 'UUID', 'Zahl 2', 'Zahl 10'], 'alphabetisch, numerisch');
   assert.strictEqual(r.cols, 4, 'höchstens 4 Spalten');
   assert.strictEqual(r.nested, true, 'Unterkategorie im Kästchen');
@@ -135,8 +151,16 @@ function fixture(basic) {
   assert.strictEqual(r.looser, true, 'Lockerung gemeldet');
   assert.strictEqual(r.exampleWarn, true, 'falsches Beispiel gemeldet');
   assert.strictEqual(r.outsideKept, true, 'ausserhalb Domains/Categories unverändert');
-  assert.deepStrictEqual(r.errorsAfterEdits, ['Eigenschaft „unknownProp“ ist im Schema nicht vorgesehen'], 'nur der absichtliche Fehler');
+  assert.deepStrictEqual(r.errorsAfterEdits.slice().sort(), ['Eigenschaft „unknownProp“ ist im Schema nicht vorgesehen',
+    'category zeigt auf Kategorie „Base domains“ mit categoryType Domain, erwartet Entity'].sort(), 'nur die absichtlichen Fehler');
   assert.strictEqual(r.undoRoundtrip, true, 'Undo bis zum Original');
+
+  // Kategorie-Auswahl einer Domäne: nur Kategorien vom Typ Domain
+  await p.evaluate(fix => { DE.io.parse(fix, 'fixture.json', null); DE.app.select('#/Domains/DOMA-10'); }, fix);
+  await p.waitForTimeout(150);
+  const catOpts = await p.$$eval('#insp select[data-f="category"] option', os => os.map(o => o.value));
+  assert.ok(catOpts.includes('#/Categories/DOMCAT-01') && !catOpts.includes('#/Categories/ECAT-1'), 'Auswahl ohne Entity-Kategorie: ' + catOpts.join(', '));
+  await p.evaluate(basic => { DE.io.parse(basic, 'Basic Domains.json', null); DE.app.select(null); }, basic);
 
   // Oberfläche: Tooltip, Klick, Fokus
   await p.waitForTimeout(400);

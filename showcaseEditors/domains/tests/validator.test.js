@@ -50,6 +50,9 @@ mut('category auf Domain', d => { dom(d, 'DOMA-02').category = '#/Domains/DOMA-0
 mut('Category parent auf Domain', d => { d.Categories[1].parent = '#/Domains/DOMA-03'; });
 mut('Category unbekannte Eig.', d => { d.Categories[0].color = '#fff'; });
 mut('Category ohne name', d => { delete d.Categories[0].name; });
+mut('Category ohne categoryType', d => { delete d.Categories[0].categoryType; });
+mut('Category categoryType nicht im enum', d => { d.Categories[0].categoryType = 'Attribute'; });
+mut('Category categoryType Entity', d => { d.Categories[0].categoryType = 'Entity'; });
 mut('examples gemischt', d => { examples(d, 'DOMA-03').push('x', [1], { a: 1 }, true); });
 mut('examples null', d => { examples(d, 'DOMA-03').push(null); });
 mut('technicalName', d => { dom(d, 'DOMA-03').technicalName = 'number_t'; });

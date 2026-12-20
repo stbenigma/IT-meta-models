@@ -24,7 +24,7 @@ SE.config = {
   },
 
   /* Reihenfolge der Eigenschaften beim Anlegen neuer Elemente (bestehende behalten ihre Reihenfolge). */
-  propertyOrder: ['elementId', 'name', 'version', 'description', 'category', 'parent', 'externalReference',
+  propertyOrder: ['elementId', 'name', 'categoryType', 'version', 'description', 'category', 'parent', 'externalReference',
                   'webpage', 'organisation', 'status', 'tags', 'notes', 'sourceRefs', 'additionalProps'],
 
   /* Bezeichnung der Elementtypen referenzierender Modelle (Schlüssel = Liste im JSON). Unbekannte: Listenname. */

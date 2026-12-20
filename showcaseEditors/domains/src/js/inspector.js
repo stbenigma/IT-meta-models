@@ -82,7 +82,7 @@ DE.inspector = (function () {
     // category, basedOn
     const blocked = new Set([e, ...M.derivedAll(e)]);
     wrap.append(F.fld('Kategorie', refSelect(e, 'category',
-      orderedCats().map(({ x, d }) => ({ value: M.refOf('Categories', x.id), label: '  '.repeat(d) + M.short(x) + '  (' + x.id + ')' })), '– keine –'),
+      orderedCats(x => x.obj.categoryType === M.DOMAIN).map(({ x, d }) => ({ value: M.refOf('Categories', x.id), label: '  '.repeat(d) + M.short(x) + '  (' + x.id + ')' })), '– keine –'),
     e.category || !o.category ? null : 'Verweis ist nicht lokal auflösbar – die Domäne steht unter „Ohne Kategorie“.'));
     const domOpts = M.list('Domains').filter(x => x.id && !x.duplicate && !blocked.has(x)).sort(M.sortByName)
       .map(x => ({ value: M.refOf('Domains', x.id), label: `${M.short(x)} · ${x.obj.domainType || '?'}  (${x.id})` }));
@@ -222,15 +222,17 @@ DE.inspector = (function () {
   /* ---------------- Kategorie ---------------- */
   function categoryForm(e) {
     const o = e.obj;
-    const known = new Set([...META, 'parent']);
+    const known = new Set([...META, 'categoryType', 'parent']);
     const anc = M.ancestors(e).reverse();
     const crumbs = anc.length ? h('span', { class: 'crumbs' }, anc.map((a, i) => [i ? ' › ' : '', h('button', { class: 'ent-ref', onclick: () => DE.app.select(a.key, { center: true, syncTab: true }) }, M.short(a))])) : null;
     const wrap = h('div', { class: 'ed' });
     wrap.append(head(e, 'Name', crumbs));
     wrap.append(idField(e));
+    wrap.append(F.fld('Kategorie-Typ (categoryType)', F.categoryTypeSelect(e.key, o.categoryType, [M.DOMAIN]),
+      o.categoryType === M.DOMAIN ? 'nimmt Domänen auf' : 'Dieser Editor bearbeitet nur Kategorien vom Typ Domain.'));
     const blocked = new Set([e, ...M.descendants(e)]);
     wrap.append(F.fld('Übergeordnete Kategorie (parent)', refSelect(e, 'parent',
-      orderedCats(x => !blocked.has(x)).map(({ x, d }) => ({ value: M.refOf('Categories', x.id), label: '  '.repeat(d) + M.short(x) + '  (' + x.id + ')' })), '– keine (oberste Ebene) –')));
+      orderedCats(x => !blocked.has(x) && x.obj.categoryType === o.categoryType).map(({ x, d }) => ({ value: M.refOf('Categories', x.id), label: '  '.repeat(d) + M.short(x) + '  (' + x.id + ')' })), '– keine (oberste Ebene) –')));
     wrap.append(F.fld('Farbe', colorField(e), `additionalProps „${DE.config.colorProp}“ (wie Informationsmodell-Editor)`));
     wrap.append(F.fld('Domänen', chips(e.domains.slice().sort(M.sortByName))));
     const kids = e.children.slice().sort(M.sortByName);

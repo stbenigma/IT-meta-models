@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.AE = window.AE || {};
 AE.build = {
- "date": "2026-12-17T13:53:19",
+ "date": "2026-12-20T15:56:36",
  "schemas": {
   "InformationModel-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -685,7 +685,7 @@ AE.schemas = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "0.9",
   "type": "object",
-  "description": "Categories, Categorysing Systems or other Categories for better overview, understanding of the whole picture",
+  "description": "Categories, grouping elements of one type (see categoryType) or other categories of the same type, for better overview and understanding of the whole picture",
   "allOf": [
    {
     "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
@@ -693,18 +693,45 @@ AE.schemas = {
    {
     "type": "object",
     "properties": {
+     "categoryType": {
+      "description": "Type of the elements this category may contain: only elements of this type may refer to the category (property 'category').\n\n**Entity**: entities of an information model\n\n**Domain**: domains (value ranges) of an information or data model\n\n**DataObject**: data objects of a data model\n\n**Source**: sources of a source model\n\n**Organisation**: organisations of a source model\n\n**System**: systems of a system landscape (applications, modules, platforms, hosts), also the from/to of dataflows\n\nA subcategory (parent) has the same categoryType as its parent. Category names are unique per categoryType and parent.",
+      "type": "string",
+      "enum": [
+       "Entity",
+       "Domain",
+       "DataObject",
+       "Source",
+       "Organisation",
+       "System"
+      ]
+     },
      "parent": {
-      "description": "elementId of the category that this category belongs to",
+      "description": "elementId of the category that this category belongs to (same categoryType)",
       "$ref": "#/$defs/CategoryRef"
      }
-    }
+    },
+    "required": [
+     "categoryType"
+    ]
    }
   ],
   "unevaluatedProperties": false,
   "examples": [
-   "SAP-systems",
-   "Accounting",
-   "external databases"
+   {
+    "elementId": "SAP",
+    "name": "SAP-systems",
+    "categoryType": "System"
+   },
+   {
+    "elementId": "ACC",
+    "name": "Accounting",
+    "categoryType": "Entity"
+   },
+   {
+    "elementId": "EXT-DB",
+    "name": "external databases",
+    "categoryType": "Source"
+   }
   ],
   "$defs": {
    "CategoryRef": {
@@ -730,69 +757,62 @@ AE.schemas = {
     "type": "string"
    }
   },
-  "properties": {
-   "elementId": {
-    "type": "string",
-    "minLength": 1
+  "allOf": [
+   {
+    "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
    },
-   "name": {
-    "type": "string"
-   },
-   "description": {
-    "description": "text describing the diagram, its purpose, its audience",
-    "type": "string"
-   },
-   "diagramType": {
-    "description": "type of diagram, used for layout options",
-    "type": "string",
-    "enum": [
-     "Information model",
-     "Data model",
-     "System landscape model",
-     "Use case model"
+   {
+    "properties": {
+     "diagramType": {
+      "description": "type of diagram, used for layout options",
+      "type": "string",
+      "enum": [
+       "Information model",
+       "Data model",
+       "System landscape model",
+       "Use case model"
+      ]
+     },
+     "scope": {
+      "description": "all: every entity of the model (new ones appear automatically). selection: only the entities in nodes; relationships to entities outside are not shown.",
+      "type": "string",
+      "enum": [
+       "all",
+       "selection"
+      ]
+     },
+     "view": {
+      "$ref": "#/$defs/View"
+     },
+     "nodeTypeDefault": {
+      "description": "default value for all node without a nodeType property",
+      "$ref": "#/$defs/NodeType"
+     },
+     "nodes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Node"
+      }
+     },
+     "edges": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Edge"
+      }
+     },
+     "additionalProps": {
+      "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
+      "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+     }
+    },
+    "required": [
+     "scope",
+     "nodes"
     ]
-   },
-   "scope": {
-    "description": "all: every entity of the model (new ones appear automatically). selection: only the entities in nodes; relationships to entities outside are not shown.",
-    "type": "string",
-    "enum": [
-     "all",
-     "selection"
-    ]
-   },
-   "view": {
-    "$ref": "#/$defs/View"
-   },
-   "nodes": {
-    "type": "array",
-    "items": {
-     "$ref": "#/$defs/Node"
-    }
-   },
-   "edges": {
-    "type": "array",
-    "items": {
-     "$ref": "#/$defs/Edge"
-    }
-   },
-   "additionalProps": {
-    "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
-    "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
    }
-  },
-  "required": [
-   "elementId",
-   "name",
-   "scope",
-   "nodes"
   ],
   "unevaluatedProperties": false,
   "$defs": {
-   "Ref": {
-    "description": "JSON pointer to a model element, e.g. \"#/Entities/E1\" or \"verlag.json#/Relations/R3\".",
-    "type": "string",
-    "pattern": "^[^#]*#/(Entities|Relations)/[^/]+$"
-   },
    "Point": {
     "type": "object",
     "properties": {
@@ -828,12 +848,13 @@ AE.schemas = {
     "additionalProperties": false
    },
    "View": {
-    "description": "What entity boxes show; box sizes in this diagram were computed for it.",
+    "description": "What entity boxes show; box siz-s in this diagram were computed for it.",
     "type": "object",
     "properties": {
      "attributes": {
       "enum": [
        "none",
+       "descriptive",
        "mandatory",
        "all"
       ]
@@ -844,46 +865,69 @@ AE.schemas = {
     },
     "additionalProperties": false
    },
+   "NodeType": {
+    "description": "kind of node element to be drawn",
+    "type": "string",
+    "enum": [
+     "rectangle",
+     "rounded rectangle",
+     "square",
+     "circle",
+     "ellipse",
+     "oval",
+     "diamond",
+     "rhombus",
+     "parallelogram",
+     "trapezoid",
+     "hexagon",
+     "pentagon",
+     "triangle",
+     "cylinder",
+     "cloud",
+     "document",
+     "arrow",
+     "chevron",
+     "stadium",
+     "note",
+     "cube",
+     "star",
+     "cross"
+    ],
+    "examples": [
+     "rectangle",
+     "note",
+     "ellipse"
+    ]
+   },
    "Node": {
     "description": "How one entity is drawn.",
     "type": "object",
     "properties": {
-     "ref": {
-      "$ref": "#/$defs/Ref"
+     "elementRef": {
+      "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
      },
-     "x": {
-      "type": "number",
-      "description": "Top-left of the box as drawn (absolute, also for subtypes)."
+     "position": {
+      "description": "Top-left point of the box as drawn (absolute for top level boxes, relative to position of Supertype type for nested elements.",
+      "$ref": "#/$defs/Point"
      },
-     "y": {
-      "type": "number"
-     },
-     "w": {
-      "type": "number",
-      "description": "Box width as drawn in this diagram's view."
-     },
-     "h": {
-      "type": "number"
+     "nodeType": {
+      "$ref": "#/$defs/NodeType"
      },
      "size": {
-      "$ref": "#/$defs/Size",
-      "description": "Size set by the user; the box is never smaller than its content."
+      "description": "(automatically calcualated, rectangular enveloping Box width as drawn in this diagram's view.",
+      "$ref": "#/$defs/Size"
+     },
+     "setSize": {
+      "description": "Size set by the user; the box is never smaller than its content.",
+      "$ref": "#/$defs/Size"
      },
      "collapsed": {
-      "type": "boolean",
-      "description": "Supertype drawn closed, its subtypes hidden."
-     },
-     "nested": {
-      "$ref": "#/$defs/Point",
-      "description": "Position inside the supertype's box (subtypes only), relative to its subtype area."
-     },
-     "category": {
-      "type": "string",
-      "description": "Id of a category of this diagram."
+      "description": "Supertype drawn closed after opening, its subtypes hidden.",
+      "type": "boolean"
      }
     },
     "required": [
-     "ref"
+     "elementRef"
     ],
     "additionalProperties": false
    },
@@ -914,44 +958,115 @@ AE.schemas = {
     ],
     "additionalProperties": false
    },
+   "LineType": {
+    "description": "",
+    "type": "string",
+    "enum": [
+     "solid",
+     "dashed",
+     "dotted"
+    ]
+   },
+   "LineEndType": {
+    "type": "string",
+    "enum": [
+     "none",
+     "round cap",
+     "square cap",
+     "filled triangle arrow",
+     "hollow triangle arrow",
+     "line arrow",
+     "tealth arrow",
+     "half arrow",
+     "reverse arrow",
+     "double arrow",
+     "chevron",
+     "filled diamond",
+     "hollow diamond",
+     "filled circle",
+     "hollow circle,",
+     "hollow square",
+     "filled square",
+     "bar",
+     "slash tick",
+     "architectural tick",
+     "crow's foot",
+     "crow's foot with bar",
+     "crow's foot with circle",
+     "hook",
+     "half-circle",
+     "lollipop",
+     "ball"
+    ]
+   },
+   "AttachPoint": {
+    "type": "object",
+    "properties": {
+     "anchor": {
+      "description": "anchor at starting node",
+      "$ref": "#/$defs/Anchor"
+     },
+     "labelPos": {
+      "$ref": "#/$defs/Point",
+      "description": "Position of the fwd verb at starting or ending line part."
+     },
+     "lineEndType": {
+      "description": "form of line end at the attachPoint",
+      "$ref": "#/$defs/LineEndType"
+     },
+     "lineType": {
+      "description": "Line type from starting (fwd) or ending (bwd) end",
+      "$ref": "#/$defs/LineType"
+     }
+    },
+    "required": [
+     "anchor",
+     "lineEndType"
+    ]
+   },
    "Edge": {
     "description": "How one relationship is drawn. fwd/bwd correspond to the relationship's fwd/bwd ends.",
     "type": "object",
     "properties": {
-     "ref": {
-      "$ref": "#/$defs/Ref"
+     "elementRef": {
+      "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+     },
+     "startPoint": {
+      "$ref": "#/$defs/AttachPoint"
+     },
+     "endPoint": {
+      "description": "Attach point at target element. No lineType (it is taken from fwd or if there are route points from the last routepoint",
+      "$ref": "#/$defs/AttachPoint"
      },
      "route": {
-      "enum": [
-       "straight",
-       "ortho"
-      ],
-      "description": "straight line or elbow (orthogonal) line"
-     },
-     "anchorFwd": {
-      "$ref": "#/$defs/Anchor"
-     },
-     "anchorBwd": {
-      "$ref": "#/$defs/Anchor"
-     },
-     "labelFwd": {
-      "$ref": "#/$defs/Point",
-      "description": "Position of the fwd verb (text anchor point)."
-     },
-     "labelBwd": {
-      "$ref": "#/$defs/Point"
-     },
-     "bends": {
+      "description": "bending points from start to end ",
       "type": "array",
       "items": {
-       "$ref": "#/$defs/Point"
+       "type": "object",
+       "properties": {
+        "point": {
+         "description": "absolut position of bending point on diagram",
+         "$ref": "#/$defs/Point"
+        },
+        "lineType": {
+         "description": "lineType from bending point towards next bending point or endPoint",
+         "$ref": "#/$defs/LineType"
+        }
+       },
+       "required": [
+        "point",
+        "lineType"
+       ]
       },
-      "description": "Elbow lines shaped by the user: corner points between the two ends."
+      "minItems": 1
      }
     },
     "required": [
-     "ref"
+     "startPoint",
+     "endPoint",
+     "elementRef"
     ],
+    "unevaluatedItems": false,
     "additionalProperties": false
    }
   }
@@ -1403,6 +1518,7 @@ AE.example = {
    {
     "elementId": "DOMCAT-01",
     "name": "Base domains",
+    "categoryType": "Domain",
     "description": "Basic unspecified  domains",
     "additionalProps": [
      {
@@ -1413,6 +1529,7 @@ AE.example = {
    {
     "elementId": "DOMCAT-02",
     "name": "Often used domains",
+    "categoryType": "Domain",
     "parent": "#/Categories/DOMCAT-01",
     "description": "Basic unspecified  domains",
     "additionalProps": [
@@ -1424,6 +1541,7 @@ AE.example = {
    {
     "elementId": "CAT-3",
     "name": "Physical domains",
+    "categoryType": "Domain",
     "parent": "#/Categories/DOMCAT-01",
     "additionalProps": [
      {
@@ -1434,6 +1552,7 @@ AE.example = {
    {
     "elementId": "c_wdtqe0p",
     "name": "Verlag",
+    "categoryType": "Entity",
     "description": "Firma",
     "additionalProps": [
      {
@@ -1444,6 +1563,7 @@ AE.example = {
    {
     "elementId": "c_8imcmss",
     "name": "Autor",
+    "categoryType": "Entity",
     "description": "",
     "additionalProps": [
      {
@@ -1471,7 +1591,7 @@ AE.example = {
       ]
      }
     ],
-    "derivations": [
+    "sourceRefs": [
      {
       "derivationType": "explains",
       "sourceElement": "testsources.json#/Sources/ISO-3166-1"
@@ -1614,7 +1734,16 @@ AE.example = {
      "Umberto",
      "Bram"
     ],
-    "mandatory": true
+    "mandatory": true,
+    "sourceRefs": [
+     {
+      "sourceElement": "testsources.json#/Sources/ISO-3166-1"
+     },
+     {
+      "derivationType": "supplements",
+      "sourceElement": "testsources.json#/Sources/GS1-GenSpecs-Ch3"
+     }
+    ]
    },
    {
     "elementId": "A3",
@@ -1744,7 +1873,7 @@ AE.example = {
     ],
     "mandatory": true,
     "descriptive": true,
-    "derivations": [
+    "sourceRefs": [
      {
       "derivationType": "defines",
       "sourceElement": ""

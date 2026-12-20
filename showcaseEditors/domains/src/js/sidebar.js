@@ -55,7 +55,7 @@ DE.sidebar = (function () {
     root.append(h('div', { class: 'side-foot side-foot-btns' },
       h('button', { class: 'btn ' + (state.tab === 'Domains' ? 'btn-p' : 'btn-g'), onclick: () => DE.app.createDomain() }, '+ Domäne'),
       h('button', { class: 'btn ' + (state.tab === 'Categories' ? 'btn-p' : 'btn-g'), onclick: () => DE.app.createCategory() }, '+ Kategorie')));
-    if (state.tab === 'Categories') root.append(h('div', { class: 'side-note small muted' }, 'Gezeigt werden nur Kategorien, die eine Domäne verwendet (mit ihren übergeordneten).'));
+    if (state.tab === 'Categories') root.append(h('div', { class: 'side-note small muted' }, 'Gezeigt werden Kategorien vom Typ Domain und solche, die eine Domäne verwendet (mit ihren übergeordneten).'));
   }
 
   /** Befunde: wahlweise nur die zu Domänen/Kategorien/Modell (Schema-Fehler in Entitäten usw. ausblenden) */

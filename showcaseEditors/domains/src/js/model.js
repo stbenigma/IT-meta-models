@@ -16,6 +16,7 @@ window.DE = window.DE || {};
 
 DE.model = (function () {
   const cfg = DE.config;
+  const DOMAIN = FY.checks.categoryTypeOf('Domains');   // categoryType der Kategorien, die Domänen aufnehmen
   const created = new Set();   // elementIds der in dieser Sitzung angelegten Kategorien (bleiben sichtbar, auch ohne Domäne)
 
   function link(M) {
@@ -45,8 +46,10 @@ DE.model = (function () {
     }
     for (const x of M.list('Entities')) { const c = M.resolve(x.obj.category); if (c && c.coll === 'Categories') c.usedBy.push(x); }
 
-    // sichtbare Kategorien: von Domänen verwendet + Vorfahren + hier angelegte
+    // sichtbare Kategorien: categoryType Domain + von Domänen verwendet (auch mit falschem Typ, Befund meldet es)
+    // + Vorfahren + hier angelegte
     const mark = c => { const seen = new Set(); while (c && !seen.has(c)) { seen.add(c); c.shown = true; c = c.parent; } };
+    for (const c of cats) if (c.obj.categoryType === DOMAIN) mark(c);
     for (const d of doms) if (d.category) mark(d.category);
     for (const c of cats) if (c.id && created.has(c.id)) mark(c);
   }
@@ -70,6 +73,7 @@ DE.model = (function () {
   });
 
   /** Kategorie als in dieser Sitzung angelegt merken (bleibt sichtbar, auch ohne Domäne) */
+  M.DOMAIN = DOMAIN;
   M.markCreated = key => { const e = M.entry(key); if (e && e.id) { created.add(e.id); M.reindex(); } };
   FY.bus.on('change', o => { if (o.renamed) { const a = M.parseRef(o.renamed.from), b = M.parseRef(o.renamed.to); if (a && b && a.coll === 'Categories' && created.delete(a.id)) { created.add(b.id); M.reindex(); } } });
   FY.bus.on('load', () => created.clear());

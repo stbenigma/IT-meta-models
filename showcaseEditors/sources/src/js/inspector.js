@@ -19,10 +19,13 @@ SE.inspector = (function () {
 
   const META = ['elementId', 'name', 'description', 'tags', 'notes', 'version', 'status', 'sourceRefs', 'additionalProps'];
   const SPECIFIC = {
-    Categories: ['parent'],
+    Categories: ['categoryType', 'parent'],
     Organisations: ['webpage', 'category', 'parent'],
     Sources: ['externalReference', 'category', 'organisation', 'parent']
   };
+  /** categoryType, die in einem SourceModel vorkommen; Kategorie-Auswahl nur mit passendem Typ */
+  const CAT_TYPES = ['Source', 'Organisation'];
+  const sameType = t => x => x.obj.categoryType === t;
   const ROOT_KNOWN = META.concat(['modelType', ...Object.keys(C)]);
   let root;
 
@@ -58,7 +61,8 @@ SE.inspector = (function () {
 
     wrap.append(F.idField(e));
     if (coll === 'Categories') {
-      wrap.append(F.fld('Übergeordnete Kategorie', refSelect(e, 'parent', 'Categories', '– keine (oberste Ebene) –')));
+      wrap.append(F.fld('Kategorie-Typ', F.categoryTypeSelect(e.key, o.categoryType, CAT_TYPES), 'welche Elemente die Kategorie aufnehmen darf (categoryType)'));
+      wrap.append(F.fld('Übergeordnete Kategorie', refSelect(e, 'parent', 'Categories', '– keine (oberste Ebene) –', sameType(o.categoryType)), 'nur Kategorien gleichen Typs'));
     } else {
       wrap.append(placementFields(e));
       if (coll === 'Sources') wrap.append(F.fld('Organisation', refSelect(e, 'organisation', 'Organisations', '– keine –'), 'verantwortliche Organisation (Verbindungslinie im Diagramm)'));
@@ -85,7 +89,8 @@ SE.inspector = (function () {
 
     wrap.append(h('div', { class: 'ed-foot' },
       h('button', { class: 'btn btn-g btn-s', onclick: () => SE.app.createChild(e.key) }, coll === 'Categories' ? '+ Unterkategorie' : '+ Unterelement'),
-      coll === 'Categories' ? h('button', { class: 'btn btn-g btn-s', onclick: () => SE.app.createInCategory(e.key, 'Sources') }, '+ Source hier') : null,
+      coll === 'Categories' && o.categoryType === 'Source' ? h('button', { class: 'btn btn-g btn-s', onclick: () => SE.app.createInCategory(e.key, 'Sources') }, '+ Source hier') : null,
+      coll === 'Categories' && o.categoryType === 'Organisation' ? h('button', { class: 'btn btn-g btn-s', onclick: () => SE.app.createInCategory(e.key, 'Organisations') }, '+ Organisation hier') : null,
       coll === 'Organisations' ? h('button', { class: 'btn btn-g btn-s', onclick: () => SE.app.createSourceFor(e.key) }, '+ Source dieser Organisation') : null,
       h('span', { class: 'grow' }),
       h('button', { class: 'btn btn-g btn-s btn-del', onclick: () => SE.app.removeElement(e.key) }, 'Löschen')));
@@ -107,7 +112,7 @@ SE.inspector = (function () {
       h('button', { class: mode === 'category' ? 'on' : '', onclick: () => { if (mode !== 'category') M.setProps(e.key, { parent: undefined }); } }, 'Kategorie'),
       h('button', { class: mode === 'parent' ? 'on' : '', onclick: () => { if (mode !== 'parent') { M.setProps(e.key, { category: undefined, parent: firstCandidate(e) }); } } }, 'Übergeordnete ' + single));
     const control = mode === 'category'
-      ? refSelect(e, 'category', 'Categories', '– keine –')
+      ? refSelect(e, 'category', 'Categories', '– keine –', sameType(FY.checks.categoryTypeOf(e.coll)))
       : refSelect(e, 'parent', e.coll, '– keine (oberste Ebene) –');
     return h('div', { class: 'fld' },
       h('div', { class: 'lbl-row' }, h('span', { class: 'lbl' }, 'Einordnung'), seg),
@@ -122,8 +127,8 @@ SE.inspector = (function () {
   }
 
   /** Auswahl eines lokalen Verweises (hierarchisch eingerückt); unbekannte/externe Werte bleiben als Option erhalten. */
-  const refSelect = (e, prop, coll, emptyLabel) => F.refSelect(e, prop,
-    F.candidates(coll, excluding(e, coll)).map(({ x, d }) => ({ value: M.refOf(coll, x.id), label: '  '.repeat(d) + M.label(x) + '  (' + x.id + ')' })), emptyLabel);
+  const refSelect = (e, prop, coll, emptyLabel, filter) => F.refSelect(e, prop,
+    F.candidates(coll, x => excluding(e, coll)(x) && (!filter || filter(x))).map(({ x, d }) => ({ value: M.refOf(coll, x.id), label: '  '.repeat(d) + M.label(x) + '  (' + x.id + ')' })), emptyLabel);
 
   function uriField(e, prop, label, hint) {
     const v = e.obj[prop] || '';
