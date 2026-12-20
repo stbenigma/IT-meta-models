@@ -1,0 +1,32 @@
+name: Check JSON Schemata
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  validate-schemata:
+    name: Validate JSON Schemata
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Abhängigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install jsonschema
+
+      - name: JSON-Schemata prüfen
+        run: |
+          echo "******* check json-schema files for compliance in directory $GITHUB_WORKSPACE/metamodel-spec/json-schemas"
+          python "$GITHUB_WORKSPACE/metamodel-spec/validation/validateschemata.py" -v "$GITHUB_WORKSPACE/metamodel-spec/json-schemas"
