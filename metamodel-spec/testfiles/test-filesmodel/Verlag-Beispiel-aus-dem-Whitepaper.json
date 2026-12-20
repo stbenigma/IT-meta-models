@@ -9,6 +9,7 @@
     {
       "elementId": "DOMCAT-01",
       "name": "Base domains",
+      "categoryType": "Domain",
       "description": "Basic unspecified  domains",
       "additionalProps": [
         {
@@ -19,6 +20,7 @@
     {
       "elementId": "DOMCAT-02",
       "name": "Often used domains",
+      "categoryType": "Domain",
       "parent": "#/Categories/DOMCAT-01",
       "description": "Basic unspecified  domains",
       "additionalProps": [
@@ -30,6 +32,7 @@
     {
       "elementId": "CAT-3",
       "name": "Physical domains",
+      "categoryType": "Domain",
       "parent": "#/Categories/DOMCAT-01",
       "additionalProps": [
         {
@@ -40,6 +43,7 @@
     {
       "elementId": "c_wdtqe0p",
       "name": "Verlag",
+      "categoryType": "Entity",
       "description": "Firma",
       "additionalProps": [
         {
@@ -50,6 +54,7 @@
     {
       "elementId": "c_8imcmss",
       "name": "Autor",
+      "categoryType": "Entity",
       "description": "",
       "additionalProps": [
         {

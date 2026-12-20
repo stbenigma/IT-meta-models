@@ -3226,6 +3226,7 @@
     {
       "elementId": "c_s3czcz1",
       "name": "Informationsmodell",
+      "categoryType": "Entity",
       "additionalProps": [
         {
           "color": "3ECDBC"
@@ -3235,6 +3236,7 @@
     {
       "elementId": "c_ma5qw71",
       "name": "Metamodell",
+      "categoryType": "Entity",
       "additionalProps": [
         {
           "color": "F79724"
@@ -3244,6 +3246,7 @@
     {
       "elementId": "c_c0xy0h6",
       "name": "Modell Verwaltung",
+      "categoryType": "Entity",
       "additionalProps": [
         {
           "color": "C4C7F2"
@@ -3253,6 +3256,7 @@
     {
       "elementId": "c_uppsztl",
       "name": "Organisation",
+      "categoryType": "Entity",
       "description": "Personen, Rollen, Jobs",
       "additionalProps": [
         {
@@ -3263,6 +3267,7 @@
     {
       "elementId": "c_7fps0mf",
       "name": "Quellen",
+      "categoryType": "Entity",
       "additionalProps": [
         {
           "color": "9DBEEC"

@@ -30,8 +30,9 @@ positional arguments:
 ## validate_semantics.py
 Prüft JSON-Modelldateien (eine Datei, mehrere Dateien oder Verzeichnisse) gegen ihr JSON-Schema (aus `$schema`)
 und gegen semantische Regeln: elementId eindeutig, Verweise `datei#/Liste/id` auflösbar, Zirkel (Warnung),
-Hierarchie-Zyklen über `parent`/`basedOn` u. a. (Fehler), doppelte Verweise, name eindeutig, `$id` = Dateiname,
-Importzyklen zwischen Dateien, DataModel-Regeln. Details im Kopf der Datei.
+Hierarchie-Zyklen über `parent`/`basedOn` u. a. (Fehler), doppelte Verweise, name eindeutig (bei Categories je
+`categoryType` und `parent`), `$id` = Dateiname, Importzyklen zwischen Dateien, DataModel-Regeln, Category-Typ (ein Element
+referenziert nur Categories mit passendem `categoryType`). Details im Kopf der Datei.
 
 Benötigt `pip install "jsonschema>=4.18"`.
 

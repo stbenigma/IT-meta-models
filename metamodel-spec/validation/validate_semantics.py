@@ -27,12 +27,18 @@ Je Datei:
      Verweise    als gleich gelten auch verschieden geschriebene Verweise auf dasselbe Element. WARNUNG.
   6. name        "name" ist in einer Liste von Elementen (mit elementId) eindeutig. Haben die Elemente eine
                  Eigenschaft "parent" oder "parentId", gilt die Eindeutigkeit je Elternteil (Attributnamen sind
-                 nur innerhalb ihres Objekts eindeutig). WARNUNG.
+                 nur innerhalb ihres Objekts eindeutig). Haben die Elemente eine Eigenschaft "categoryType"
+                 (Categories), gilt die Eindeutigkeit je categoryType und Elternteil. WARNUNG.
   7. $id         "$id" (falls vorhanden) entspricht dem Dateinamen. WARNUNG.
   8. Import      Datei A verweist auf Datei B und B auf A (auch längere Ketten über mehrere Dateien). WARNUNG.
      zyklus
   9. DataModel   zusätzliche Regeln für Dateien mit DataModel-schema.json (Schlüssel, Fremdschlüssel, refKey,
                  Group-Domains, Objekt-Verweise, isA), siehe check_datamodel().
+ 10. Category-   ein Element darf nur Categories seines Typs referenzieren (categoryType, auch dateiübergreifend):
+     Typ         Entities.category -> Entity, Domains.category -> Domain, DataObjects.category -> DataObject,
+                 Sources.category -> Source, Organisations.category -> Organisation, Systems.category und
+                 DataFlows.from/to -> System; Categories.parent -> gleicher categoryType wie die Unterkategorie.
+                 Abweichung = FEHLER, fehlender categoryType am Ziel = WARNUNG. Siehe CATEGORY_TYPE_OF.
 
 Aufruf:
   python validate_semantics.py [verzeichnis|datei ...] [-r] [-s json-schemas] [--no-schema]
@@ -42,7 +48,7 @@ Aufruf:
   -r             Unterverzeichnisse einbeziehen
   -s DIR         Ersatz-Verzeichnis für Schemas, falls "$schema" relativ zur Datei nicht auffindbar ist
                  (Default: ../json-schemas relativ zu diesem Skript, also metamodel-spec/json-schemas)
-  --no-schema    Schema-Prüfung überspringen (Prüfungen 2-9 laufen weiter)
+  --no-schema    Schema-Prüfung überspringen (Prüfungen 2-10 laufen weiter)
   --exclude GLOB Dateien/Verzeichnisse ausschließen (Muster auf Name oder relativen Pfad), mehrfach möglich
   --strict       Warnungen führen ebenfalls zu Exit-Code 1
   -q             nur Fehler und Warnungen, keine OK-Zeilen
@@ -66,6 +72,19 @@ HIERARCHY = {"parent", "parents", "parentId", "parentIds", "supertypeId", "super
 KEY_REF_RE = re.compile(r"/keys/\d+/(elements|keyAttributes)(/\d+)?$")
 KEY_LABEL = "keys"
 DEFAULT_EXCLUDES = [".git", "node_modules", "__pycache__"]
+# Prüfung 10: (Liste des verweisenden Elements, Eigenschaft) -> erwarteter categoryType der referenzierten Category.
+# None = derselbe categoryType wie das verweisende Element (Unterkategorie -> Oberkategorie).
+CATEGORY_TYPE_OF = {
+    ("Entities", "category"): "Entity",
+    ("Domains", "category"): "Domain",
+    ("DataObjects", "category"): "DataObject",
+    ("Sources", "category"): "Source",
+    ("Organisations", "category"): "Organisation",
+    ("Systems", "category"): "System",
+    ("DataFlows", "from"): "System",
+    ("DataFlows", "to"): "System",
+    ("Categories", "parent"): None,
+}
 
 
 def unescape(seg):
@@ -99,7 +118,7 @@ class Doc:
         self.coll = {}       # Listenpfad "/Domains" -> {elementId: Element}  (erstes Element je ID)
         self.node_of = {}    # id(Element-dict) -> (dateiname, Listenpfad, elementId)
         self.dups = []       # (Listenpfad, elementId, Anzahl)
-        self.name_dups = []  # (Listenpfad, name, parent oder None, [elementIds])
+        self.name_dups = []  # (Listenpfad, name, parent oder None, categoryType oder None, [elementIds])
         if isinstance(self.data, dict):
             self._index(self.data, "")
 
@@ -122,8 +141,9 @@ class Doc:
                     nm = x.get("name")
                     if isinstance(nm, str) and nm != "":
                         par = next((x[k] for k in ("parent", "parentId") if isinstance(x.get(k), str)), None)
-                        by_name.setdefault((par, nm), []).append(x["elementId"])
-                self.name_dups += [(ptr, nm, par, ids) for (par, nm), ids in by_name.items() if len(ids) > 1]
+                        ctype = x.get("categoryType") if isinstance(x.get("categoryType"), str) else None
+                        by_name.setdefault((ctype, par, nm), []).append(x["elementId"])
+                self.name_dups += [(ptr, nm, par, ctype, ids) for (ctype, par, nm), ids in by_name.items() if len(ids) > 1]
             for i, v in enumerate(node):
                 self._index(v, f"{ptr}/{i}")
 
@@ -206,6 +226,34 @@ def resolve(doc, ref, docs):
     if eid not in elems:
         return None, f"Element mit elementId '{eid}' fehlt in '{walked}'{' von ' + fpart if fpart else ''}"
     return (target.label, walked, eid), None
+
+
+def last_seg(listptr):
+    """'/Diagrams/0/nodes' -> 'nodes'"""
+    return unescape(listptr.rsplit("/", 1)[-1])
+
+
+def check_category_type(doc, owner, label, ref, ptr, target, docs):
+    """Prüfung 10 -> (None, None) | ("errors"|"warnings", Text). owner/target = (dateiname, Listenpfad, elementId)"""
+    if last_seg(target[1]) != "Categories":
+        return None, None
+    key = (last_seg(owner[1]), label)
+    if key not in CATEGORY_TYPE_OF:
+        return None, None
+    fpart = REF_RE.match(ref).group("file")
+    tdoc = docs.get(doc.path.parent / fpart) if fpart else doc
+    got = tdoc.coll.get(target[1], {}).get(target[2], {}).get("categoryType")
+    expected = CATEGORY_TYPE_OF[key]
+    if expected is None:  # parent einer Category: gleicher Typ wie die Unterkategorie
+        expected = doc.coll.get(owner[1], {}).get(owner[2], {}).get("categoryType")
+        if not isinstance(expected, str):
+            return None, None  # fehlender categoryType der Unterkategorie wird bei ihrem eigenen Verweis/Schema gemeldet
+    if not isinstance(got, str):
+        return "warnings", f"Verweis '{ref}' in {ptr}: Kategorie '{target[2]}' hat keinen categoryType (erwartet '{expected}')"
+    if got != expected:
+        return "errors", (f"Verweis '{ref}' in {ptr}: Kategorie '{target[2]}' hat categoryType '{got}', "
+                          f"'{key[0]}.{key[1]}' verlangt '{expected}'")
+    return None, None
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -646,6 +694,10 @@ def main(argv=None):
                 r["errors"].append(f"Verweis '{ref}' in {ptr}: {why}")
             elif owner is not None and target is not None:
                 file_edges.append((owner, KEY_LABEL if KEY_REF_RE.search(ptr) else label, target))
+                # 10. Category-Typ
+                level, text = check_category_type(d, owner, label, ref, ptr, target, docs)
+                if text:
+                    r[level].append(text)
         edges[d.label] = file_edges
         # 5. doppelte Verweise in einer Liste
         for ptr, refs in ref_lists:
@@ -658,8 +710,8 @@ def main(argv=None):
                     same = rs[0] if len(set(rs)) == 1 else " / ".join(dict.fromkeys(rs))
                     r["warnings"].append(f"Verweis '{same}' {len(rs)}x in der Liste {ptr}")
         # 6. name eindeutig
-        for ptr, nm, par, ids in d.name_dups:
-            where = f" (parent {par})" if par else ""
+        for ptr, nm, par, ctype, ids in d.name_dups:
+            where = "".join([f" (categoryType {ctype})" if ctype else "", f" (parent {par})" if par else ""])
             r["warnings"].append(f"name '{nm}' in '{ptr}'{where} {len(ids)}x vergeben (elementId: {', '.join(ids)})")
         # 7. $id = Dateiname
         did = d.data.get("$id")

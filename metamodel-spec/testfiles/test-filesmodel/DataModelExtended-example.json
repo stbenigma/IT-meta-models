@@ -9,7 +9,13 @@
   "Categories": [
     {
       "elementId": "C1",
-      "name": "sales"
+      "name": "sales",
+      "categoryType": "DataObject"
+    },
+    {
+      "elementId": "C1-DOM",
+      "name": "sales",
+      "categoryType": "Domain"
     }
   ],
   "Domains": [
@@ -29,7 +35,7 @@
       "elementId": "D-STATUS",
       "name": "OrderStatus",
       "domainType": "LOV",
-      "category": "#/Categories/C1",
+      "category": "#/Categories/C1-DOM",
       "values": [
         {
           "value": "OPEN",

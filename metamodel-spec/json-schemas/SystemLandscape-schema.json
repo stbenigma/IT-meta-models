@@ -285,8 +285,9 @@
               ]
             },
             "bidirectional": {
-              "description": "only forward relation (false) or bidirectional (true)",
-              "type": "boolean"
+              "description": "only forward relation (false) or bidirectional (true). Default false",
+              "type": "boolean",
+              "default": false
             },
             "transformations": {
               "description": "List of transformations making up this dataflow.\n\nThe models and dataobjects referred to in all transformations must be in the list of 'implements' of the from/to-system",
@@ -327,7 +328,8 @@
                 ]
               }
             }
-          }
+          },
+        "required":["from","to"]
         }
       ],
       "unevaluatedProperties": false,

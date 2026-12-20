@@ -15,34 +15,41 @@
   "Categories": [
     {
       "elementId": "CAT-STD",
-      "name": "Standards"
+      "name": "Standards",
+      "categoryType": "Source"
     },
     {
       "elementId": "CAT-STD-ISO",
       "name": "ISO-Normen",
+      "categoryType": "Source",
       "parent": "#/Categories/CAT-STD"
     },
     {
       "elementId": "CAT-STD-GS1",
       "name": "GS1-Standards",
+      "categoryType": "Source",
       "parent": "#/Categories/CAT-STD"
     },
     {
       "elementId": "CAT-LAW",
-      "name": "Gesetze und Verordnungen"
+      "name": "Gesetze und Verordnungen",
+      "categoryType": "Source"
     },
     {
       "elementId": "CAT-LAW-CH",
       "name": "Schweizer Recht",
+      "categoryType": "Source",
       "parent": "#/Categories/CAT-LAW"
     },
     {
       "elementId": "CAT-ORG",
-      "name": "Herausgeber"
+      "name": "Herausgeber",
+      "categoryType": "Organisation"
     },
     {
       "elementId": "CAT-INT",
-      "name": "Interne Richtlinien"
+      "name": "Interne Richtlinien",
+      "categoryType": "Source"
     }
   ],
   "Sources": [

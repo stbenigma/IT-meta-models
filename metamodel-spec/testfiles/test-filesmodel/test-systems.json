@@ -1,99 +1,827 @@
-  {  "$id":"test-systems.json",
-  "$schema":"../../json-schemas/SystemLandscape-schema.json",
-      "modelType": "SystemModel",
-      "name": "test system calaogue",
-      "elementId":"test system calaogue",
-      "description":"Overall system catalogue (testversion) for foryouandyourcustomers.",
-      "Categories": [
+{
+  "$id": "test-systems.json",
+  "$schema": "../../json-schemas/SystemLandscape-schema.json",
+  "modelType": "SystemModel",
+  "name": "test system catalogue",
+  "elementId": "test system catalogue",
+  "description": "Systemkatalog (Testversion) eines Handelsunternehmens mit Produktdaten-Management, E-Commerce und SAP-Backend. Zeigt alle Elemente des SystemLandscape-Schemas: verschachtelte Kategorien, ApplicationGroup/Application/Module, Plattformen und Hosts mit runsOn-Ketten (Applikation -> Plattform -> virtueller Host -> physischer Host), implements-Verweise auf ein Datenmodell sowie gerichtete und bidirektionale Datenflüsse zwischen Systemen und Kategorien.",
+  "version": "0.9",
+  "status": "working",
+  "tags": ["test", "beispiel"],
+  "notes": ["Testdatei: Firmen- und Produktnamen sind beispielhaft."],
+  "Categories": [
+    {
+      "elementId": "TopCat",
+      "name": "Top category",
+      "categoryType": "System",
+      "description": "Wurzel aller Kategorien dieses Systemkatalogs."
+    },
+    {
+      "elementId": "CATG0001",
+      "name": "unsere Applikationen",
+      "categoryType": "System",
+      "parent": "#/Categories/TopCat"
+    },
+    {
+      "elementId": "CATG0002",
+      "name": "externe Applikationen",
+      "categoryType": "System",
+      "description": "Systeme, die von Dritten betrieben werden (SaaS, Partner, Behörden).",
+      "parent": "#/Categories/CATG0001"
+    },
+    {
+      "elementId": "CATG0003",
+      "name": "interne Applikationen",
+      "categoryType": "System",
+      "description": "Systeme im eigenen Betrieb (Rechenzentrum oder eigene Cloud-Instanzen).",
+      "parent": "#/Categories/CATG0001"
+    },
+    {
+      "elementId": "CAT-BIZ",
+      "name": "Geschäftsapplikationen",
+      "categoryType": "System",
+      "parent": "#/Categories/CATG0003"
+    },
+    {
+      "elementId": "CAT-ERP",
+      "name": "ERP und Finanzen",
+      "categoryType": "System",
+      "parent": "#/Categories/CAT-BIZ"
+    },
+    {
+      "elementId": "CAT-PRODUCT",
+      "name": "Produktdaten",
+      "categoryType": "System",
+      "description": "Produktinformation (PIM), Medien (DAM) und Lieferanten-Onboarding.",
+      "parent": "#/Categories/CAT-BIZ"
+    },
+    {
+      "elementId": "CAT-SALES",
+      "name": "Vertrieb und E-Commerce",
+      "categoryType": "System",
+      "parent": "#/Categories/CAT-BIZ"
+    },
+    {
+      "elementId": "CAT-HR",
+      "name": "Personal",
+      "categoryType": "System",
+      "parent": "#/Categories/CAT-BIZ"
+    },
+    {
+      "elementId": "CAT-ANALYTICS",
+      "name": "Analytics und Reporting",
+      "categoryType": "System",
+      "parent": "#/Categories/CATG0003"
+    },
+    {
+      "elementId": "CAT-INTEGRATION",
+      "name": "Integration",
+      "categoryType": "System",
+      "description": "Middleware, EDI und Schnittstellen.",
+      "parent": "#/Categories/CATG0003"
+    },
+    {
+      "elementId": "CAT-SAAS",
+      "name": "SaaS-Dienste",
+      "categoryType": "System",
+      "parent": "#/Categories/CATG0002"
+    },
+    {
+      "elementId": "CAT-PARTNER",
+      "name": "Partner- und Behördensysteme",
+      "categoryType": "System",
+      "parent": "#/Categories/CATG0002"
+    },
+    {
+      "elementId": "CAT-INFRA",
+      "name": "Infrastruktur",
+      "categoryType": "System",
+      "parent": "#/Categories/TopCat"
+    },
+    {
+      "elementId": "CAT-PLATFORM",
+      "name": "Plattformen",
+      "categoryType": "System",
+      "description": "Datenbank-, Applikations- und Web-Server.",
+      "parent": "#/Categories/CAT-INFRA"
+    },
+    {
+      "elementId": "CAT-HOST",
+      "name": "Hosts",
+      "categoryType": "System",
+      "parent": "#/Categories/CAT-INFRA"
+    },
+    {
+      "elementId": "CAT-DC",
+      "name": "Rechenzentrum Zürich",
+      "categoryType": "System",
+      "parent": "#/Categories/CAT-HOST"
+    },
+    {
+      "elementId": "CAT-CLOUD",
+      "name": "Public Cloud (Region Zürich)",
+      "categoryType": "System",
+      "parent": "#/Categories/CAT-HOST"
+    }
+  ],
+  "Systems": [
+    {
+      "elementId": "SYST0001",
+      "name": "System 1",
+      "description": "Platzhalter-Applikation (wird von test-organigram.json referenziert).",
+      "systemType": "Application",
+      "category": "#/Categories/CATG0003"
+    },
+    {
+      "elementId": "SYST0007",
+      "name": "TQMI System",
+      "systemType": "Application",
+      "category": "#/Categories/CATG0002",
+      "description": "foryouandyourcustomers TQMI System\nWiki Beschreibung: https://foryouandyourcustomers.atlassian.net/wiki/spaces/coordination/overview?homepageId=123109383",
+      "tags": ["company"]
+    },
+    {
+      "elementId": "SYST0005",
+      "name": "TQMI realsystem",
+      "systemType": "Module",
+      "parent": "#/Systems/SYST0007",
+      "description": "foryouandyourcustomer TQMI Realsystem Ablage der Dokumente."
+    },
+    {
+      "elementId": "SYST0006",
+      "name": "TQMI Mgt system",
+      "systemType": "Module",
+      "parent": "#/Systems/SYST0007",
+      "description": "TQMI Management system Ablage der Dokumente in google drive"
+    },
+    {
+      "elementId": "SYST0008",
+      "name": "Abacus",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-ERP",
+      "description": "Lohnbuchhaltung (Schweiz). Übergibt die Lohnbuchungen an die Finanzbuchhaltung in SAP FI/CO.",
+      "tags": ["BA", "ZH"],
+      "runsOn": "#/Systems/PLT-MSSQL"
+    },
+    {
+      "elementId": "SYST0009",
+      "name": "mite",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-SAAS",
+      "description": "Stundenbuchungssystem foryouandyourcustomers",
+      "tags": ["company"],
+      "additionalProps": [
         {
-          "elementId": "CATG0001",
-          "name": "unsere Applikationen"
-        },
-        {
-          "elementId": "TopCat",
-          "name": "Top category"
-        },
-        {
-          "elementId": "CATG0002",
-          "name": "externe Applikationen",
-          "parent": "#/Categories/CATG0001"
-        },
-        {
-          "elementId": "CATG0003",
-          "name": "interne Applikationen",
-          "parent": "#/Categories/CATG0001"
+          "link": "https://foryouandyourcustomers.mite.de/"
         }
-      ],
-      "Systems": [
-        {
-          "elementId": "SYST0001",
-          "name": "System 1",
-          "description": "",
-          "systemType": "Application"
-      },
-        {
-          "elementId": "SYST0005",
-          "name": "TQMI realsystem",
-          "systemType": "Module",
-          "parent": "#/Systems/SYST0007",
-          "description": "foryouandyourcustomer TQMI Realsystem Ablage der Dokumente."
-        },
-        {
-          "elementId": "SYST0006",
-          "name": "TQMI Mgt system",
-          "systemType": "Module",
-          "parent": "#/Systems/SYST0007",
-          "description": "TQMI Management system Ablage der Dokumente in google drive"
-        },
-        {
-          "elementId": "SYST0007",
-          "name": "TQMI System",
-          "systemType": "Application",
-          "category": "#/Categories/CATG0002",
-          "description": "foryouandyourcustomers TQMI System\nWiki Beschreibung: https://foryouandyourcustomers.atlassian.net/wiki/spaces/coordination/overview?homepageId=123109383",
-          "tags": ["company"]
-        },
-        {
-          "elementId": "SYST0008",
-          "name": "Abacus",
-          "systemType": "Application",
-          "category": "#/Categories/CATG0003",
-          "tags": ["BA", "ZH"]
-        },
-        {
-          "elementId": "SYST0009",
-          "name": "mite",
-          "systemType": "Application",
-          "description": "Stundenbuchungssystem foryouandyourcustomers",
-          "tags": ["company"],
-          "additionalProps": [
-            {
-              "link": "https://foryouandyourcustomers.mite.de/"
-            }
-          ]
-        },
-        {
-          "elementId": "SYST0010",
-          "name": "personio",
-          "systemType": "Application",
-          "tags": []
-        }
-      ],
-      "DataFlows": [
-        {
-          "elementId": "RELA0002",
-          "name": "geleistete Stunden",
-          "from": "#/Systems/SYST0009",
-          "to": "#/Systems/SYST0010",
-          "bidirectional": false
-        },        {
-          "elementId": "RELA0003",
-          "name": "Eingehende Datenflüsse",
-          "description": "Gegenrichtung: Ausgehende Datenflüsse",
-          "from": "#/Categories/CATG0003",
-          "to": "#/Categories/CATG0002",
-          "bidirectional": true
-        }
-      ]  }
+      ]
+    },
+    {
+      "elementId": "SYST0010",
+      "name": "personio",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-SAAS",
+      "description": "HR-System (SaaS): Mitarbeiterstamm, Abwesenheiten, Stundensaldi.",
+      "tags": []
+    },
 
+    {
+      "elementId": "SYS-SAP",
+      "name": "SAP S/4HANA",
+      "description": "ERP-Gesamtsystem. Gruppiert die SAP-Applikationen; selbst ohne parent (ApplicationGroup darf keinen parent haben).",
+      "systemType": "ApplicationGroup",
+      "category": "#/Categories/CAT-ERP",
+      "version": "2023 FPS02",
+      "status": "accepted",
+      "tags": ["SAP", "kritisch"],
+      "additionalProps": [
+        { "betreiber": "IT Basis" },
+        { "SLA": "24x7", "RTO-Stunden": 4, "RPO-Minuten": 15 }
+      ]
+    },
+    {
+      "elementId": "SYS-SAP-FI",
+      "name": "SAP FI/CO",
+      "description": "Finanzbuchhaltung und Controlling.",
+      "systemType": "Application",
+      "parent": "#/Systems/SYS-SAP",
+      "category": "#/Categories/CAT-ERP",
+      "runsOn": "#/Systems/PLT-SAP-AS",
+      "tags": ["SAP"]
+    },
+    {
+      "elementId": "SYS-SAP-SD",
+      "name": "SAP SD",
+      "description": "Vertrieb: Kundenaufträge, Lieferungen, Fakturen.",
+      "systemType": "Application",
+      "parent": "#/Systems/SYS-SAP",
+      "category": "#/Categories/CAT-ERP",
+      "runsOn": "#/Systems/PLT-SAP-AS",
+      "implements": [
+        "DataModelExtended-example.json#/DataObjects/Order",
+        "DataModelExtended-example.json#/DataObjects/Customer",
+        "DataModelExtended-example.json#/DataObjects/Party"
+      ],
+      "tags": ["SAP"]
+    },
+    {
+      "elementId": "SYS-SAP-SD-PRICE",
+      "name": "Preisfindung",
+      "description": "Konditionstechnik für Listen-, Kunden- und Aktionspreise.",
+      "systemType": "Module",
+      "parent": "#/Systems/SYS-SAP-SD",
+      "implements": [
+        "DataModelExtended-example.json#/DataAttributes/Order.total"
+      ]
+    },
+    {
+      "elementId": "SYS-SAP-SD-ATP",
+      "name": "Verfügbarkeitsprüfung",
+      "description": "ATP-Prüfung (available to promise) für Shop und Aussendienst.",
+      "systemType": "Module",
+      "parent": "#/Systems/SYS-SAP-SD"
+    },
+    {
+      "elementId": "SYS-SAP-MM",
+      "name": "SAP MM",
+      "description": "Materialwirtschaft: Artikelstamm (Grunddaten, Logistik), Einkauf, Bestände.",
+      "systemType": "Application",
+      "parent": "#/Systems/SYS-SAP",
+      "category": "#/Categories/CAT-ERP",
+      "runsOn": "#/Systems/PLT-SAP-AS",
+      "tags": ["SAP", "Master-Data"]
+    },
+    {
+      "elementId": "SYS-SAP-EWM",
+      "name": "SAP EWM",
+      "description": "Lagerverwaltung des Zentrallagers.",
+      "systemType": "Application",
+      "parent": "#/Systems/SYS-SAP",
+      "category": "#/Categories/CAT-ERP",
+      "runsOn": "#/Systems/PLT-SAP-AS",
+      "status": "working",
+      "notes": ["Einführung geplant für Q3; bis dahin Lager in SAP MM (WM)."]
+    },
 
+    {
+      "elementId": "SYS-PIM",
+      "name": "PIM",
+      "description": "Product Information Management: führendes System für Marketing- und Klassifikationsdaten (ETIM, GS1-Attribute).",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-PRODUCT",
+      "runsOn": "#/Systems/PLT-JAVA",
+      "version": "7.0",
+      "status": "accepted",
+      "tags": ["Master-Data"],
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
+        }
+      ]
+    },
+    {
+      "elementId": "SYS-PIM-ENRICH",
+      "name": "Anreicherung",
+      "description": "Workflows zur Pflege von Texten, Merkmalen und Übersetzungen.",
+      "systemType": "Module",
+      "parent": "#/Systems/SYS-PIM"
+    },
+    {
+      "elementId": "SYS-PIM-SYND",
+      "name": "Syndikation",
+      "description": "Kanal-spezifische Exporte (Shop, GDSN, Kataloge als BMEcat).",
+      "systemType": "Module",
+      "parent": "#/Systems/SYS-PIM",
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs-Ch3"
+        }
+      ]
+    },
+    {
+      "elementId": "SYS-DAM",
+      "name": "Media-Datenbank (DAM)",
+      "description": "Digital Asset Management für Produktbilder, Datenblätter und Videos.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-PRODUCT",
+      "runsOn": "#/Systems/PLT-WEB",
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/INT-UIX"
+        }
+      ]
+    },
+    {
+      "elementId": "SYS-SUPPLIER",
+      "name": "Lieferantenportal",
+      "description": "Lieferanten liefern Artikeldaten und Medien per Upload oder BMEcat an.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-PRODUCT",
+      "runsOn": "#/Systems/PLT-WEB"
+    },
+
+    {
+      "elementId": "SYS-SHOP",
+      "name": "Online-Shop",
+      "description": "B2B/B2C-Shop als Gruppe aus Frontend, Suche und Checkout.",
+      "systemType": "ApplicationGroup",
+      "category": "#/Categories/CAT-SALES",
+      "tags": ["kritisch", "kundensichtbar"]
+    },
+    {
+      "elementId": "SYS-SHOP-FE",
+      "name": "Shop-Frontend",
+      "description": "Storefront (Headless) mit Warenkorb und Kundenkonto.",
+      "systemType": "Application",
+      "parent": "#/Systems/SYS-SHOP",
+      "category": "#/Categories/CAT-SALES",
+      "runsOn": "#/Systems/PLT-WEB",
+      "implements": [
+        "DataModelExtended-example.json#/DataObjects/Order",
+        "DataModelExtended-example.json#/DataObjects/Customer",
+        "DataModelExtended-example.json#/DataAttributes/Customer.email"
+      ]
+    },
+    {
+      "elementId": "SYS-SHOP-CHECKOUT",
+      "name": "Checkout",
+      "systemType": "Module",
+      "parent": "#/Systems/SYS-SHOP-FE",
+      "implements": [
+        "DataModelExtended-example.json#/DataAttributes/Order.status",
+        "DataModelExtended-example.json#/DataAttributes/Order.total",
+        "DataModelExtended-example.json#/DataAttributes/Order.shipTo"
+      ]
+    },
+    {
+      "elementId": "SYS-SHOP-SEARCH",
+      "name": "Produktsuche",
+      "description": "Volltext- und Facettensuche über den Produktkatalog.",
+      "systemType": "Application",
+      "parent": "#/Systems/SYS-SHOP",
+      "category": "#/Categories/CAT-SALES",
+      "runsOn": "#/Systems/PLT-SEARCH"
+    },
+    {
+      "elementId": "SYS-CRM",
+      "name": "CRM",
+      "description": "Kundenbeziehungsmanagement (SaaS) für Aussendienst und Kundendienst.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-SAAS",
+      "implements": [
+        "DataModelExtended-example.json#/DataObjects/Customer",
+        "DataModelExtended-example.json#/DataObjects/Party"
+      ],
+      "additionalProps": [
+        { "betriebsmodell": "SaaS", "datenstandort": "EU" }
+      ]
+    },
+
+    {
+      "elementId": "SYS-EDI",
+      "name": "EDI-Konverter",
+      "description": "Konvertiert EDIFACT/XML-Nachrichten (ORDERS, DESADV, INVOIC) von und zu Handelspartnern.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "runsOn": "#/Systems/PLT-ESB"
+    },
+    {
+      "elementId": "PLT-ESB",
+      "name": "Integrationsplattform",
+      "description": "Middleware (Message Broker, API-Gateway). Technisch Träger der meisten Datenflüsse; die Datenflüsse in diesem Modell sind logisch und laufen nicht über dieses Element.",
+      "systemType": "Platform",
+      "platformType": "application",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "runsOn": "#/Systems/HOST-INT01"
+    },
+
+    {
+      "elementId": "SYS-DWH",
+      "name": "Data Warehouse",
+      "description": "Zentrale analytische Datenhaltung (Schichten: Staging, Core, Marts).",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-ANALYTICS",
+      "runsOn": "#/Systems/PLT-DWH-DB",
+      "implements": [
+        "DataModelExtended-example.json"
+      ]
+    },
+    {
+      "elementId": "SYS-BI",
+      "name": "BI-Reporting",
+      "description": "Dashboards und Standardberichte für Vertrieb, Einkauf und Finanzen.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-ANALYTICS",
+      "runsOn": "#/Systems/PLT-WEB"
+    },
+
+    {
+      "elementId": "SYS-GDSN",
+      "name": "GS1 GDSN Datenpool",
+      "description": "Externer Datenpool zum Austausch von Artikelstammdaten mit Handelspartnern.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-PARTNER",
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
+        }
+      ]
+    },
+    {
+      "elementId": "SYS-ZOLL",
+      "name": "Zollsystem BAZG",
+      "description": "Elektronische Zollanmeldung beim Bundesamt für Zoll und Grenzsicherheit.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-PARTNER",
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/CH-ZG"
+        }
+      ]
+    },
+    {
+      "elementId": "SYS-PSP",
+      "name": "Payment Service Provider",
+      "description": "Zahlungsabwicklung (Kreditkarte, TWINT, Rechnung).",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-PARTNER",
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/ISO-4217"
+        }
+      ]
+    },
+
+    {
+      "elementId": "PLT-HANA",
+      "name": "SAP HANA",
+      "description": "In-Memory-Datenbank für S/4HANA.",
+      "systemType": "Platform",
+      "platformType": "database",
+      "category": "#/Categories/CAT-PLATFORM",
+      "runsOn": "#/Systems/HOST-HANA01",
+      "version": "2.0 SPS07"
+    },
+    {
+      "elementId": "PLT-SAP-AS",
+      "name": "SAP Application Server",
+      "description": "ABAP-Applikationsserver der S/4HANA-Instanz PRD.",
+      "systemType": "Platform",
+      "platformType": "application",
+      "category": "#/Categories/CAT-PLATFORM",
+      "runsOn": "#/Systems/HOST-SAPAPP01"
+    },
+    {
+      "elementId": "PLT-PG",
+      "name": "PostgreSQL-Cluster",
+      "description": "Datenbank für PIM, DAM und Lieferantenportal.",
+      "systemType": "Platform",
+      "platformType": "database",
+      "category": "#/Categories/CAT-PLATFORM",
+      "runsOn": "#/Systems/HOST-DB01",
+      "version": "16"
+    },
+    {
+      "elementId": "PLT-MSSQL",
+      "name": "MS SQL Server",
+      "description": "Datenbank für Abacus.",
+      "systemType": "Platform",
+      "platformType": "database",
+      "category": "#/Categories/CAT-PLATFORM",
+      "runsOn": "#/Systems/HOST-DB02",
+      "version": "2022"
+    },
+    {
+      "elementId": "PLT-JAVA",
+      "name": "Java Application Server",
+      "systemType": "Platform",
+      "platformType": "application",
+      "category": "#/Categories/CAT-PLATFORM",
+      "runsOn": "#/Systems/HOST-APP01"
+    },
+    {
+      "elementId": "PLT-WEB",
+      "name": "Web-Server-Cluster",
+      "description": "Reverse Proxy und Web-Applikationen (nginx, Node.js).",
+      "systemType": "Platform",
+      "platformType": "webapp",
+      "category": "#/Categories/CAT-PLATFORM",
+      "runsOn": "#/Systems/HOST-WEB01"
+    },
+    {
+      "elementId": "PLT-SEARCH",
+      "name": "Suchindex",
+      "description": "Such-Engine (OpenSearch) für die Produktsuche.",
+      "systemType": "Platform",
+      "platformType": "database",
+      "category": "#/Categories/CAT-PLATFORM",
+      "runsOn": "#/Systems/HOST-WEB02"
+    },
+    {
+      "elementId": "PLT-DWH-DB",
+      "name": "Cloud-Datenbank DWH",
+      "description": "Spaltenorientierte Cloud-Datenbank (managed service, daher ohne runsOn).",
+      "systemType": "Platform",
+      "platformType": "database",
+      "category": "#/Categories/CAT-SAAS"
+    },
+
+    {
+      "elementId": "HOST-ESX01",
+      "name": "esx01",
+      "description": "Virtualisierungs-Host, Blade 1.",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": false,
+      "operatingSystem": "VMware ESXi 8.0",
+      "IP": "10.10.0.11"
+    },
+    {
+      "elementId": "HOST-ESX02",
+      "name": "esx02",
+      "description": "Virtualisierungs-Host, Blade 2.",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": false,
+      "operatingSystem": "VMware ESXi 8.0",
+      "IP": "10.10.0.12"
+    },
+    {
+      "elementId": "HOST-HANA01",
+      "name": "hana01",
+      "description": "Zertifizierte HANA-Appliance (physisch, 2 TB RAM).",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": false,
+      "operatingSystem": "SUSE Linux Enterprise Server for SAP 15 SP5",
+      "IP": "10.10.1.21"
+    },
+    {
+      "elementId": "HOST-SAPAPP01",
+      "name": "sapapp01",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": true,
+      "operatingSystem": "SUSE Linux Enterprise Server for SAP 15 SP5",
+      "IP": "10.10.1.31",
+      "runsOn": "#/Systems/HOST-ESX01"
+    },
+    {
+      "elementId": "HOST-INT01",
+      "name": "int01",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": true,
+      "operatingSystem": "Red Hat Enterprise Linux 9",
+      "IP": "10.10.2.11",
+      "runsOn": "#/Systems/HOST-ESX01"
+    },
+    {
+      "elementId": "HOST-DB01",
+      "name": "db01",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": true,
+      "operatingSystem": "Ubuntu 24.04 LTS",
+      "IP": "10.10.3.11",
+      "runsOn": "#/Systems/HOST-ESX02"
+    },
+    {
+      "elementId": "HOST-DB02",
+      "name": "db02",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": true,
+      "operatingSystem": "Windows Server 2022",
+      "IP": "10.10.3.12",
+      "runsOn": "#/Systems/HOST-ESX02"
+    },
+    {
+      "elementId": "HOST-APP01",
+      "name": "app01",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-DC",
+      "isVirtual": true,
+      "operatingSystem": "Ubuntu 24.04 LTS",
+      "IP": "10.10.4.11",
+      "runsOn": "#/Systems/HOST-ESX02"
+    },
+    {
+      "elementId": "HOST-WEB01",
+      "name": "web01",
+      "description": "Cloud-VM (Instanz im Auto-Scaling-Verbund).",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-CLOUD",
+      "isVirtual": true,
+      "operatingSystem": "Ubuntu 24.04 LTS",
+      "IP": "10.20.0.11"
+    },
+    {
+      "elementId": "HOST-WEB02",
+      "name": "web02",
+      "systemType": "Host",
+      "category": "#/Categories/CAT-CLOUD",
+      "isVirtual": true,
+      "operatingSystem": "Ubuntu 24.04 LTS",
+      "IP": "10.20.0.12"
+    }
+  ],
+  "DataFlows": [
+    {
+      "elementId": "RELA0002",
+      "name": "geleistete Stunden",
+      "from": "#/Systems/SYST0009",
+      "to": "#/Systems/SYST0010",
+      "bidirectional": false
+    },
+    {
+      "elementId": "RELA0003",
+      "name": "Eingehende Datenflüsse",
+      "description": "Gegenrichtung: Ausgehende Datenflüsse",
+      "from": "#/Categories/CATG0003",
+      "to": "#/Categories/CATG0002",
+      "bidirectional": true
+    },
+    {
+      "elementId": "DF-HR-ABACUS",
+      "name": "Lohnrelevante Daten",
+      "description": "Mitarbeiterstamm, Abwesenheiten und Stundensaldi für die Lohnabrechnung.",
+      "from": "#/Systems/SYST0010",
+      "to": "#/Systems/SYST0008",
+      "bidirectional": false,
+      "additionalProps": [ { "technik": "REST-API", "frequenz": "monatlich" } ]
+    },
+    {
+      "elementId": "DF-ABACUS-FI",
+      "name": "Lohnbuchungen",
+      "from": "#/Systems/SYST0008",
+      "to": "#/Systems/SYS-SAP-FI",
+      "bidirectional": false,
+      "additionalProps": [ { "technik": "Datei (CSV)", "frequenz": "monatlich" } ]
+    },
+    {
+      "elementId": "DF-MM-PIM",
+      "name": "Artikel-Grunddaten",
+      "description": "Artikelnummer, GTIN, Mengeneinheiten, Gewichte und Logistikdaten. SAP MM ist für diese Attribute führend.",
+      "from": "#/Systems/SYS-SAP-MM",
+      "to": "#/Systems/SYS-PIM",
+      "bidirectional": false,
+      "tags": ["Master-Data"],
+      "sourceRefs": [
+        { "derivationType": "defines", "sourceElement": "testsources.json#/Sources/GTIN-Check-Digit" }
+      ],
+      "additionalProps": [ { "technik": "IDoc via Integrationsplattform", "frequenz": "nahezu Echtzeit" } ]
+    },
+    {
+      "elementId": "DF-SUPPLIER-PIM",
+      "name": "Lieferanten-Artikeldaten",
+      "from": "#/Systems/SYS-SUPPLIER",
+      "to": "#/Systems/SYS-PIM-ENRICH",
+      "bidirectional": false,
+      "additionalProps": [ { "format": "BMEcat 2005", "frequenz": "bei Upload" } ]
+    },
+    {
+      "elementId": "DF-SUPPLIER-DAM",
+      "name": "Lieferanten-Medien",
+      "from": "#/Systems/SYS-SUPPLIER",
+      "to": "#/Systems/SYS-DAM",
+      "bidirectional": false
+    },
+    {
+      "elementId": "DF-DAM-PIM",
+      "name": "Medien-Verknüpfungen",
+      "description": "PIM erhält Asset-IDs und Renditions; DAM erhält die Artikelzuordnung zurück.",
+      "from": "#/Systems/SYS-DAM",
+      "to": "#/Systems/SYS-PIM",
+      "bidirectional": true
+    },
+    {
+      "elementId": "DF-PIM-SEARCH",
+      "name": "Produktkatalog für Suche",
+      "from": "#/Systems/SYS-PIM-SYND",
+      "to": "#/Systems/SYS-SHOP-SEARCH",
+      "bidirectional": false,
+      "additionalProps": [ { "technik": "Delta-Export JSON", "frequenz": "alle 15 Minuten" } ]
+    },
+    {
+      "elementId": "DF-PIM-SHOP",
+      "name": "Produktdetails",
+      "description": "Texte, Merkmale und Medien-Links für die Produktdetailseite.",
+      "from": "#/Systems/SYS-PIM-SYND",
+      "to": "#/Systems/SYS-SHOP-FE",
+      "bidirectional": false
+    },
+    {
+      "elementId": "DF-PIM-GDSN",
+      "name": "Artikelstammdaten GDSN",
+      "from": "#/Systems/SYS-PIM-SYND",
+      "to": "#/Systems/SYS-GDSN",
+      "bidirectional": false,
+      "sourceRefs": [
+        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs" }
+      ],
+      "notes": ["Bestätigungsnachrichten (CIC) des Datenpools noch nicht modelliert."]
+    },
+    {
+      "elementId": "DF-PRICE-SHOP",
+      "name": "Preise und Verfügbarkeit",
+      "from": "#/Systems/SYS-SAP-SD-PRICE",
+      "to": "#/Systems/SYS-SHOP-FE",
+      "bidirectional": false,
+      "additionalProps": [ { "technik": "synchrone API", "frequenz": "pro Anfrage" } ]
+    },
+    {
+      "elementId": "DF-ATP-SHOP",
+      "name": "Liefertermin-Anfrage",
+      "from": "#/Systems/SYS-SHOP-CHECKOUT",
+      "to": "#/Systems/SYS-SAP-SD-ATP",
+      "bidirectional": true
+    },
+    {
+      "elementId": "DF-SHOP-SD",
+      "name": "Bestellungen",
+      "description": "Im Checkout abgeschlossene Bestellungen werden als Kundenauftrag angelegt.",
+      "from": "#/Systems/SYS-SHOP-CHECKOUT",
+      "to": "#/Systems/SYS-SAP-SD",
+      "bidirectional": false,
+      "tags": ["kritisch"]
+    },
+    {
+      "elementId": "DF-SD-SHOP",
+      "name": "Auftragsstatus",
+      "description": "Lieferung, Faktura und Sendungsverfolgung für das Kundenkonto.",
+      "from": "#/Systems/SYS-SAP-SD",
+      "to": "#/Systems/SYS-SHOP-FE",
+      "bidirectional": false
+    },
+    {
+      "elementId": "DF-SHOP-PSP",
+      "name": "Zahlungen",
+      "description": "Autorisierung und Rückmeldung (Callback) von Zahlungen.",
+      "from": "#/Systems/SYS-SHOP-CHECKOUT",
+      "to": "#/Systems/SYS-PSP",
+      "bidirectional": true,
+      "sourceRefs": [
+        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-4217" }
+      ]
+    },
+    {
+      "elementId": "DF-CRM-SD",
+      "name": "Kundenstamm",
+      "description": "Neukunden aus dem CRM werden in SAP angelegt; Debitorennummer und Kreditlimit fliessen zurück.",
+      "from": "#/Systems/SYS-CRM",
+      "to": "#/Systems/SYS-SAP-SD",
+      "bidirectional": true,
+      "sourceRefs": [
+        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-3166-1" }
+      ]
+    },
+    {
+      "elementId": "DF-EDI-MM",
+      "name": "Einkaufsbelege EDI",
+      "description": "Bestellungen (ORDERS) an Lieferanten; Lieferavis (DESADV) und Rechnungen (INVOIC) zurück.",
+      "from": "#/Systems/SYS-SAP-MM",
+      "to": "#/Systems/SYS-EDI",
+      "bidirectional": true
+    },
+    {
+      "elementId": "DF-SD-ZOLL",
+      "name": "Zollanmeldung Export",
+      "from": "#/Systems/SYS-SAP-SD",
+      "to": "#/Systems/SYS-ZOLL",
+      "bidirectional": false,
+      "sourceRefs": [
+        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/CH-ZG" }
+      ]
+    },
+    {
+      "elementId": "DF-SD-FI",
+      "name": "Debitorenbuchungen",
+      "from": "#/Systems/SYS-SAP-SD",
+      "to": "#/Systems/SYS-SAP-FI",
+      "bidirectional": false
+    },
+    {
+      "elementId": "DF-BIZ-DWH",
+      "name": "Bewegungs- und Stammdaten",
+      "description": "Nächtliche Extraktion aus allen Geschäftsapplikationen (Datenfluss auf Kategorie-Ebene).",
+      "from": "#/Categories/CAT-BIZ",
+      "to": "#/Systems/SYS-DWH",
+      "bidirectional": false,
+      "additionalProps": [ { "technik": "ELT", "frequenz": "täglich 02:00" } ]
+    },
+    {
+      "elementId": "DF-DWH-BI",
+      "name": "Kennzahlen",
+      "from": "#/Systems/SYS-DWH",
+      "to": "#/Systems/SYS-BI",
+      "bidirectional": false
+    }
+  ]
+}

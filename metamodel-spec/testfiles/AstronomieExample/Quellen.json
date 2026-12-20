@@ -7,29 +7,35 @@
   "Categories": [
     {
       "elementId": "Regulatorien",
-      "name": "Regulatorien"
+      "name": "Regulatorien",
+      "categoryType": "Source"
     },
     {
       "elementId": "Gesetze",
       "name": "Gesetze",
+      "categoryType": "Source",
       "parent": "#/Categories/Regulatorien"
     },
     {
       "elementId": "Verordnungen",
       "name": "Verordnungen",
+      "categoryType": "Source",
       "parent": "#/Categories/Regulatorien"
     },
     {
       "elementId": "Standards",
-      "name": "Standards"
+      "name": "Standards",
+      "categoryType": "Source"
     },
     {
       "elementId": "Knowledge",
-      "name": "Knowledge"
+      "name": "Knowledge",
+      "categoryType": "Source"
     },
     {
       "elementId": "ISO",
       "name": "ISO",
+      "categoryType": "Source",
       "description": "International Organization for Standardization, is an independent, non-governmental, international standard development organization composed of representatives from the national standards organizations of member countries",
       "parent": "#/Categories/Standards"
     }

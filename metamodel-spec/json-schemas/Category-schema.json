@@ -3,7 +3,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "0.9",
   "type": "object",
-  "description": "Categories, Categorysing Systems or other Categories for better overview, understanding of the whole picture",
+  "description": "Categories, grouping elements of one type (see categoryType) or other categories of the same type, for better overview and understanding of the whole picture",
   "allOf": [
     {
       "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
@@ -11,18 +11,45 @@
     {
       "type": "object",
       "properties": {
+        "categoryType": {
+          "description": "Type of the elements this category may contain: only elements of this type may refer to the category (property 'category').\n\n**Entity**: entities of an information model\n\n**Domain**: domains (value ranges) of an information or data model\n\n**DataObject**: data objects of a data model\n\n**Source**: sources of a source model\n\n**Organisation**: organisations of a source model\n\n**System**: systems of a system landscape (applications, modules, platforms, hosts), also the from/to of dataflows\n\nA subcategory (parent) has the same categoryType as its parent. Category names are unique per categoryType and parent.",
+          "type": "string",
+          "enum": [
+            "Entity",
+            "Domain",
+            "DataObject",
+            "Source",
+            "Organisation",
+            "System"
+          ]
+        },
         "parent": {
-          "description": "elementId of the category that this category belongs to",
+          "description": "elementId of the category that this category belongs to (same categoryType)",
           "$ref": "#/$defs/CategoryRef"
         }
-      }
+      },
+      "required": [
+        "categoryType"
+      ]
     }
   ],
   "unevaluatedProperties": false,
   "examples": [
-    "SAP-systems",
-    "Accounting",
-    "external databases"
+    {
+      "elementId": "SAP",
+      "name": "SAP-systems",
+      "categoryType": "System"
+    },
+    {
+      "elementId": "ACC",
+      "name": "Accounting",
+      "categoryType": "Entity"
+    },
+    {
+      "elementId": "EXT-DB",
+      "name": "external databases",
+      "categoryType": "Source"
+    }
   ],
   "$defs": {
     "CategoryRef": {

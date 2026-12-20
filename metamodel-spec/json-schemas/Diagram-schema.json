@@ -36,6 +36,10 @@
         "view": {
           "$ref": "#/$defs/View"
         },
+        "nodeTypeDefault": {
+          "description": "default value for all node without a nodeType property",
+          "$ref": "#/$defs/NodeType"
+        },
         "nodes": {
           "type": "array",
           "items": {
@@ -113,18 +117,7 @@
       },
       "additionalProperties": false
     },
-    "Node": {
-      "description": "How one entity is drawn.",
-      "type": "object",
-      "properties": {
-        "elementRef": {
-          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
-        },
-        "position": {
-          "description": "Top-left point of the box as drawn (absolute for top level boxes, relative to position of Supertype type for nested elements.",
-          "$ref": "#/$defs/Point"
-        },
-        "nodeType": {
+    "NodeType": {
           "description": "kind of node element to be drawn",
           "type": "string",
           "enum": [
@@ -156,7 +149,20 @@
             "rectangle",
             "note",
             "ellipse"
-          ]
+          ]},
+    "Node": {
+      "description": "How one entity is drawn.",
+      "type": "object",
+      "properties": {
+        "elementRef": {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        "position": {
+          "description": "Top-left point of the box as drawn (absolute for top level boxes, relative to position of Supertype type for nested elements.",
+          "$ref": "#/$defs/Point"
+        },
+        "nodeType": {
+          "$ref": "#/$defs/NodeType"
         },
         "size": {
           "description": "(automatically calcualated, rectangular enveloping Box width as drawn in this diagram's view.",
