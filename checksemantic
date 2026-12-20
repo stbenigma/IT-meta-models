@@ -1,7 +1,13 @@
 #!/bin/zsh
 
-#checkschemata
+# checksemantic [ziel ...]
+# Prüft JSON-Modelldateien gegen die JSON-Schemas und die semantischen Regeln (validate_semantics.py).
+# Ohne Argument: alle Testdateien in metamodel-spec/testfiles. Funktioniert aus jedem Verzeichnis.
+# Benötigt: pip install "jsonschema>=4.18"
 #
-parent="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-echo "******* check json-schema files for compliance in directory $parent/json-schemas and with semantic rules" 
-python ${parent}/metamodel-spec/validation/validate_semantics.py -q -r ${parent}/metamodel-spec/testfiles
+parent="${0:A:h}"
+if (( $# == 0 )); then
+  set -- "${parent}/metamodel-spec/testfiles"
+fi
+echo "******* check json files against $parent/metamodel-spec/json-schemas and semantic rules: $*"
+python3 "${parent}/metamodel-spec/validation/validate_semantics.py" -q -r "$@"

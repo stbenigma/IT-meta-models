@@ -71,10 +71,12 @@
               ]
             },
             "systemType": {
-              "description": "**Application**: identifiable SW package from one provider, offering a bunch of business functionality.\n\n**Platform**: Basic technical functions that applications are built upon, without their own specific end-user purpose.\n\n**Host**: Machine (physical or virtual) with operation system, executing any Software. ",
+              "description": "**ApplicationGroup**, **Application**, **Module**: identifiable SW package (or group of packages, or part of one) from one provider, offering a bunch of business functionality. A Module is part of an Application (parent required).\n\n**Platform**: Basic technical functions that applications are built upon, without their own specific end-user purpose (see platformType).\n\n**Host**: Machine (physical or virtual) with operation system, executing any Software. ",
               "type": "string",
               "enum": [
+                "ApplicationGroup",
                 "Application",
+                "Module",
                 "Platform",
                 "Host"
               ]
@@ -134,60 +136,59 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Systens.*$"
+          "pattern": ".*#/Systems/.*$"
         }
       ]
     },
     "Application": {
       "type": "object",
-      "oneOf": [
-        {
-          "description": "",
-          "type": "object",
-          "properties": {
-            "systemType": {
-              "const": "ApplicationGroup"
-            }
-          },
-          "required": [
-            "systemType"
+      "description": "Application kinds: ApplicationGroup, Application, Module (Module requires parent)",
+      "properties": {
+        "systemType": {
+          "enum": [
+            "ApplicationGroup",
+            "Application",
+            "Module"
           ]
         },
+        "parent": {
+          "description": "elementId of the application this (sub-)application (function, module, usecase) is part of",
+          "$ref": "#/$defs/SystemRef"
+        }
+      },
+      "required": [
+        "systemType"
+      ],
+      "allOf": [
         {
-          "description": "",
-          "type": "object",
-          "properties": {
-            "systemType": {
-              "const": "Application"
-            },
-            "parent": {
-              "description": "elementId of the application this (sub-)application (function, module, usecase) runs on",
-              "$ref": "#/$defs/SystemRef"
+          "if": {
+            "properties": {
+              "systemType": {
+                "const": "ApplicationGroup"
+              }
             }
           },
-          "required": [
-            "systemType"
-          ]
+          "then": {
+            "properties": {
+              "parent": false
+            }
+          }
         },
         {
-          "description": "",
-          "type": "object",
-          "properties": {
-            "systemType": {
-              "const": "Module"
-            },
-            "parent": {
-              "description": "elementId of the application this (sub-)application (function, module, usecase) runs on",
-              "$ref": "#/$defs/SystemRef"
+          "if": {
+            "properties": {
+              "systemType": {
+                "const": "Module"
+              }
             }
           },
-          "required": [
-            "systemType",
-            "parent"
-          ]
+          "then": {
+            "required": [
+              "parent"
+            ]
+          }
         }
       ],
-      "unevaluatedProperties": false,
       "examples": [
         "ERP SAP",
         "accounting software",
@@ -199,61 +200,23 @@
     "Platform": {
       "type": "object",
       "description": "Basic technical functions that applications are built upon, without their own specific end-user purpose.",
-      "oneOf": [
-        {
-          "description": "",
-          "type": "object",
-          "properties": {
-            "systemType": {
-              "const": "DB-server"
-            }
-          },
-          "required": [
-            "systemType"
-          ]
-        },
-        {
-          "description": "",
-          "type": "object",
-          "properties": {
-            "systemType": {
-              "const": "APP-server"
-            }
-          },
-          "required": [
-            "systemType"
-          ]
-        },
-        {
-          "description": "",
-          "type": "object",
-          "properties": {
-            "systemType": {
-              "const": "WEB-server"
-            }
-          },
-          "required": [
-            "systemType"
-          ]
-        }
-      ],
       "properties": {
         "systemType": {
           "const": "Platform"
         },
         "platformType": {
+          "description": "kind of platform: database (DB-server), application (APP-server), webapp (WEB-server)",
           "type": "string",
           "enum": [
             "database",
             "application",
-            "web"
+            "webapp"
           ]
         }
       },
       "required": [
         "systemType"
       ],
-      "unevaluatedProperties": false,
       "examples": [
         "Physical blade server",
         "VMware VM",
@@ -282,7 +245,8 @@
       },
       "required": [
         "systemType"
-      ]
+      ],
+      "type": "object"
     },
     "DataFlow": {
       "allOf": [
@@ -330,7 +294,7 @@
                   {
                     "allOf": [
                       {
-                        "$ref": "Mappings-schema.json.json#/$defs/Transformation"
+                        "$ref": "Mappings-schema.json#/$defs/Transformation"
                       }
                     ]
                   }
@@ -358,16 +322,13 @@
                 ]
               }
             }
-          },
-          "required": [
-            "elementId"
-          ],
-          "unevaluatedProperties": false,
-          "examples": [
-            "dataflow erp-pim",
-            "ETIM-API"
-          ]
+          }
         }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        "dataflow erp-pim",
+        "ETIM-API"
       ]
     }
   }

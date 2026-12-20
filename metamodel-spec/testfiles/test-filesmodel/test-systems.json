@@ -1,5 +1,6 @@
   {  "$id":"test-systems.json",
   "$schema":"../../json-schemas/SystemLandscape-schema.json",
+      "modelType": "SystemModel",
       "name": "test system calaogue",
       "elementId":"test system calaogue",
       "description":"Overall system catalogue (testversion) for foryouandyourcustomers.",
@@ -78,25 +79,20 @@
           "tags": []
         }
       ],
-      "Relations": [
+      "DataFlows": [
         {
           "elementId": "RELA0002",
-          "names": [
-            "geleistete Stunden"
-          ],
+          "name": "geleistete Stunden",
           "from": "#/Systems/SYST0009",
           "to": "#/Systems/SYST0010",
-          "bidirectional": false,
-          "relationType": "dataflow"
+          "bidirectional": false
         },        {
           "elementId": "RELA0003",
-          "names": [
-            "Eingehende Datenflüsse", "Ausgehende Datenflüsse"
-          ],
+          "name": "Eingehende Datenflüsse",
+          "description": "Gegenrichtung: Ausgehende Datenflüsse",
           "from": "#/Categories/CATG0003",
           "to": "#/Categories/CATG0002",
-          "bidirectional": true,
-          "relationType": "dataflow"
+          "bidirectional": true
         }
       ]  }
 

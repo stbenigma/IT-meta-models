@@ -4,7 +4,9 @@ validate_semantics.py - prüft alle JSON-Dateien eines Verzeichnisses (oder eine
 
 Je Datei:
   1. Schema      Struktur gegen das Schema aus "$schema" (relativ zur Datei; Ersatz: gleichnamige Datei in
-                 --schema-dir). Schemadateien (mit "$schema": "https://...") werden übersprungen.
+                 --schema-dir). Schemadateien (mit "$schema": "https://...") werden übersprungen. Folgefehler
+                 von unevaluatedProperties (korrekte Eigenschaften gelten als "unexpected", weil daneben oder darunter
+                 etwas anderes fehlerhaft ist) werden unterdrückt; sie erscheinen wieder, wenn der Rest stimmt.
   2. elementId   in jeder Liste von Elementen (Typ, z. B. /Domains, /Categories) eindeutig.
                  (Eine Eigenschaft elementId, deren Wert selbst ein Verweis ist, z. B. in Diagrammen, zählt nicht
                  als Identifikator.)
@@ -17,8 +19,10 @@ Je Datei:
                  Kontext des ganzen Modells auflösen und melden hier Fehler; dafür gibt es --exclude.
   4. Zirkel      Verweise zwischen Elementen, die im Kreis laufen (A -> B -> A, auch längere), werden als
                  WARNUNG ausgegeben (Selbstverweise nicht). Kreise über reine Hierarchie-Eigenschaften
-                 (parent, parents, parentId, supertypeId, ...) sind dagegen FEHLER; Hierarchie-Eigenschaften zählen
-                 bei den Warnungen nicht mit (Enthaltensein ist kein Zirkel: Objekt -> Schlüssel -> Attribut -> parent).
+                 (parent, parents, parentId, supertypeId, basedOn, runsOn, ...) sind dagegen FEHLER; Hierarchie-Eigenschaften
+                 zählen bei den Warnungen nicht mit (Enthaltensein ist kein Zirkel: Objekt -> Schlüssel -> Attribut ->
+                 parent). Ebenso nicht Verweise aus Schlüsseln (keys[].elements / keyAttributes): eine Entität, deren
+                 Schlüssel eine Beziehung zu einer anderen Entität enthält (identifizierende Beziehung), ist kein Zirkel.
   5. Doppelte    derselbe Verweis kommt in einer Liste mehrfach vor (z. B. zweimal dasselbe in sourceElements);
      Verweise    als gleich gelten auch verschieden geschriebene Verweise auf dasselbe Element. WARNUNG.
   6. name        "name" ist in einer Liste von Elementen (mit elementId) eindeutig. Haben die Elemente eine
@@ -31,10 +35,13 @@ Je Datei:
                  Group-Domains, Objekt-Verweise, isA), siehe check_datamodel().
 
 Aufruf:
-  python validate_semantics.py [verzeichnis|datei] [-r] [-s json-schemas] [--no-schema]
+  python validate_semantics.py [verzeichnis|datei ...] [-r] [-s json-schemas] [--no-schema]
                                           [--exclude GLOB ...] [--strict] [-q]
+  verzeichnis|datei  ein oder mehrere Ziele (Default: aktuelles Verzeichnis); verwiesene Dateien werden
+                 immer mitgeladen, aber nur die genannten werden gemeldet
   -r             Unterverzeichnisse einbeziehen
-  -s DIR         Quelle-Verzeichnis für Schemas (Default: json-schemas neben diesem Skript)
+  -s DIR         Ersatz-Verzeichnis für Schemas, falls "$schema" relativ zur Datei nicht auffindbar ist
+                 (Default: ../json-schemas relativ zu diesem Skript, also metamodel-spec/json-schemas)
   --no-schema    Schema-Prüfung überspringen (Prüfungen 2-9 laufen weiter)
   --exclude GLOB Dateien/Verzeichnisse ausschließen (Muster auf Name oder relativen Pfad), mehrfach möglich
   --strict       Warnungen führen ebenfalls zu Exit-Code 1
@@ -54,7 +61,10 @@ REF_RE = re.compile(r"^(?P<file>[^#\n]*)#(?P<path>(?:/[^/\n]+)+)$")
 SKIP_KEYS = {"$schema", "$id", "$ref", "pattern", "description", "notes", "examples", "expression", "syntaxRule",
              "defaultValue", "displayValue", "toolTip", "shortDescr", "default", "const"}
 # Eigenschaften, die eine Hierarchie ausdrücken (Zyklen = Fehler)
-HIERARCHY = {"parent", "parents", "parentId", "parentIds", "supertypeId", "supertypeIds"}
+HIERARCHY = {"parent", "parents", "parentId", "parentIds", "supertypeId", "supertypeIds", "basedOn", "runsOn"}
+# Verweise aus Schlüsseln: Teil der Identität eines Elements, kein Zirkel (keys[].elements, keys[].keyAttributes)
+KEY_REF_RE = re.compile(r"/keys/\d+/(elements|keyAttributes)(/\d+)?$")
+KEY_LABEL = "keys"
 DEFAULT_EXCLUDES = [".git", "node_modules", "__pycache__"]
 
 
@@ -270,7 +280,7 @@ def cycle_findings(edges_by_file):
             for a, label, b in edges:
                 if kind == "hier" and label not in labels:
                     continue
-                if kind == "warn" and label in HIERARCHY:
+                if kind == "warn" and (label in HIERARCHY or label == KEY_LABEL):
                     continue  # Hierarchie/Enthaltensein ist kein Zirkel (Zyklen darin meldet der Fehler-Durchlauf)
                 graph.setdefault(a, {}).setdefault(b, set()).add(label)
                 graph.setdefault(b, {})
@@ -487,7 +497,9 @@ class Schemas:
 
     def locate(self, doc):
         s = doc.data.get("$schema")
-        if not isinstance(s, str) or s.startswith(("http://", "https://")):
+        if not isinstance(s, str) or not s:
+            return None, 'kein "$schema" angegeben'
+        if s.startswith(("http://", "https://")):
             return None, None
         p = (doc.path.parent / s).resolve()
         if p.is_file():
@@ -516,7 +528,7 @@ class Schemas:
         """-> (Fehlerliste, Schemapfad | None, Hinweis | None)"""
         p, miss = self.locate(doc)
         if p is None:
-            return [f"SCHEMA NICHT GEFUNDEN ({doc}): {miss}"], None, miss
+            return [f"SCHEMA NICHT GEFUNDEN: {miss}"], None, None
         v, bad = self.validator(p)
         if v is None:
             return [f"SCHEMA NICHT LADBAR ({p.name}): {bad}"], p, None
@@ -524,7 +536,24 @@ class Schemas:
             es = sorted(v.iter_errors(doc.data), key=lambda e: list(map(str, e.absolute_path)))
         except Exception as e:
             return [f"SCHEMA NICHT LADBAR ({p.name}): {type(e).__name__}: {str(e)[:200]}"], p, None
+        es = drop_followup_errors(es)
         return ["Schema: /" + "/".join(map(str, e.absolute_path)) + ": " + e.message[:150] for e in es], p, None
+
+
+def drop_followup_errors(es):
+    """unevaluatedProperties-Folgefehler entfernen: Scheitert ein Teilschema (allOf/oneOf) an einer Stelle, zählt
+    jsonschema dessen Eigenschaften nicht als "evaluated" und meldet sie zusätzlich als "unexpected", auch wenn sie
+    korrekt sind. Gibt es an derselben Stelle oder darunter einen anderen Fehler, wird diese Meldung daher
+    unterdrückt (sie erscheint wieder, sobald die anderen Fehler behoben sind)."""
+    paths = [tuple(map(str, e.absolute_path)) for e in es]
+    out = []
+    for i, (e, p) in enumerate(zip(es, paths)):
+        if e.validator == "unevaluatedProperties" and any(
+                j != i and q[:len(p)] == p and (len(q) > len(p) or es[j].validator != "unevaluatedProperties")
+                for j, q in enumerate(paths)):
+            continue
+        out.append(e)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -555,25 +584,29 @@ def is_schema_file(data):
 def main(argv=None):
     base = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("target", nargs="?", default=".")
+    ap.add_argument("targets", nargs="*", default=["."])
     ap.add_argument("-r", "--recursive", action="store_true")
-    ap.add_argument("-s", "--schema-dir", default=str(base / "json-schemas"))
+    ap.add_argument("-s", "--schema-dir", default=str(base.parent / "json-schemas"))
     ap.add_argument("--no-schema", action="store_true")
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("-q", "--quiet", action="store_true")
     a = ap.parse_args(argv)
 
-    t = Path(a.target)
-    if not t.exists():
-        print(f"'{a.target}' existiert nicht")
-        return 2
-    files = find_files(t, a.recursive, DEFAULT_EXCLUDES + a.exclude)
+    files = []
+    for tg in a.targets:
+        t = Path(tg)
+        if not t.exists():
+            print(f"'{tg}' existiert nicht")
+            return 2
+        files += [f for f in find_files(t, a.recursive, DEFAULT_EXCLUDES + a.exclude) if f not in files]
     if not files:
-        print(f"keine JSON-Dateien in '{a.target}'")
+        print(f"keine JSON-Dateien in {', '.join(repr(x) for x in a.targets)}")
         return 2
 
-    docs, schemas = Docs(t if t.is_dir() else t.resolve().parent), Schemas(a.schema_dir)
+    t = Path(a.targets[0])
+    root = (t if t.is_dir() else t.resolve().parent) if len(a.targets) == 1 else Path.cwd()
+    docs, schemas = Docs(root), Schemas(a.schema_dir)
     result = {}  # Datei -> {"errors": [...], "warnings": [...], "notes": [...]}
     scanned = []
     for f in files:
@@ -612,7 +645,7 @@ def main(argv=None):
             if why:
                 r["errors"].append(f"Verweis '{ref}' in {ptr}: {why}")
             elif owner is not None and target is not None:
-                file_edges.append((owner, label, target))
+                file_edges.append((owner, KEY_LABEL if KEY_REF_RE.search(ptr) else label, target))
         edges[d.label] = file_edges
         # 5. doppelte Verweise in einer Liste
         for ptr, refs in ref_lists:

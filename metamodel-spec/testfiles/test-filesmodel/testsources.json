@@ -3,7 +3,7 @@
   "$schema": "../../json-schemas/Sources-schema.json",
   "elementId": "TestSources",
   "name": "Testquellen Produktdaten und Handel",
-  "description": "Beispiel eines SourceModel: externe Standards, Gesetze und Leitfäden, auf die sich Modellelemente über derivations beziehen können.",
+  "description": "Beispiel eines SourceModel: externe Standards, Gesetze und Leitfäden, auf die sich Modellelemente über sourceRefs beziehen können.",
   "modelType": "SourceModel",
   "version": "0.1",
   "status": "working",
@@ -86,7 +86,7 @@
       "description": "Online-Werkzeug zur Berechnung der GTIN-Prüfziffer, erläutert den Algorithmus aus den General Specifications.",
       "category": "#/Categories/CAT-STD-GS1",
       "externalReference": "https://www.gs1.org/services/check-digit-calculator",
-      "derivations": [
+      "sourceRefs": [
         {
           "derivationType": "explains",
           "sourceElement": "#/Sources/GS1-GenSpecs"
@@ -109,7 +109,7 @@
       "description": "Interne Gestaltungsrichtlinien; restringiert die Darstellung von Codes aus ISO 3166-1.",
       "category": "#/Categories/CAT-INT",
       "externalReference": "file:///Shared/Guidelines/UIX-guidelines.pdf",
-      "derivations": [
+      "sourceRefs": [
         {
           "derivationType": "restricts",
           "sourceElement": "#/Sources/ISO-3166-1"

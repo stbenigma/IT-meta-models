@@ -27,7 +27,7 @@
                             "$ref": "#/$defs/IdOrList"
                         },
                         "is1to1": {
-                            "description": "1:1 transformations do not require a rule.",
+                            "description": "1:1 transformations do not require a rule. And can only be true for 1 sourceelement transformed into 1 targetelement",
                             "type": "boolean",
                             "default": false
                         },
