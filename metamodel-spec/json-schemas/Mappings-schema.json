@@ -8,6 +8,14 @@
         "type": "string"
       }
     },
+    "properties": {
+        "transformations": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/Transformation"
+            }
+        }
+    },
     "$defs": {
         "Transformation": {
             "description": "A transformation describes how data values from a source are transformed into data values in the target (or vice versa if bwd is present).\n\nThe target elements must all be in the datamodel, this transformation is part of.",

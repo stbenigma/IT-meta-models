@@ -9,69 +9,58 @@
       "type": "string"
     }
   },
-  "properties": {
-    "elementId": {
-      "type": "string",
-      "minLength": 1
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
     },
-    "name": {
-      "type": "string"
-    },
-    "description": {
-      "description": "text describing the diagram, its purpose, its audience",
-      "type": "string"
-    },
-    "diagramType": {
-      "description": "type of diagram, used for layout options",
-      "type": "string",
-      "enum": [
-        "Information model",
-        "Data model",
-        "System landscape model",
-        "Use case model"
+    {
+      "properties": {
+        "diagramType": {
+          "description": "type of diagram, used for layout options",
+          "type": "string",
+          "enum": [
+            "Information model",
+            "Data model",
+            "System landscape model",
+            "Use case model"
+          ]
+        },
+        "scope": {
+          "description": "all: every entity of the model (new ones appear automatically). selection: only the entities in nodes; relationships to entities outside are not shown.",
+          "type": "string",
+          "enum": [
+            "all",
+            "selection"
+          ]
+        },
+        "view": {
+          "$ref": "#/$defs/View"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          }
+        },
+        "additionalProps": {
+          "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
+          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        }
+      },
+      "required": [
+        "scope",
+        "nodes"
       ]
-    },
-    "scope": {
-      "description": "all: every entity of the model (new ones appear automatically). selection: only the entities in nodes; relationships to entities outside are not shown.",
-      "type": "string",
-      "enum": [
-        "all",
-        "selection"
-      ]
-    },
-    "view": {
-      "$ref": "#/$defs/View"
-    },
-    "nodes": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Node"
-      }
-    },
-    "edges": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/Edge"
-      }
-    },
-    "additionalProps": {
-      "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
-      "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
     }
-  },
-  "required": [
-    "elementId",
-    "name",
-    "scope",
-    "nodes"
   ],
   "unevaluatedProperties": false,
   "$defs": {
-    "Ref": {
-      "description": "JSON pointer to a model element, e.g. \"#/Entities/E1\" or \"verlag.json#/Relations/R3\".",
-      "type": "string",
-      "pattern": "^[^#]*#/(Entities|Relations)/[^/]+$"
-    },
     "Point": {
       "type": "object",
       "properties": {
@@ -107,12 +96,13 @@
       "additionalProperties": false
     },
     "View": {
-      "description": "What entity boxes show; box sizes in this diagram were computed for it.",
+      "description": "What entity boxes show; box siz-s in this diagram were computed for it.",
       "type": "object",
       "properties": {
         "attributes": {
           "enum": [
             "none",
+            "descriptive",
             "mandatory",
             "all"
           ]
@@ -127,42 +117,62 @@
       "description": "How one entity is drawn.",
       "type": "object",
       "properties": {
-        "ref": {
-          "$ref": "#/$defs/Ref"
+        "elementRef": {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
-        "x": {
-          "type": "number",
-          "description": "Top-left of the box as drawn (absolute, also for subtypes)."
+        "position": {
+          "description": "Top-left point of the box as drawn (absolute for top level boxes, relative to position of Supertype type for nested elements.",
+          "$ref": "#/$defs/Point"
         },
-        "y": {
-          "type": "number"
-        },
-        "w": {
-          "type": "number",
-          "description": "Box width as drawn in this diagram's view."
-        },
-        "h": {
-          "type": "number"
+        "nodeType": {
+          "description": "kind of node element to be drawn",
+          "type": "string",
+          "enum": [
+            "rectangle",
+            "rounded rectangle",
+            "square",
+            "circle",
+            "ellipse",
+            "oval",
+            "diamond",
+            "rhombus",
+            "parallelogram",
+            "trapezoid",
+            "hexagon",
+            "pentagon",
+            "triangle",
+            "cylinder",
+            "cloud",
+            "document",
+            "arrow",
+            "chevron",
+            "stadium",
+            "note",
+            "cube",
+            "star",
+            "cross"
+          ],
+          "examples": [
+            "rectangle",
+            "note",
+            "ellipse"
+          ]
         },
         "size": {
-          "$ref": "#/$defs/Size",
-          "description": "Size set by the user; the box is never smaller than its content."
+          "description": "(automatically calcualated, rectangular enveloping Box width as drawn in this diagram's view.",
+          "$ref": "#/$defs/Size"
+        },
+        "setSize": {
+          "description": "Size set by the user; the box is never smaller than its content.",
+          "$ref": "#/$defs/Size"
         },
         "collapsed": {
-          "type": "boolean",
-          "description": "Supertype drawn closed, its subtypes hidden."
-        },
-        "nested": {
-          "$ref": "#/$defs/Point",
-          "description": "Position inside the supertype's box (subtypes only), relative to its subtype area."
-        },
-        "category": {
-          "type": "string",
-          "description": "Id of a category of this diagram."
+          "description": "Supertype drawn closed after opening, its subtypes hidden.",
+          "type": "boolean"
         }
       },
       "required": [
-        "ref"
+        "elementRef"
       ],
       "additionalProperties": false
     },
@@ -193,44 +203,115 @@
       ],
       "additionalProperties": false
     },
+    "LineType": {
+      "description": "",
+      "type": "string",
+      "enum": [
+        "solid",
+        "dashed",
+        "dotted"
+      ]
+    },
+    "LineEndType": {
+      "type": "string",
+      "enum": [
+        "none",
+        "round cap",
+        "square cap",
+        "filled triangle arrow",
+        "hollow triangle arrow",
+        "line arrow",
+        "tealth arrow",
+        "half arrow",
+        "reverse arrow",
+        "double arrow",
+        "chevron",
+        "filled diamond",
+        "hollow diamond",
+        "filled circle",
+        "hollow circle,",
+        "hollow square",
+        "filled square",
+        "bar",
+        "slash tick",
+        "architectural tick",
+        "crow's foot",
+        "crow's foot with bar",
+        "crow's foot with circle",
+        "hook",
+        "half-circle",
+        "lollipop",
+        "ball"
+      ]
+    },
+    "AttachPoint": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "description": "anchor at starting node",
+          "$ref": "#/$defs/Anchor"
+        },
+        "labelPos": {
+          "$ref": "#/$defs/Point",
+          "description": "Position of the fwd verb at starting or ending line part."
+        },
+        "lineEndType": {
+          "description": "form of line end at the attachPoint",
+          "$ref": "#/$defs/LineEndType"
+        },
+        "lineType": {
+          "description": "Line type from starting (fwd) or ending (bwd) end",
+          "$ref": "#/$defs/LineType"
+        }
+      },
+      "required": [
+        "anchor",
+        "lineEndType"
+      ]
+    },
     "Edge": {
       "description": "How one relationship is drawn. fwd/bwd correspond to the relationship's fwd/bwd ends.",
       "type": "object",
       "properties": {
-        "ref": {
-          "$ref": "#/$defs/Ref"
+        "elementRef": {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        "startPoint": {
+          "$ref": "#/$defs/AttachPoint"
+        },
+        "endPoint": {
+          "description": "Attach point at target element. No lineType (it is taken from fwd or if there are route points from the last routepoint",
+          "$ref": "#/$defs/AttachPoint"
         },
         "route": {
-          "enum": [
-            "straight",
-            "ortho"
-          ],
-          "description": "straight line or elbow (orthogonal) line"
-        },
-        "anchorFwd": {
-          "$ref": "#/$defs/Anchor"
-        },
-        "anchorBwd": {
-          "$ref": "#/$defs/Anchor"
-        },
-        "labelFwd": {
-          "$ref": "#/$defs/Point",
-          "description": "Position of the fwd verb (text anchor point)."
-        },
-        "labelBwd": {
-          "$ref": "#/$defs/Point"
-        },
-        "bends": {
+          "description": "bending points from start to end ",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Point"
+            "type": "object",
+            "properties": {
+              "point": {
+                "description": "absolut position of bending point on diagram",
+                "$ref": "#/$defs/Point"
+              },
+              "lineType": {
+                "description": "lineType from bending point towards next bending point or endPoint",
+                "$ref": "#/$defs/LineType"
+              }
+            },
+            "required": [
+              "point",
+              "lineType"
+            ]
           },
-          "description": "Elbow lines shaped by the user: corner points between the two ends."
+          "minItems": 1
         }
       },
       "required": [
-        "ref"
+        "startPoint",
+        "endPoint",
+        "elementRef"
       ],
+      "unevaluatedItems": false,
       "additionalProperties": false
     }
   }

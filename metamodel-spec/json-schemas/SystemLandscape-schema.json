@@ -39,7 +39,12 @@
             "$ref": "#/$defs/DataFlow"
           }
         },
-        "Diagrams": {}
+        "Diagrams": {
+          "description": "List of diagerams displaying (parts of) system model ",
+          "type": "array",
+          "items": {
+            "$ref": "Diagram-schema.json"
+          }}
       }
     }
   ],
