@@ -309,8 +309,9 @@ IM.inspector = (function () {
       const en = M.end(r, side), ent = M.endEnt(r, side);
       return h('div', { class: 'end-flags' }, h('span', { class: 'small' }, (ent ? M.short(ent) : '?') + ': '),
         h('label', { class: 'flag' }, h('input', { type: 'checkbox', checked: en.historicised === true, onchange: ev => setEnd(r, side, 'historicised', ev.target.checked ? true : undefined) }), 'historisiert'),
+        inheritsFlag(r, side),
         Number.isInteger(en.arcNumber) ? h('span', { class: 'small muted' }, ` Bogen ${en.arcNumber}${en.inboxArc ? ' (inboxArc)' : ''}`) : null);
-    }))));
+    })), r.sub || (M.end(r, 'fwd').cardinality === '1' && M.end(r, 'bwd').cardinality === '1')));
     if (!r.sub) wrap.append(section('look', 'Darstellung im Diagramm', 0, lookEditor(r), true));
     wrap.append(fld('Beschreibung', textarea(r.key, 'description', o.description)));
     wrap.append(section('rel-examples', 'Beispiele', (o.examples || []).length, F.examplesEditor(r), (o.examples || []).length > 0));
@@ -319,6 +320,19 @@ IM.inspector = (function () {
     wrap.append(h('div', { class: 'ed-foot' }, h('span', { class: 'grow' }),
       h('button', { class: 'btn btn-g btn-s btn-del', onclick: () => IM.app.removeElement(r.key) }, r.sub ? 'Vererbung löschen' : 'Beziehung löschen')));
     return wrap;
+  }
+  /** „erbt“ (inherits) an einem Ende: nur bei 1:1-Beziehungen (oder zum Entfernen an einer bestehenden Vererbung);
+   *  nur ein Ende kann erben. Entfernen nimmt inboxArc am Gegenende mit (inboxArc verlangt inherits). */
+  function inheritsFlag(r, side) {
+    const en = M.end(r, side), ot = M.end(r, M.otherSide(side));
+    const oneToOne = en.cardinality === '1' && ot.cardinality === '1';
+    if (!oneToOne && en.inherits !== true) return null;
+    const ent = M.endEnt(r, side), sup = M.endEnt(r, M.otherSide(side));
+    return h('label', { class: 'flag', title: `${ent ? M.short(ent) : '?'} erbt Attribute, Schlüssel und Beziehungen von ${sup ? M.short(sup) : '?'} (Subtyp)` },
+      h('input', { type: 'checkbox', checked: en.inherits === true, disabled: ot.inherits === true && en.inherits !== true, onchange: ev => M.update(r.key, o => {
+        if (ev.target.checked) M.insertOrdered(o[side], 'inherits', true, CFG.endOrder);
+        else { delete o[side].inherits; delete o[M.otherSide(side)].inboxArc; }
+      }) }), 'erbt (inherits)');
   }
   function lookEditor(r) {
     const dia = IM.app.diagram();

@@ -22,7 +22,7 @@
       "name": "Often used domains",
       "categoryType": "Domain",
       "parent": "#/Categories/DOMCAT-01",
-      "description": "Basic unspecified  domains",
+      "description": "Basic often used domains",
       "additionalProps": [
         {
           "color": "#3ccd68"

@@ -99,6 +99,7 @@ FY.shell = (function () {
       const f = candidates.find(c => c.name === pick);
       if (!f) return;
       if (!S.io.parse(f.text, f.name, f.handle)) return;
+      M.state.fileMtime = f.lastModified || null;   // für die Erkennung externer Änderungen (fileio.js)
       X().load(r.name, r.files, r.skipped, r.dirHandle);
       report();
     }

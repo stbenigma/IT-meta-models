@@ -1,7 +1,7 @@
 /*
  * folder.js – Ordner wählen und die *.json-Dateien darin lesen (für alle Showcase-Editoren).
  *
- *   FY.folder.pick({ startIn, write })  → { name, dirHandle|null, files:[{name, text, handle}], skipped:[{name, reason}] }
+ *   FY.folder.pick({ startIn, write })  → { name, dirHandle|null, files:[{name, text, handle, lastModified}], skipped:[{name, reason}] }
  *   FY.folder.read(dirHandle)           → { files, skipped }   (erneut einlesen ohne Dialog, nur Chrome/Edge)
  *
  * Chrome/Edge: showDirectoryPicker. startIn (Handle der geöffneten Datei, sonst zuletzt benutzter Ort) ist nur ein Komfort: wirft der Browser
@@ -40,7 +40,7 @@ FY.folder = (function () {
         const name = (all[0].webkitRelativePath || '').split('/')[0] || '(Ordner)';
         const files = [], skipped = [];
         for (const f of top) {
-          try { files.push({ name: f.name, text: await f.text(), handle: null }); }
+          try { files.push({ name: f.name, text: await f.text(), handle: null, lastModified: f.lastModified }); }
           catch (ex) { skipped.push({ name: f.name, reason: ex.name + ': ' + ex.message }); }
         }
         files.sort((a, b) => a.name.localeCompare(b.name));
@@ -65,7 +65,7 @@ FY.folder = (function () {
       if (h.kind !== 'file') { skipped.push({ name, reason: 'keine normale Datei (' + h.kind + ')' }); continue; }
       try {
         const f = await h.getFile();
-        files.push({ name, text: await f.text(), handle: h });
+        files.push({ name, text: await f.text(), handle: h, lastModified: f.lastModified });
       } catch (ex) { skipped.push({ name, reason: ex.name + ': ' + ex.message }); }
     }
     files.sort((a, b) => a.name.localeCompare(b.name));

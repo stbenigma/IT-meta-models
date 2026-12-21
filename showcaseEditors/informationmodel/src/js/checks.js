@@ -6,7 +6,8 @@
  * Modellierungsregeln (wie im bisherigen Editor, Whitepaper):
  *   Entitätsname doppelt (ohne Gross/klein)                                     → Fehler
  *   Attributname in einer Entität doppelt; Attribut ohne Name                    → Fehler
- *   Beziehung ohne Verb (assocText) in einer Leserichtung                       → Fehler
+ *   Beziehung ohne Verb (assocText) in beiden Leserichtungen                    → Fehler
+ *   Beziehung mit nur einem Verb (eine Leserichtung ohne assocText)             → Warnung
  *   schwaches Verb (config.weakVerbs)                                            → Warnung
  *   Entität ohne Beschreibung; „Lonely wolf“ (keine Beziehung, kein Sub-/Supertyp) → Warnung
  *   „Egomaniac“ (mehr als egoMaxRels Beziehungen oder egoMaxAttrs Attribute)     → Warnung
@@ -118,9 +119,11 @@ IM.checks = (function () {
           continue;
         }
         if (!r.a || !r.b) continue;
+        const verbs = { fwd: (M.end(r, 'fwd').assocText || '').trim(), bwd: (M.end(r, 'bwd').assocText || '').trim() };
+        if (!verbs.fwd && !verbs.bwd) addR('error', r.key, `${M.short(r.a)} — ${M.short(r.b)}: Beziehung ohne Verb ist sinnlos`, P(r, 'fwd/assocText'), 'relNoVerb:' + r.id);
         for (const [side, x, y] of [['fwd', r.a, r.b], ['bwd', r.b, r.a]]) {
-          const v = (M.end(r, side).assocText || '').trim();
-          if (!v) addR('error', r.key, `${M.short(x)} → ${M.short(y)}: Beziehung ohne Verb ist sinnlos`, P(r, side + '/assocText'), 'relNoVerb:' + r.id + ':' + side);
+          const v = verbs[side];
+          if (!v) { if (verbs[M.otherSide(side)]) addR('warn', r.key, `${M.short(x)} → ${M.short(y)}: nur ein Verb – Leserichtung ${side} ohne Verb`, P(r, side + '/assocText'), 'relOneVerb:' + r.id + ':' + side); }
           else if (cfg.weakVerbs.includes(v.toLowerCase()))
             addR('warn', r.key, `${M.short(x)} „${v}“ ${M.short(y)}: schwaches Verb – einen präzisen Zustand beschreiben, z. B. „besteht aus“, „basiert auf“`, P(r, side + '/assocText'), 'relWeak:' + r.id + ':' + side + ':' + v.toLowerCase());
         }

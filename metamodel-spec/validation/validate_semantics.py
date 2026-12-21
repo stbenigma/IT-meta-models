@@ -39,6 +39,9 @@ Je Datei:
                  Sources.category -> Source, Organisations.category -> Organisation, Systems.category und
                  DataFlows.from/to -> System; Categories.parent -> gleicher categoryType wie die Unterkategorie.
                  Abweichung = FEHLER, fehlender categoryType am Ziel = WARNUNG. Siehe CATEGORY_TYPE_OF.
+11. Verben     InformationModel (Relations mit fwd/bwd): Beziehung ohne Verb (assocText) in beiden Leserichtungen
+                 = FEHLER, nur ein Verb (eine Leserichtung ohne assocText) = WARNUNG. Vererbungen (ein Ende mit
+                 inherits) sind ausgenommen. Siehe check_relation_verbs().
 
 Aufruf:
   python validate_semantics.py [verzeichnis|datei ...] [-r] [-s json-schemas] [--no-schema]
@@ -48,7 +51,7 @@ Aufruf:
   -r             Unterverzeichnisse einbeziehen
   -s DIR         Ersatz-Verzeichnis für Schemas, falls "$schema" relativ zur Datei nicht auffindbar ist
                  (Default: ../json-schemas relativ zu diesem Skript, also metamodel-spec/json-schemas)
-  --no-schema    Schema-Prüfung überspringen (Prüfungen 2-10 laufen weiter)
+  --no-schema    Schema-Prüfung überspringen (Prüfungen 2-11 laufen weiter)
   --exclude GLOB Dateien/Verzeichnisse ausschließen (Muster auf Name oder relativen Pfad), mehrfach möglich
   --strict       Warnungen führen ebenfalls zu Exit-Code 1
   -q             nur Fehler und Warnungen, keine OK-Zeilen
@@ -535,6 +538,32 @@ def check_datamodel(m):
     return err
 
 
+def check_relation_verbs(m):
+    """Prüfung 11 -> (errors, warnings): Verben (assocText) an Beziehungen eines InformationModels"""
+    err, warn = [], []
+    names = {e.get("elementId"): e.get("name") or e.get("elementId") for e in m.get("Entities", []) if isinstance(e, dict)}
+    def ent(end):
+        i = local_id(end.get("entity"), "Entities")
+        return names.get(i, i) if i is not None else str(end.get("entity", "?"))
+    for i, r in enumerate(m.get("Relations", [])):
+        if not isinstance(r, dict):
+            continue
+        fwd, bwd = r.get("fwd"), r.get("bwd")
+        if not isinstance(fwd, dict) or not isinstance(bwd, dict):
+            continue
+        if fwd.get("inherits") is True or bwd.get("inherits") is True:
+            continue
+        verb = lambda e: e.get("assocText").strip() if isinstance(e.get("assocText"), str) else ""
+        vf, vb = verb(fwd), verb(bwd)
+        rid = r.get("elementId", f"#{i}")
+        if not vf and not vb:
+            err.append(f"Beziehung {rid} ({ent(fwd)} — {ent(bwd)}): kein Verb (assocText) in fwd und bwd")
+        elif not vf or not vb:
+            side, a, b = ("fwd", ent(fwd), ent(bwd)) if not vf else ("bwd", ent(bwd), ent(fwd))
+            warn.append(f"Beziehung {rid} ({a} → {b}): nur ein Verb – {side}.assocText fehlt")
+    return err, warn
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Schema-Prüfung
 # ---------------------------------------------------------------------------------------------------------
@@ -728,6 +757,11 @@ def main(argv=None):
                     r["errors"] += check_datamodel(d.data)
                 except (KeyError, TypeError, AttributeError) as e:
                     r["errors"].append(f"DataModel-Regeln nicht prüfbar (Struktur unvollständig: {type(e).__name__} {e})")
+        # 11. Verben an Beziehungen (InformationModel)
+        if schema_name == "InformationModel-schema.json" or (not d.data.get("$schema") and "Relations" in d.data and "Entities" in d.data):
+            ve, vw = check_relation_verbs(d.data)
+            r["errors"] += ve
+            r["warnings"] += vw
     # 8. Importzyklen zwischen Dateien
     for f, text in import_cycles(scanned, docs):
         result[f]["warnings"].append(text)

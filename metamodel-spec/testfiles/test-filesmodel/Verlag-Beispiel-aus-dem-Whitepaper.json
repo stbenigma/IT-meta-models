@@ -1151,7 +1151,7 @@
     },
     {
       "elementId": "D3",
-      "name": "Ausschnitt 1",
+      "name": "nur Buch",
       "scope": "selection",
       "view": {
         "attributes": "all",

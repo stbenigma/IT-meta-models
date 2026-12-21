@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.IM = window.IM || {};
 IM.build = {
- "date": "2026-12-20T16:29:26",
+ "date": "2026-12-21T14:59:52",
  "schemas": {
   "InformationModel-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -493,7 +493,7 @@ IM.schemas = {
      },
      "sourceRefs": {
       "type": "array",
-      "description": "List of semantic links to sources, explaining, defining, restricting this element",
+      "description": "List of semantic links to sources, explaining, defining, restricting this element. Not allowed on the elements of a source model (SourceModel).",
       "items": {
        "$ref": "#/$defs/SourceRef"
       }
@@ -1508,7 +1508,7 @@ IM.schemas = {
 IM.example = {
  "fileName": "Verlag-Beispiel-aus-dem-Whitepaper.json",
  "data": {
-  "$id": "Verlag-Beispiel-aus-dem-Whitepaper-neue-Diagramme.json",
+  "$id": "Verlag-Beispiel-aus-dem-Whitepaper.json",
   "$schema": "../../json-schemas/InformationModel-schema.json",
   "description": "Miniwelt eines Buchverlags: wer Manuskripte schreibt und lektoriert, wie daraus Buch-Editionen und Auflagen entstehen und wer sie kauft. Prozesse, Darstellung und Datenbankanbindung gehören nicht dazu.",
   "name": "Verlag – Beispiel aus dem Whitepaper",
@@ -1970,7 +1970,14 @@ IM.example = {
    {
     "elementId": "A30",
     "name": "Land",
-    "parent": "#/Entities/E4"
+    "parent": "#/Entities/E4",
+    "domain": "#/Domains/DOM-15",
+    "sourceRefs": [
+     {
+      "derivationType": "defines",
+      "sourceElement": "testsources.json#/Sources/ISO-3166-1"
+     }
+    ]
    },
    {
     "elementId": "A31",
@@ -2082,7 +2089,7 @@ IM.example = {
     },
     "bwd": {
      "entity": "#/Entities/E4",
-     "assocText": null,
+     "assocText": "??",
      "cardinality": "M",
      "mandatory": false
     }
@@ -2256,6 +2263,30 @@ IM.example = {
      "Information Modell",
      "$Ein-langer-name-mit_trennzeichen"
     ]
+   },
+   {
+    "elementId": "DOM-15",
+    "name": "Land",
+    "domainType": "LOV",
+    "values": [
+     {
+      "value": "ch",
+      "displayValue": "Schweiz"
+     },
+     {
+      "value": "de",
+      "displayValue": "Deutschland"
+     },
+     {
+      "value": "gb",
+      "displayValue": "Grossbritannien"
+     }
+    ],
+    "examples": [
+     "de",
+     "fr",
+     "it"
+    ]
    }
   ],
   "Diagrams": [
@@ -2309,12 +2340,12 @@ IM.example = {
       "elementRef": "#/Entities/E4",
       "nodeType": "rounded rectangle",
       "position": {
-       "x": 60,
-       "y": 443
+       "x": -76,
+       "y": 416
       },
       "size": {
        "w": 198,
-       "h": 122
+       "h": 141
       }
      },
      {
@@ -2326,7 +2357,7 @@ IM.example = {
       },
       "size": {
        "w": 198,
-       "h": 160
+       "h": 179
       }
      },
      {
@@ -2470,30 +2501,52 @@ IM.example = {
       "elementRef": "#/Relations/R4",
       "startPoint": {
        "anchor": {
-        "side": "E",
-        "pos": 49.2,
-        "auto": true
+        "side": "S",
+        "pos": 86.8
        },
        "lineEndType": "none",
        "lineType": "dashed",
        "labelPos": {
-        "x": 278,
-        "y": 495
+        "x": 106,
+        "y": 581
        }
       },
       "endPoint": {
        "anchor": {
         "side": "W",
-        "pos": 50.6,
+        "pos": 50,
         "auto": true
        },
        "lineEndType": "crow's foot",
        "lineType": "solid",
        "labelPos": {
-        "x": 440,
-        "y": 517
+        "x": 430,
+        "y": 500
        }
-      }
+      },
+      "route": [
+       {
+        "point": {
+         "x": 70,
+         "y": 678
+        },
+        "lineType": "dashed"
+       },
+       {
+        "point": {
+         "x": 440,
+         "y": 678
+        },
+        "lineType": "solid"
+       },
+       {
+        "point": {
+         "x": 440,
+         "y": 510
+        },
+        "lineType": "solid"
+       }
+      ]
      },
      {
       "elementRef": "#/Relations/R5",
@@ -2535,7 +2588,7 @@ IM.example = {
          "x": 776,
          "y": 501
         },
-        "lineType": "solid"
+        "lineType": "dashed"
        },
        {
         "point": {
@@ -2580,13 +2633,13 @@ IM.example = {
       "startPoint": {
        "anchor": {
         "side": "S",
-        "pos": 53.6,
+        "pos": 39.8,
         "auto": true
        },
        "lineEndType": "crow's foot",
        "lineType": "dashed",
        "labelPos": {
-        "x": 179,
+        "x": 142,
         "y": 215
        }
       },
@@ -2596,14 +2649,18 @@ IM.example = {
         "pos": 69.2
        },
        "lineEndType": "crow's foot",
-       "lineType": "dashed"
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 57,
+        "y": 393
+       }
       }
      }
     ]
    },
    {
     "elementId": "D3",
-    "name": "Ausschnitt 1",
+    "name": "nur Buch",
     "scope": "selection",
     "view": {
      "attributes": "all",
@@ -2644,7 +2701,7 @@ IM.example = {
       },
       "size": {
        "w": 198,
-       "h": 122
+       "h": 141
       }
      },
      {
@@ -2656,7 +2713,7 @@ IM.example = {
       },
       "size": {
        "w": 198,
-       "h": 160
+       "h": 179
       }
      },
      {
@@ -2678,7 +2735,7 @@ IM.example = {
       "startPoint": {
        "anchor": {
         "side": "E",
-        "pos": 50,
+        "pos": 11.7,
         "auto": true
        },
        "lineEndType": "crow's foot",
@@ -2807,7 +2864,11 @@ IM.example = {
         "auto": true
        },
        "lineEndType": "crow's foot",
-       "lineType": "dashed"
+       "lineType": "dashed",
+       "labelPos": {
+        "x": 186,
+        "y": 425
+       }
       }
      }
     ]

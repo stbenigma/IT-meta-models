@@ -5,6 +5,9 @@
  * Andere Browser (Firefox, Safari): Öffnen über Dateiauswahl, Speichern als Download.
  * Zusätzlich: Datei per Drag & Drop auf das Fenster ziehen.
  * Datei- und Speicherdialog starten im zuletzt benutzten Ordner (FY.recent, nur Chrome/Edge).
+ * Externe Änderungen (Chrome/Edge): Wird die geöffnete Datei von einem anderen Editor oder von Hand geändert,
+ * lädt der Editor sie beim Zurückkehren ins Fenster neu (ohne eigene Änderungen automatisch, sonst nach Rückfrage);
+ * „Speichern“ fragt nach, bevor es eine extern geänderte Datei überschreibt.
  *
  *   const io = FY.fileio.create({ model, app, modelType, json: {indent, finalNewline}, fallbackName })
  *   app muss note(kind, title, lines), confirmDiscard() und findings() bieten.
@@ -28,10 +31,48 @@ FY.fileio = (function () {
       catch (ex) { app().note('error', `„${name}“ ist kein gültiges JSON`, [ex.message]); return false; }
       if (!doc || typeof doc !== 'object' || Array.isArray(doc)) { app().note('error', `„${name}“: oberste Ebene muss ein Objekt sein`); return false; }
       M.load(doc, name, handle);
+      M.state.fileMtime = null;   // setzt open()/reload() nach dem Lesen
+      M.state.externalChange = false;
       if (doc.modelType !== opts.modelType)
         app().note('error', `Achtung: modelType ist „${doc.modelType}“, erwartet „${opts.modelType}“`, ['Die Datei wird trotzdem angezeigt; Befunde siehe links.']);
       return true;
     }
+
+    /** Änderungszeit der Datei auf der Platte (nur mit Handle); null, wenn nicht lesbar */
+    async function diskTime(handle) {
+      try { return (await handle.getFile()).lastModified; } catch (ex) { return null; }
+    }
+    /** true, wenn die geöffnete Datei seit dem Laden/Speichern ausserhalb geändert wurde */
+    async function changedOnDisk() {
+      const h = M.state.fileHandle;
+      if (!h || !h.getFile || !M.state.fileMtime) return false;
+      const t = await diskTime(h);
+      return t !== null && t > M.state.fileMtime;
+    }
+    /** geöffnete Datei neu einlesen; bei ungültigem JSON bleibt der bisherige Stand erhalten */
+    async function reload(handle) {
+      const file = await handle.getFile();
+      if (parse(await file.text(), file.name, handle)) { M.state.fileMtime = file.lastModified; return true; }
+      M.state.fileMtime = file.lastModified;   // dieselbe kaputte Fassung nicht bei jedem Fokus erneut melden
+      return false;
+    }
+    let checking = false;
+    async function checkExternal() {
+      if (checking || !(await changedOnDisk())) return;
+      checking = true;
+      try {
+        const h = M.state.fileHandle;
+        if (M.state.dirty && !window.confirm(`„${h.name}“ wurde ausserhalb dieses Editors geändert.\n\nNeu laden? Deine ungespeicherten Änderungen gehen dabei verloren.\n(Abbrechen: weiterarbeiten; beim Speichern wird nochmals gefragt.)`)) {
+          M.state.fileMtime = await diskTime(h);
+          M.state.externalChange = true;
+          return;
+        }
+        if (await reload(h)) app().note('ok', `„${h.name}“ wurde ausserhalb geändert und neu geladen`);
+      } catch (ex) { app().note('error', 'Neu laden fehlgeschlagen', [ex.message]); }
+      finally { checking = false; }
+    }
+    window.addEventListener('focus', checkExternal);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkExternal(); });
 
     async function open() {
       if (!app().confirmDiscard()) return;
@@ -39,7 +80,7 @@ FY.fileio = (function () {
         try {
           const [handle] = await FY.recent.pick(o => window.showOpenFilePicker(o), { types: pickerTypes, multiple: false });
           const file = await handle.getFile();
-          if (parse(await file.text(), file.name, handle)) FY.recent.set(handle);
+          if (parse(await file.text(), file.name, handle)) { M.state.fileMtime = file.lastModified; FY.recent.set(handle); }
         } catch (ex) { if (ex.name !== 'AbortError') app().note('error', 'Öffnen fehlgeschlagen', [ex.message]); }
         return;
       }
@@ -64,7 +105,11 @@ FY.fileio = (function () {
       if (!M.state.doc || !checkBeforeSave()) return;
       const h = M.state.fileHandle;
       if (h && h.createWritable) {
-        try { await write(h); return; }
+        try {
+          if ((M.state.externalChange || await changedOnDisk()) &&
+              !window.confirm(`„${h.name}“ wurde ausserhalb dieses Editors geändert (z. B. von einem anderen Editor).\n\nTrotzdem überschreiben? Die fremden Änderungen gehen dabei verloren.`)) return;
+          await write(h); return;
+        }
         catch (ex) { if (ex.name === 'AbortError') return; app().note('error', 'Speichern fehlgeschlagen', [ex.message]); return; }
       }
       await saveAs(true);
@@ -99,6 +144,8 @@ FY.fileio = (function () {
       const w = await handle.createWritable();
       await w.write(serialize());
       await w.close();
+      M.state.fileMtime = await diskTime(handle);
+      M.state.externalChange = false;
       M.state.dirty = false;
       FY.bus.emit('saved');
       app().note('ok', `Gespeichert: ${handle.name}`);

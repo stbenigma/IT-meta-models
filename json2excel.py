@@ -26,6 +26,23 @@ Reiterauswahl:
   Alle anderen Properties erscheinen als Einträge auf "Overview".
   Ohne --sheets bekommt jede Property mit Grossbuchstaben einen Reiter.
 
+Zusatzfunktionen (nur wenn Entities/Relations vorhanden):
+  * Reiter Entities erhält eine Spalte "Diagrams": alle Diagramme (ausser
+    "Gesamtmodell" bzw. scope=all), in denen die Entität als Node vorkommt.
+  * Zusätzlicher Reiter "Facts": je Relation zwei Sätze (beide Richtungen),
+    Spalten: Entity 1 | Entity 2 | Satz
+      "One <E1> [may|must] <Verb> [one|one or several] <E2>."
+    (may = Entität nicht mandatory, must = mandatory; Verb in Grundform,
+     is -> be; Kardinalität vom anderen Ende; Plural bei "one or several")
+    Arcs (arcNumber): ein Satz je Gruppe "One X must <verb> either one A or one B."
+    Subtypen (Relation is/ist 1:1 oder Entity-Property supertypeId):
+    "One Sub must be one Super." und
+    "One Super must be either one A or one B or ...".
+  * Am Ende der Reiter Attributes (2 Spalten: Entity Diagrams, Entity Category),
+    Relations und Facts (4 Spalten: Diagrams 1, Diagrams 2, Category 1, Category 2)
+    stehen Diagramme (ohne Gesamtmodell) und Category der beteiligten Entität(en).
+  Beide Ergänzungen sind abgeleitet und werden von excel2json.py ignoriert.
+
 Aufruf:
   python json2excel.py test-entities.json [-o out.xlsx] [--show-meta] [--sheets Entities Attributes]
 """
@@ -226,9 +243,10 @@ def write_key_value_sheet(ws, pairs):
     return meta
 
 
-def write_table_sheet(ws, rows):
+def write_table_sheet(ws, rows, tail=()):
     """rows: Liste von flachen dicts. Spaltentyp = häufigster Typ, Abweichungen als Zell-Meta."""
     headers = ordered_union(rows) or ["value"]
+    headers = [h for h in headers if h not in tail] + [h for h in tail if h in headers]
     write_header(ws, headers)
     for r in rows:
         append_row(ws, [cell_value(r[h]) if h in r else None for h in headers])
@@ -276,6 +294,217 @@ def write_meta_sheet(wb, sheet_rows, field_rows, show):
         ws.sheet_state = "hidden"
 
 
+
+# --------------------------------------------------------------------------- #
+# Diagrams-Spalte und Reiter "Facts"
+# --------------------------------------------------------------------------- #
+SENTENCES = "Facts"
+DIAGRAMS_COL = "Diagrams"
+
+
+def entity_diagrams(data):
+    """{'#/Entities/E1': [Diagrammname, ...]} ohne Gesamtmodell."""
+    out = {}
+    for d in data.get("Diagrams") or []:
+        if not isinstance(d, dict) or d.get("scope") == "all" or d.get("name") == "Gesamtmodell":
+            continue
+        for n in d.get("nodes") or []:
+            ref = n.get("ref") if isinstance(n, dict) else None
+            if ref and d.get("name") not in out.setdefault(ref, []):
+                out[ref].append(d.get("name"))
+    return out
+
+
+def entity_categories(data):
+    """{'#/Entities/E1': Kategoriename}; Category per '#/Categories/<elementId>' oder Category-id."""
+    cats = {}
+    for c in data.get("Categories") or []:
+        if isinstance(c, dict):
+            for k in (c.get("elementId") and "#/Categories/" + c["elementId"], c.get("id")):
+                if k:
+                    cats[k] = c.get("name") or k
+    out = {}
+    for e in data.get("Entities") or []:
+        if isinstance(e, dict) and "elementId" in e:
+            v = e.get("category") or (e.get("x-editor") or {}).get("category")
+            if v:
+                out["#/Entities/" + e["elementId"]] = cats.get(v, v)
+    return out
+
+
+def _union(ids, mapping):
+    """Werte (Liste oder Einzelwert) für mehrere Entitäten, ohne Duplikate, Reihenfolge erhalten."""
+    out = []
+    for i in ids:
+        v = mapping.get(i, [])
+        for x in (v if isinstance(v, list) else [v]):
+            if x not in out:
+                out.append(x)
+    return out
+
+
+def _plural_word(w):
+    if w.lower() in ("software", "information"):
+        return w
+    if "/" in w:
+        return "/".join(_plural_word(x) for x in w.split("/"))
+    if re.search("[^aeiou]y$", w):
+        return w[:-1] + "ies"
+    if re.search("(s|x|ch|sh|z)$", w):
+        return w + "es"
+    return w + "s"
+
+
+def plural(name):
+    """Mehrzahl des Entitätsnamens (Kopfnomen; vor 'of' bzw. letztes Wort; Klammerzusatz bleibt)."""
+    m = re.match(r"^(.*?)(\s*\([^)]*\))?$", name)
+    core, par = m.group(1), m.group(2) or ""
+    t = core.split(" ")
+    i = t.index("of") - 1 if "of" in t and t.index("of") > 0 else len(t) - 1
+    t[i] = _plural_word(t[i])
+    return " ".join(t) + par
+
+
+def _base(x):
+    if x == "is":
+        return "be"
+    if x == "has":
+        return "have"
+    if x.endswith("sses"):
+        return x[:-2]
+    if x.endswith(("ches", "shes", "xes")):
+        return x[:-2]
+    if x.endswith("ies"):
+        return x[:-3] + "y"
+    return x[:-1] if x.endswith("s") else x
+
+
+def base_verb(verb):
+    """3. Person -> Grundform; Partizipien (grouped in, described by) -> 'be ...'."""
+    w = verb.split()
+    if not w:
+        return verb
+    if w[0] in ("is", "ist"):
+        w[0] = "be"
+    elif w[0] == "really" and len(w) > 1:
+        w[1] = _base(w[1])
+    elif w[0].endswith("ed") or w[0] == "orderable":
+        w = ["be"] + w
+    else:
+        w[0] = _base(w[0])
+    return " ".join(w)
+
+
+def _is_subtype(r):
+    """fwd 'is/ist' (mandatory, 1) auf bwd (1) ohne eigenes bwd-Verb: fwd = Subtyp, bwd = Supertyp."""
+    f, b = r["fwd"], r["bwd"]
+    return ((f.get("assocText") or "").lower() in ("is", "ist") and f.get("mandatory")
+            and f.get("cardinality") == "1" and b.get("cardinality") == "1"
+            and not b.get("assocText"))
+
+
+def _modal(end):
+    return "must" if end.get("mandatory") else "may"
+
+
+def _verb(end, other):
+    v = end.get("assocText") or other.get("assocText")
+    return base_verb(v) if v else "<VERB FEHLT>"
+
+
+def _target(other, names):
+    n = names[other["entityId"]]
+    return f"one {n}" if other.get("cardinality") == "1" else f"one or several {plural(n)}"
+
+
+def sentence_rows(data):
+    """Zeilen [Entity 1, Entity 2, Satz, ids1, ids2]: normale Relationen (beide Richtungen),
+    Arc-Gruppen (either ... or) und Subtyp/Supertyp-Sätze."""
+    names = {"#/Entities/" + e["elementId"]: e.get("name", "") for e in data.get("Entities") or []
+             if isinstance(e, dict) and "elementId" in e}
+    rels = [r for r in data.get("Relations") or []
+            if r.get("fwd") and r.get("bwd")
+            and r["fwd"].get("entityId") in names and r["bwd"].get("entityId") in names]
+
+    subs, arcs = {}, {}      # supertype-id -> [Subtyp-ids]; (entity-id, arc) -> [(Relation, end, other)]
+    for r in rels:
+        f, b = r["fwd"], r["bwd"]
+        if _is_subtype(r):
+            subs.setdefault(b["entityId"], []).append(f["entityId"])
+            continue
+        for end, other in ((f, b), (b, f)):
+            if end.get("arcNumber") is not None:
+                arcs.setdefault((end["entityId"], end["arcNumber"]), []).append((r, end, other))
+    # Subtypen auch über Entity-Property supertypeId (x-editor.supertypeId bzw. supertypeId)
+    ent_subs = []
+    for e in data.get("Entities") or []:
+        if not isinstance(e, dict) or "elementId" not in e:
+            continue
+        sid = (e.get("x-editor") or {}).get("supertypeId") or e.get("supertypeId")
+        eid = "#/Entities/" + e["elementId"]
+        if sid in names and eid != sid:
+            ent_subs.append((eid, sid))
+            if eid not in subs.setdefault(sid, []):
+                subs[sid].append(eid)
+    arcs = {k: v for k, v in arcs.items() if len(v) > 1}
+    arc_end = {(id(r), id(end)) for v in arcs.values() for r, end, _ in v}
+    done_sup, done_arc, done_sub, rows = set(), set(), set(), []
+
+    def subtype_sentences(sub, sup):
+        if (sub, sup) in done_sub:
+            return
+        done_sub.add((sub, sup))
+        rows.append([names[sub], names[sup], f"One {names[sub]} must be one {names[sup]}.", [sub], [sup]])
+        if sup not in done_sup:
+            done_sup.add(sup)
+            alts = [f"one {names[i]}" for i in subs[sup]]
+            rows.append([names[sup], ", ".join(names[i] for i in subs[sup]),
+                         f"One {names[sup]} must be " +
+                         ("either " + " or ".join(alts) if len(alts) > 1 else alts[0]) + ".",
+                         [sup], list(subs[sup])])
+
+    for r in rels:
+        f, b = r["fwd"], r["bwd"]
+        if _is_subtype(r):
+            subtype_sentences(f["entityId"], b["entityId"])
+            continue
+        for end, other in ((f, b), (b, f)):
+            n1, n2 = names[end["entityId"]], names[other["entityId"]]
+            if (id(r), id(end)) in arc_end:
+                key = (end["entityId"], end["arcNumber"])
+                if key in done_arc:
+                    continue
+                done_arc.add(key)
+                mem = arcs[key]
+                verbs = {_verb(e, o) for _, e, o in mem}
+                if len(verbs) == 1:
+                    alts = " or ".join(_target(o, names) for _, _, o in mem)
+                    body = f"{verbs.pop()} either {alts}"
+                else:
+                    body = "either " + " or ".join(f"{_verb(e, o)} {_target(o, names)}" for _, e, o in mem)
+                rows.append([n1, ", ".join(names[o["entityId"]] for _, _, o in mem),
+                             f"One {n1} {_modal(end)} {body}.",
+                             [end["entityId"]], [o["entityId"] for _, _, o in mem]])
+                continue
+            rows.append([n1, n2, f"One {n1} {_modal(end)} {_verb(end, other)} {_target(other, names)}.",
+                         [end["entityId"]], [other["entityId"]]])
+
+    for sub, sup in ent_subs:
+        subtype_sentences(sub, sup)
+    return rows
+
+
+def write_sentence_sheet(ws, rows, data):
+    ed, ec = entity_diagrams(data), entity_categories(data)
+    write_header(ws, ["Entity 1", "Entity 2", "Satz",
+                      "Diagrams 1", "Diagrams 2", "Category 1", "Category 2"])
+    for n1, n2, text, ids1, ids2 in rows:
+        append_row(ws, [n1, n2, text,
+                        "\n".join(_union(ids1, ed)) or None, "\n".join(_union(ids2, ed)) or None,
+                        "\n".join(_union(ids1, ec)) or None, "\n".join(_union(ids2, ec)) or None])
+    finish_sheet(ws)
+
+
 # --------------------------------------------------------------------------- #
 # Hauptlogik
 # --------------------------------------------------------------------------- #
@@ -317,7 +546,27 @@ def convert(data, show_meta=False, sheets=None):
         ws = wb.create_sheet(safe_sheet_name(key, used))
         if isinstance(value, list) and value and all(isinstance(x, dict) for x in value):
             kind = "sheet:table"
-            field_meta += write_table_sheet(ws, [flatten(x) for x in value])
+            rows = [flatten(x) for x in value]
+            tail = ()
+            ed = entity_diagrams(data)
+            ec = entity_categories(data)
+            if key == "Entities" and "Diagrams" in data:
+                for row, x in zip(rows, value):
+                    row[DIAGRAMS_COL] = ed.get("#/Entities/" + str(x.get("elementId")), [])
+            elif key == "Attributes":
+                tail = ("Entity Diagrams", "Entity Category")
+                for row, x in zip(rows, value):
+                    pid = x.get("parentId")
+                    row["Entity Diagrams"] = ed.get(pid, [])
+                    row["Entity Category"] = ec.get(pid)
+            elif key == "Relations":
+                tail = ("Diagrams 1", "Diagrams 2", "Category 1", "Category 2")
+                for row, x in zip(rows, value):
+                    i1 = (x.get("fwd") or {}).get("entityId")
+                    i2 = (x.get("bwd") or {}).get("entityId")
+                    row["Diagrams 1"], row["Diagrams 2"] = ed.get(i1, []), ed.get(i2, [])
+                    row["Category 1"], row["Category 2"] = ec.get(i1), ec.get(i2)
+            field_meta += write_table_sheet(ws, rows, tail)
         elif isinstance(value, list):
             kind = "sheet:array"
             field_meta += write_table_sheet(ws, [{"value": x} for x in value])
@@ -328,6 +577,11 @@ def convert(data, show_meta=False, sheets=None):
             kind = "sheet:scalar"
             field_meta += write_key_value_sheet(ws, [(key, value)])
         sheet_meta.append([ws.title, None, None, kind, None, key if key != ws.title else None])
+
+    if data.get("Entities") and data.get("Relations") and \
+            ("Relations" in [k for k, _ in sheet_props]):
+        ws = wb.create_sheet(safe_sheet_name(SENTENCES, used))
+        write_sentence_sheet(ws, sentence_rows(data), data)
 
     write_meta_sheet(wb, sheet_meta, field_meta, show_meta)
     return wb
