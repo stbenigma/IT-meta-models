@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.IM = window.IM || {};
 IM.build = {
- "date": "2026-12-21T14:59:52",
+ "date": "2026-12-21T15:37:23",
  "schemas": {
   "InformationModel-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",

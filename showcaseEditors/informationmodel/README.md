@@ -6,11 +6,11 @@ Eigenständige HTML-Anwendung zum Öffnen, Anzeigen, Bearbeiten und Speichern ei
 Schema-Definition, TypeScript/Vite), ist aber auf die gemeinsame Struktur der Showcase-Editoren (`../common`) und das
 neue Diagrammformat umgestellt. `previousversion/` ist unverändert.
 
-- **Benutzen:** `dist/Informationsmodell-Editor.html` im Browser öffnen (eine Datei, keine Abhängigkeiten, offline).
+- **Benutzen:** `dist/informationmodel-Editor.html` im Browser öffnen (eine Datei, keine Abhängigkeiten, offline).
   Beim Start ist `metamodel-spec/testfiles/test-filesmodel/Verlag-Beispiel-aus-dem-Whitepaper.json` geladen
   (Modellmenü „Beispiel laden“).
 - **Entwickeln:** `src/index.html` direkt im Browser öffnen (lädt die Einzeldateien inkl. `../../common`), danach
-  `python3 build.py` (schreibt `src/generated/schemas.js` und `dist/Informationsmodell-Editor.html`).
+  `python3 build.py` (schreibt `src/generated/schemas.js` und `dist/informationmodel-Editor.html`).
 - **Testen:** `node tests/validator.test.js` (Browser-Validator gegen Python `jsonschema`, 34 Fälle zu Entitäten,
   Beziehungsenden, Knoten, Kanten), `node tests/editor.test.js` (Playwright gegen `dist/`).
 

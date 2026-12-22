@@ -312,7 +312,7 @@ IM.inspector = (function () {
         inheritsFlag(r, side),
         Number.isInteger(en.arcNumber) ? h('span', { class: 'small muted' }, ` Bogen ${en.arcNumber}${en.inboxArc ? ' (inboxArc)' : ''}`) : null);
     })), r.sub || (M.end(r, 'fwd').cardinality === '1' && M.end(r, 'bwd').cardinality === '1')));
-    if (!r.sub) wrap.append(section('look', 'Darstellung im Diagramm', 0, lookEditor(r), true));
+    if (!(r.sub && r.sub.sup === r.super)) wrap.append(section('look', 'Darstellung im Diagramm', 0, lookEditor(r), true));
     wrap.append(fld('Beschreibung', textarea(r.key, 'description', o.description)));
     wrap.append(section('rel-examples', 'Beispiele', (o.examples || []).length, F.examplesEditor(r), (o.examples || []).length > 0));
     tail(r, wrap, known, { meta: false, sourceRefs: false });

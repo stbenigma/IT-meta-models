@@ -16,7 +16,7 @@
  *
  * Beziehungen nach jedem Reindex (nur lokale, auflösbare Verweise):
  *   Entität    x.attrs (eigene, nach displaySeq), x.category, x.rels [{rel, side, me, other, otherEnt}],
- *              x.supers / x.subs (über inherits), x.sup (Supertyp, in dem x gezeichnet wird; zyklenfest), x.kids,
+ *              x.supers / x.subs (über inherits), x.sup (Supertyp, in dem x gezeichnet wird – nur über inboxArc; zyklenfest), x.kids,
  *              x.keyAttrs (Set der Attribute in keys)
  *   Attribut   a.owner, a.dom
  *   Beziehung  r.a / r.b (Entitäten an fwd / bwd), r.sub / r.super (bei inherits), r.subSide
@@ -29,7 +29,7 @@ IM.model = (function () {
 
   function link(M) {
     const ents = M.list('Entities'), atts = M.list('Attributes'), cats = M.list('Categories');
-    for (const x of ents) Object.assign(x, { attrs: [], category: null, rels: [], supers: [], subs: [], sup: null, kids: [], keyAttrs: new Set() });
+    for (const x of ents) Object.assign(x, { attrs: [], category: null, rels: [], supers: [], boxSupers: [], subs: [], sup: null, kids: [], keyAttrs: new Set() });
     for (const c of cats) { const p = M.resolve(c.obj.parent); c.parent = p && p.coll === 'Categories' && p !== c ? p : null; }
     for (const x of ents) { const c = M.resolve(x.obj.category); x.category = c && c.coll === 'Categories' ? c : null; }
     for (const a of atts) {
@@ -58,12 +58,16 @@ IM.model = (function () {
       }
       if (r.sub && r.super && r.sub !== r.super) {
         if (!r.sub.supers.includes(r.super)) r.sub.supers.push(r.super);
+        // Kasten im Kasten nur für die Hauptgruppe: inboxArc: true am Supertyp-Ende
+        const supEnd = o[r.subSide === 'fwd' ? 'bwd' : 'fwd'];
+        if (supEnd && supEnd.inboxArc === true && !r.sub.boxSupers.includes(r.super)) r.sub.boxSupers.push(r.super);
         if (!r.super.subs.includes(r.sub)) r.super.subs.push(r.sub);
       }
     }
-    // Supertyp zum Zeichnen: der erste, solange kein Zyklus entsteht
+    // Supertyp zum Zeichnen (Kasten im Kasten): der erste mit inboxArc am Supertyp-Ende, solange kein Zyklus entsteht.
+    // Vererbungen ohne inboxArc bleiben eigene Kästen mit Verbindungslinie.
     for (const x of ents) {
-      for (const s of x.supers) {
+      for (const s of x.boxSupers) {
         let cur = s, cyc = false;
         for (let i = 0; cur && i <= ents.length; i++) { if (cur === x) { cyc = true; break; } cur = cur.sup; }
         if (!cyc) { x.sup = s; break; }

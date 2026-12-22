@@ -6,7 +6,7 @@ Regeln:
   * Top-Level-Properties, deren Name mit einem Grossbuchstaben beginnt
     (Entities, Attributes, Relations, ...), werden je ein eigener Reiter.
       - Liste von Objekten -> eine Zeile pro Objekt, verschachtelte Objekte
-        werden mit Punkt-Notation flachgeklopft (fwd.entityId, ...)
+        werden mit Punkt-Notation flachgeklopft (fwd.entity, ...)
       - Liste von Nicht-Objekten -> eine Zeile pro Element, Spalte "value"
       - einzelnes Objekt (z.B. ModelInfo) -> Reiter mit Property/Value-Zeilen
       - Skalar -> Reiter mit einer Property/Value-Zeile
@@ -38,13 +38,24 @@ Zusatzfunktionen (nur wenn Entities/Relations vorhanden):
     Subtypen (Relation is/ist 1:1 oder Entity-Property supertypeId):
     "One Sub must be one Super." und
     "One Super must be either one A or one B or ...".
+    Subtypen im aktuellen Schema: Relationsende mit inherits=true (= Subtyp).
+    Deutsche Schablone (automatisch, wenn die Verben deutsch sind; --lang de|en erzwingt):
+      "Jedes Exemplar von <E1> <Verb> <Menge> von <E2>."
+      Menge: genau ein / höchstens ein / ein oder mehrere / beliebig viele Exemplar(e),
+      dekliniert nach der Präposition des Verbs; Partizipien -> "ist ... <Partizip>",
+      trennbare Verben -> Zusatz ans Satzende ("bietet ... an").
+    Akzeptiert alte und neue Feldnamen: entity/entityId, elementRef/ref, parent/parentId.
   * Am Ende der Reiter Attributes (2 Spalten: Entity Diagrams, Entity Category),
     Relations und Facts (4 Spalten: Diagrams 1, Diagrams 2, Category 1, Category 2)
     stehen Diagramme (ohne Gesamtmodell) und Category der beteiligten Entität(en).
-  Beide Ergänzungen sind abgeleitet und werden von excel2json.py ignoriert.
+  Beide Ergänzungen sind abgeleitet und werden von excel2json.py ignoriert
+  (_meta: Spalten-Typ "derived", Reiter Facts "sheet:derived").
+  Diagrams: sichtbarer Reiter ist nur eine Übersicht (sheet:derived); die vollständigen
+  Diagramme liegen als JSON im versteckten Reiter "_json_Diagrams" (sheet:json), weil
+  Knoten/Kanten das Excel-Zelllimit von 32767 Zeichen sprengen.
 
 Aufruf:
-  python json2excel.py test-entities.json [-o out.xlsx] [--show-meta] [--sheets Entities Attributes]
+  python json2excel.py test-entities.json [-o out.xlsx] [--show-meta] [--sheets Entities Attributes] [--lang auto|de|en]
 """
 
 import argparse
@@ -63,8 +74,16 @@ from openpyxl.worksheet.datavalidation import DataValidation
 OVERVIEW = "Overview"
 META = "_meta"
 META_HEADER = ["Sheet", "Field", "Row", "Type", "ItemType", "JsonKey"]
-SHEET_KINDS = ["sheet:overview", "sheet:table", "sheet:array", "sheet:object", "sheet:scalar"]
-VALUE_TYPES = ["string", "number", "boolean", "null", "list", "json"]
+SHEET_KINDS = ["sheet:overview", "sheet:table", "sheet:array", "sheet:object", "sheet:scalar",
+               "sheet:derived", "sheet:json"]
+VALUE_TYPES = ["string", "number", "boolean", "null", "list", "json", "derived"]
+# sheet:derived = nur Ansicht (Facts, Diagramm-Übersicht), wird von excel2json.py übersprungen
+# sheet:json    = Wert einer Top-Level-Property als JSON-Text in Teilstücken (Spalte JSON),
+#                 für Werte, die das Excel-Zelllimit sprengen (Diagrams)
+# derived       = abgeleitete Spalte (Diagrams, Category ...), wird beim Rückweg ignoriert
+EXCEL_CELL_MAX = 32767
+JSON_CHUNK = 30000
+DIAGRAMS_KEY = "Diagrams"
 ITEM_TYPES = ["string", "number", "boolean", "json"]
 META_HELP = {
     "Sheet": "Name des Reiters (exakt wie der Reitername).",
@@ -193,6 +212,10 @@ def safe_sheet_name(name, used):
 def append_row(ws, values):
     ws.append(values)
     for c in ws[ws.max_row]:
+        if isinstance(c.value, str) and len(c.value) > EXCEL_CELL_MAX:
+            print(f"Warnung: {ws.title}!{c.coordinate} hat {len(c.value)} Zeichen, Excel kürzt "
+                  f"auf {EXCEL_CELL_MAX}; der Rückweg wird diesen Wert nicht korrekt lesen",
+                  file=sys.stderr)
         # Strings mit führendem '=' sonst als Formel interpretiert
         if isinstance(c.value, str) and c.value.startswith("="):
             c.data_type = "s"
@@ -243,8 +266,9 @@ def write_key_value_sheet(ws, pairs):
     return meta
 
 
-def write_table_sheet(ws, rows, tail=()):
-    """rows: Liste von flachen dicts. Spaltentyp = häufigster Typ, Abweichungen als Zell-Meta."""
+def write_table_sheet(ws, rows, tail=(), derived=()):
+    """rows: Liste von flachen dicts. Spaltentyp = häufigster Typ, Abweichungen als Zell-Meta.
+    derived: abgeleitete Spalten; erhalten in _meta den Typ 'derived' und keine Zell-Zeilen."""
     headers = ordered_union(rows) or ["value"]
     headers = [h for h in headers if h not in tail] + [h for h in tail if h in headers]
     write_header(ws, headers)
@@ -254,6 +278,9 @@ def write_table_sheet(ws, rows, tail=()):
 
     meta = []
     for h in headers:
+        if h in derived:
+            meta.append([ws.title, h, None, "derived", None])
+            continue
         sigs = [(i, type_of(r[h])) for i, r in enumerate(rows) if h in r]
         if not sigs:
             continue
@@ -302,6 +329,22 @@ SENTENCES = "Facts"
 DIAGRAMS_COL = "Diagrams"
 
 
+def _eid(end):
+    """Entity-Referenz eines Relationsendes: 'entity' (aktuelles Schema) oder 'entityId' (alt)."""
+    end = end or {}
+    return end.get("entity") or end.get("entityId")
+
+
+def _node_ref(n):
+    """Referenz eines Diagramm-Nodes: 'elementRef' (aktuelles Schema) oder 'ref' (alt)."""
+    return (n.get("elementRef") or n.get("ref")) if isinstance(n, dict) else None
+
+
+def _attr_parent(a):
+    """Besitzer-Entität eines Attributs: 'parent' (aktuelles Schema) oder 'parentId' (alt)."""
+    return a.get("parent") or a.get("parentId")
+
+
 def entity_diagrams(data):
     """{'#/Entities/E1': [Diagrammname, ...]} ohne Gesamtmodell."""
     out = {}
@@ -309,7 +352,7 @@ def entity_diagrams(data):
         if not isinstance(d, dict) or d.get("scope") == "all" or d.get("name") == "Gesamtmodell":
             continue
         for n in d.get("nodes") or []:
-            ref = n.get("ref") if isinstance(n, dict) else None
+            ref = _node_ref(n)
             if ref and d.get("name") not in out.setdefault(ref, []):
                 out[ref].append(d.get("name"))
     return out
@@ -395,46 +438,235 @@ def base_verb(verb):
     return " ".join(w)
 
 
-def _is_subtype(r):
-    """fwd 'is/ist' (mandatory, 1) auf bwd (1) ohne eigenes bwd-Verb: fwd = Subtyp, bwd = Supertyp."""
+def _subtype_ends(r):
+    """(Subtyp-Ende, Supertyp-Ende) oder None.
+    Aktuelles Schema: das Ende mit inherits=true ist der Subtyp.
+    Altes Schema: fwd 'is/ist' (mandatory, 1) auf bwd (1) ohne eigenes bwd-Verb."""
     f, b = r["fwd"], r["bwd"]
-    return ((f.get("assocText") or "").lower() in ("is", "ist") and f.get("mandatory")
+    if f.get("inherits"):
+        return f, b
+    if b.get("inherits"):
+        return b, f
+    if ((f.get("assocText") or "").lower() in ("is", "ist") and f.get("mandatory")
             and f.get("cardinality") == "1" and b.get("cardinality") == "1"
-            and not b.get("assocText"))
+            and not b.get("assocText")):
+        return f, b
+    return None
 
 
 def _modal(end):
     return "must" if end.get("mandatory") else "may"
 
 
+def _verb_text(end, other):
+    """assocText des Endes, ersatzweise der Gegenseite (wie bisher); None, wenn keiner da ist."""
+    return end.get("assocText") or other.get("assocText") or None
+
+
 def _verb(end, other):
-    v = end.get("assocText") or other.get("assocText")
+    v = _verb_text(end, other)
     return base_verb(v) if v else "<VERB FEHLT>"
 
 
 def _target(other, names):
-    n = names[other["entityId"]]
+    n = names[_eid(other)]
     return f"one {n}" if other.get("cardinality") == "1" else f"one or several {plural(n)}"
 
 
-def sentence_rows(data):
+# --------------------------------------------------------------------------- #
+# Sprache der Verben und deutsche Satzschablone
+# --------------------------------------------------------------------------- #
+_DE_MARKERS = {"ist", "hat", "kann", "muss", "wird", "sein", "aus", "von", "zu", "mit", "durch",
+               "für", "über", "auf", "an", "bei", "nach", "als", "gemäss", "gemäß", "mittels", "um"}
+_EN_MARKERS = {"is", "has", "can", "may", "must", "be", "of", "by", "to", "with", "for", "from",
+               "on", "at", "the", "as", "into"}
+
+
+def detect_language(data):
+    """'de' oder 'en', je nachdem, welche Sprache in den assocTexts der Relationen überwiegt.
+    Je Text: Umlaut/ß oder deutsches Funktionswort -> de; englisches Funktionswort -> en;
+    sonst entscheidet die Endung des ersten Worts (-t: de, -s: en)."""
+    de = en = 0
+    for r in data.get("Relations") or []:
+        if not isinstance(r, dict):
+            continue
+        for side in ("fwd", "bwd"):
+            t = ((r.get(side) or {}).get("assocText") or "").strip().lower()
+            if not t:
+                continue
+            words = re.findall(r"[a-zäöüß]+", t)
+            ws = set(words)
+            if re.search("[äöüß]", t) or ws & _DE_MARKERS:
+                de += 1
+            elif ws & _EN_MARKERS:
+                en += 1
+            elif words and words[0].endswith("t"):
+                de += 1
+            elif words and words[0].endswith("s"):
+                en += 1
+    return "de" if de > en else "en"
+
+
+DE_ITEM = "Exemplar"        # geschlechtsneutrales Bezugswort, damit kein Genus der Entitäten nötig ist
+
+# Mengenangabe je (Kardinalität der Gegenseite ist 1?, eigenes Ende mandatory?) und Fall.
+# mandatory+1: genau ein; optional+1: höchstens ein; mandatory+M: ein oder mehrere; optional+M: beliebig viele
+DE_QUANT = {
+    (True, True): {"nom": "genau ein Exemplar", "akk": "genau ein Exemplar",
+                   "dat": "genau einem Exemplar", "gen": "genau eines Exemplars"},
+    (True, False): {"nom": "höchstens ein Exemplar", "akk": "höchstens ein Exemplar",
+                    "dat": "höchstens einem Exemplar", "gen": "höchstens eines Exemplars"},
+    (False, True): {"nom": "ein oder mehrere Exemplare", "akk": "ein oder mehrere Exemplare",
+                    "dat": "einem oder mehreren Exemplaren", "gen": "eines oder mehrerer Exemplare"},
+    (False, False): {"nom": "beliebig viele Exemplare", "akk": "beliebig viele Exemplare",
+                     "dat": "beliebig vielen Exemplaren", "gen": "beliebig vieler Exemplare"},
+}
+
+# Fall nach Präposition. Wechselpräpositionen: in/unter/vor/neben/hinter/zwischen -> Dativ (Lage),
+# an/auf/über -> Akkusativ (Richtung); Ausnahmen in DE_CASE_PHRASE.
+DE_CASE = {"aus": "dat", "bei": "dat", "mit": "dat", "nach": "dat", "von": "dat", "zu": "dat",
+           "seit": "dat", "gemäss": "dat", "gemäß": "dat", "in": "dat", "unter": "dat", "vor": "dat",
+           "neben": "dat", "hinter": "dat", "zwischen": "dat",
+           "durch": "akk", "für": "akk", "gegen": "akk", "ohne": "akk", "um": "akk",
+           "an": "akk", "auf": "akk", "über": "akk",
+           "mittels": "gen", "wegen": "gen", "als": "nom"}
+# Ausnahmen je vollständigem assocText (klein geschrieben)
+DE_CASE_PHRASE = {"endet an": "dat", "startet an": "dat", "beteiligt an": "dat",
+                  "arbeitet an": "dat", "basiert auf": "dat", "beruht auf": "dat", "unterteilt in": "akk", "aufgeteilt in": "akk"}
+# Trennbare Verbzusätze, die keine Präposition sein können (wandern ans Satzende)
+DE_PARTICLES = {"ab", "ein", "zusammen", "inne", "dar", "fest", "weg", "fort", "hinzu", "zurück",
+                "her", "hin", "los", "frei", "vorbei", "heraus", "hinaus", "voran", "hervor",
+                "herum", "weiter", "teil"}
+# Mehrdeutige Fälle, bei denen der letzte Zusatz Verbpartikel statt Präposition ist
+DE_SEPARABLE_PHRASE = {"bietet an", "gibt an", "gibt aus", "nimmt auf", "führt aus", "führt durch",
+                       "baut auf", "sieht vor", "legt an", "stellt bereit"}
+# Finite Verben mit Vorsilbe be-/ver-/er-/ent-, die vor Präposition NICHT Partizip sind
+DE_FINITE = {"berichtet", "verfügt", "besteht", "beruht", "bezieht", "erstreckt", "entsteht",
+             "verweist", "gehört", "gilt", "endet", "startet", "arbeitet", "dient", "läuft",
+             "basiert", "existiert", "reagiert", "resultiert", "profitiert", "korrespondiert",
+             "interagiert", "kommuniziert", "referenziert", "zeigt", "wirkt", "hängt", "passt"}
+_DE_PREFIX_GE = re.compile(r"^(ab|an|auf|aus|bei|dar|ein|fest|fort|frei|her|hin|hinzu|los|mit|nach|"
+                           r"um|vor|weg|zu|zurück|zusammen)ge\w+")
+_DE_MODALS = {"kann", "muss", "darf", "soll", "wird", "will", "mag"}
+
+
+def _de_is_participle(word, followed_by_prep):
+    w = word.lower()
+    if w in DE_FINITE or w in DE_PARTICLES or w in DE_CASE:
+        return False
+    if w.endswith("en") and not w.endswith("ien") and len(w) > 4:   # nicht: erschien, schien                      # beschrieben, betroffen, vergeben
+        return True
+    if _DE_PREFIX_GE.match(w) or (w.startswith("ge") and len(w) > 5):  # zugeordnet, genutzt
+        return True
+    if followed_by_prep == "passive" and w.endswith("t"):
+        return True                                         # umkreist von, verantwortet durch
+    if followed_by_prep and (w.endswith("iert") or re.match(r"^(be|ver|er|ent|zer|miss|unter|über|hinter|wider)\w+t$", w)):
+        return True                                         # definiert für, verwaltet in
+    return False
+
+
+def _de_parts(text, other, mandatory):
+    """Prädikat in Teilen: (finites Verb, Teile vor dem Objekt, Objekt, Satzende).
+    Beispiele:  läuft in -> ('läuft', 'in', 'einem Exemplar von X', '')
+                eingeschränkt durch -> ('ist', 'durch', 'ein Exemplar von X', 'eingeschränkt')
+                bietet an -> ('bietet', '', 'ein Exemplar von X', 'an')
+                trägt bei zu -> ('trägt', 'zu', 'einem Exemplar von X', 'bei')"""
+    def obj(case, name):
+        return f"{DE_QUANT[(other.get('cardinality') == '1', bool(mandatory))][case]} von {name}"
+
+    phrase = (text or "").strip()
+    low = phrase.lower()
+    words = phrase.split()
+    if not words:
+        return lambda name: ("<VERB FEHLT>", "", obj("akk", name), "")
+
+    def case_for(preps, default="akk"):
+        if low in DE_CASE_PHRASE:
+            return DE_CASE_PHRASE[low]
+        for p in reversed(preps):
+            if p.lower() in DE_CASE:
+                return DE_CASE[p.lower()]
+        return default
+
+    # Partizip (ggf. mit Adverb davor): 'technisch verwaltet als' -> ist technisch als ... verwaltet
+    for i, w in enumerate(words):
+        rest = words[i + 1:]
+        nxt = rest[-1].lower() if rest else ""
+        fb = "passive" if nxt in ("von", "durch") else (nxt in DE_CASE)
+        if _de_is_participle(w, fb) and low not in DE_SEPARABLE_PHRASE:
+            if i == 0 or not _de_is_participle(words[0], False):
+                pre = " ".join(words[:i] + rest)
+                c = case_for(rest)
+                return lambda name, pre=pre, c=c, w=w: ("ist", pre, obj(c, name), w)
+            break
+    finite, rest = words[0], words[1:]
+    # Modalverb + Infinitiv: 'kann sein' -> kann ... sein
+    if finite.lower() in _DE_MODALS and rest and rest[-1].lower() in ("sein", "werden"):
+        pre = " ".join(rest[:-1])
+        return lambda name, pre=pre, tail=rest[-1]: (finite, pre, obj("nom", name), tail)
+    tail = ""
+    if low in DE_SEPARABLE_PHRASE or (rest and rest[-1].lower() in DE_PARTICLES):
+        tail, rest = rest[-1], rest[:-1]
+    elif len(rest) >= 2 and rest[0].lower() in DE_PARTICLES | {"bei", "an", "auf", "aus", "mit", "vor", "zu", "nach"} \
+            and rest[-1].lower() in DE_CASE:
+        tail, rest = rest[0], rest[1:]                      # trägt bei zu -> trägt zu ... bei
+    default = "nom" if finite.lower() in ("ist", "sind", "bleibt", "wird") else "akk"
+    c = case_for(rest, default)
+    pre = " ".join(rest)
+    return lambda name, pre=pre, c=c, tail=tail: (finite, pre, obj(c, name), tail)
+
+
+def _de_join(*parts):
+    return " ".join(p for p in parts if p)
+
+
+def _de_subject(name):
+    return f"Jedes {DE_ITEM} von {name}"
+
+
+def de_sentence(n1, end, other, names):
+    fin, pre, o, tail = _de_parts(_verb_text(end, other), other, end.get("mandatory"))(names[_eid(other)])
+    return f"{_de_subject(n1)} {_de_join(fin, pre, o, tail)}."
+
+
+def de_arc_sentence(n1, mem, names):
+    """mem: [(Relation, end, other)]. Gleiches Verb: 'X läuft entweder in A oder in B.'
+    Verschiedene Verben: 'X läuft entweder in A oder nutzt B.'"""
+    parts = [_de_parts(_verb_text(e, o), o, e.get("mandatory"))(names[_eid(o)]) for _, e, o in mem]
+    texts = {(_verb_text(e, o) or "").lower() for _, e, o in mem}
+    if len(texts) == 1:
+        fin, tail = parts[0][0], parts[0][3]
+        body = " oder ".join(_de_join(p[1], p[2]) for p in parts)
+        return f"{_de_subject(n1)} {_de_join(fin, 'entweder', body, tail)}."
+    first = parts[0]
+    alts = [_de_join(first[1], first[2], first[3])] + [_de_join(*p) for p in parts[1:]]
+    return f"{_de_subject(n1)} {first[0]} entweder " + " oder ".join(alts) + "."
+
+
+def sentence_rows(data, lang=None):
     """Zeilen [Entity 1, Entity 2, Satz, ids1, ids2]: normale Relationen (beide Richtungen),
-    Arc-Gruppen (either ... or) und Subtyp/Supertyp-Sätze."""
+    Arc-Gruppen (either ... or) und Subtyp/Supertyp-Sätze.
+    lang: 'de', 'en' oder None (automatisch aus den Verben, siehe detect_language)."""
+    lang = lang or detect_language(data)
+    de = lang == "de"
     names = {"#/Entities/" + e["elementId"]: e.get("name", "") for e in data.get("Entities") or []
              if isinstance(e, dict) and "elementId" in e}
     rels = [r for r in data.get("Relations") or []
-            if r.get("fwd") and r.get("bwd")
-            and r["fwd"].get("entityId") in names and r["bwd"].get("entityId") in names]
+            if isinstance(r, dict) and r.get("fwd") and r.get("bwd")
+            and _eid(r["fwd"]) in names and _eid(r["bwd"]) in names]
 
     subs, arcs = {}, {}      # supertype-id -> [Subtyp-ids]; (entity-id, arc) -> [(Relation, end, other)]
     for r in rels:
         f, b = r["fwd"], r["bwd"]
-        if _is_subtype(r):
-            subs.setdefault(b["entityId"], []).append(f["entityId"])
+        st = _subtype_ends(r)
+        if st:
+            subs.setdefault(_eid(st[1]), [])
+            if _eid(st[0]) not in subs[_eid(st[1])]:
+                subs[_eid(st[1])].append(_eid(st[0]))
             continue
         for end, other in ((f, b), (b, f)):
-            if end.get("arcNumber") is not None:
-                arcs.setdefault((end["entityId"], end["arcNumber"]), []).append((r, end, other))
+            if end.get("arcNumber") is not None and not end.get("inboxArc"):
+                arcs.setdefault((_eid(end), end["arcNumber"]), []).append((r, end, other))
     # Subtypen auch über Entity-Property supertypeId (x-editor.supertypeId bzw. supertypeId)
     ent_subs = []
     for e in data.get("Entities") or []:
@@ -454,44 +686,94 @@ def sentence_rows(data):
         if (sub, sup) in done_sub:
             return
         done_sub.add((sub, sup))
-        rows.append([names[sub], names[sup], f"One {names[sub]} must be one {names[sup]}.", [sub], [sup]])
+        if de:
+            text = f"{_de_subject(names[sub])} ist ein {DE_ITEM} von {names[sup]}."
+        else:
+            text = f"One {names[sub]} must be one {names[sup]}."
+        rows.append([names[sub], names[sup], text, [sub], [sup]])
         if sup not in done_sup:
             done_sup.add(sup)
-            alts = [f"one {names[i]}" for i in subs[sup]]
-            rows.append([names[sup], ", ".join(names[i] for i in subs[sup]),
-                         f"One {names[sup]} must be " +
-                         ("either " + " or ".join(alts) if len(alts) > 1 else alts[0]) + ".",
+            if de:
+                alts = [f"ein {DE_ITEM} von {names[i]}" for i in subs[sup]]
+                text = f"{_de_subject(names[sup])} ist " + \
+                       ("entweder " + " oder ".join(alts) if len(alts) > 1 else alts[0]) + "."
+            else:
+                alts = [f"one {names[i]}" for i in subs[sup]]
+                text = f"One {names[sup]} must be " + \
+                       ("either " + " or ".join(alts) if len(alts) > 1 else alts[0]) + "."
+            rows.append([names[sup], ", ".join(names[i] for i in subs[sup]), text,
                          [sup], list(subs[sup])])
 
     for r in rels:
         f, b = r["fwd"], r["bwd"]
-        if _is_subtype(r):
-            subtype_sentences(f["entityId"], b["entityId"])
+        st = _subtype_ends(r)
+        if st:
+            subtype_sentences(_eid(st[0]), _eid(st[1]))
             continue
         for end, other in ((f, b), (b, f)):
-            n1, n2 = names[end["entityId"]], names[other["entityId"]]
+            n1, n2 = names[_eid(end)], names[_eid(other)]
             if (id(r), id(end)) in arc_end:
-                key = (end["entityId"], end["arcNumber"])
+                key = (_eid(end), end["arcNumber"])
                 if key in done_arc:
                     continue
                 done_arc.add(key)
                 mem = arcs[key]
-                verbs = {_verb(e, o) for _, e, o in mem}
-                if len(verbs) == 1:
-                    alts = " or ".join(_target(o, names) for _, _, o in mem)
-                    body = f"{verbs.pop()} either {alts}"
+                if de:
+                    text = de_arc_sentence(n1, mem, names)
                 else:
-                    body = "either " + " or ".join(f"{_verb(e, o)} {_target(o, names)}" for _, e, o in mem)
-                rows.append([n1, ", ".join(names[o["entityId"]] for _, _, o in mem),
-                             f"One {n1} {_modal(end)} {body}.",
-                             [end["entityId"]], [o["entityId"] for _, _, o in mem]])
+                    verbs = {_verb(e, o) for _, e, o in mem}
+                    if len(verbs) == 1:
+                        alts = " or ".join(_target(o, names) for _, _, o in mem)
+                        body = f"{verbs.pop()} either {alts}"
+                    else:
+                        body = "either " + " or ".join(f"{_verb(e, o)} {_target(o, names)}" for _, e, o in mem)
+                    text = f"One {n1} {_modal(end)} {body}."
+                rows.append([n1, ", ".join(names[_eid(o)] for _, _, o in mem), text,
+                             [_eid(end)], [_eid(o) for _, _, o in mem]])
                 continue
-            rows.append([n1, n2, f"One {n1} {_modal(end)} {_verb(end, other)} {_target(other, names)}.",
-                         [end["entityId"]], [other["entityId"]]])
+            text = de_sentence(n1, end, other, names) if de else \
+                f"One {n1} {_modal(end)} {_verb(end, other)} {_target(other, names)}."
+            rows.append([n1, n2, text, [_eid(end)], [_eid(other)]])
 
     for sub, sup in ent_subs:
         subtype_sentences(sub, sup)
     return rows
+
+
+def write_diagram_view(ws, diagrams, data):
+    """Reiter Diagrams als reine Übersicht: je Diagramm eine Zeile mit Anzahl Knoten/Kanten und
+    den Namen der dargestellten Elemente. Wird von excel2json.py nicht zurückgelesen."""
+    names = {}
+    for k in ("Entities", "Relations", "Domains", "Categories"):
+        for e in data.get(k) or []:
+            if isinstance(e, dict) and "elementId" in e:
+                names[f"#/{k}/{e['elementId']}"] = e.get("name") or e["elementId"]
+    write_header(ws, ["elementId", "name", "scope", "diagramType", "Nodes", "Edges", "Elements"])
+    ws["A1"].comment = Comment("Nur Ansicht. Die Diagramme werden verlustfrei aus dem versteckten "
+                               "Reiter _json_Diagrams zurückgelesen; Änderungen hier gehen verloren.",
+                               "json2excel")
+    for d in diagrams:
+        if not isinstance(d, dict):
+            continue
+        nodes, edges = d.get("nodes") or [], d.get("edges") or []
+        refs = [_node_ref(n) for n in nodes]
+        append_row(ws, [d.get("elementId"), d.get("name"), d.get("scope"), d.get("diagramType"),
+                        len(nodes), len(edges),
+                        "\n".join(names.get(r, r) for r in refs if r) or None])
+    finish_sheet(ws)
+
+
+def write_json_sheet(wb, used, key, value, show):
+    """Top-Level-Wert als JSON-Text in Teilstücken <= JSON_CHUNK Zeichen; liefert die _meta-Zeile."""
+    ws = wb.create_sheet(safe_sheet_name("_json_" + key, used))
+    write_header(ws, ["Part", "JSON"])
+    text = json.dumps(value, ensure_ascii=False)
+    for i in range(0, len(text), JSON_CHUNK):
+        append_row(ws, [i // JSON_CHUNK + 1, text[i:i + JSON_CHUNK]])
+    ws.column_dimensions["B"].width = MAX_COL_WIDTH
+    if not show:
+        ws.sheet_state = "hidden"
+    return [ws.title, None, None, "sheet:json", None, key]
 
 
 def write_sentence_sheet(ws, rows, data):
@@ -508,7 +790,7 @@ def write_sentence_sheet(ws, rows, data):
 # --------------------------------------------------------------------------- #
 # Hauptlogik
 # --------------------------------------------------------------------------- #
-def convert(data, show_meta=False, sheets=None):
+def convert(data, show_meta=False, sheets=None, lang=None):
     if not isinstance(data, dict):
         raise ValueError("Top-Level des JSON muss ein Objekt sein.")
 
@@ -525,48 +807,62 @@ def convert(data, show_meta=False, sheets=None):
             print(f"Warnung: Begriffe nicht im JSON gefunden: {', '.join(unknown)}",
                   file=sys.stderr)
 
-    overview_pairs, sheet_props = [], []
+    overview_pairs, sheet_props, json_only = [], [], []
     for key, value in data.items():
-        if key[:1].isupper() and (wanted is None or key.lower() in wanted):
+        if key == DIAGRAMS_KEY and isinstance(value, list) and wanted is not None \
+                and key.lower() not in wanted:
+            json_only.append((key, value))      # kein sichtbarer Reiter, aber verlustfrei ablegen
+        elif key[:1].isupper() and (wanted is None or key.lower() in wanted):
             sheet_props.append((key, value))
         elif isinstance(value, dict) and value:
             overview_pairs.extend(flatten(value, key).items())
         else:
             overview_pairs.append((key, value))
 
+    n_data = len(overview_pairs)      # danach folgen nur Zählzeilen, die excel2json.py nicht liest
     overview_pairs.append((".", ""))
     overview_pairs.append(("Categories", "count"))
     for key,value in sheet_props:
         overview_pairs.append((key, str(len(value))))
 
     sheet_meta = [[ws_over.title, None, None, "sheet:overview", None, None]]
-    field_meta = write_key_value_sheet(ws_over, overview_pairs)
+    # Meta nur für die Datenzeilen: die Zählzeile "Categories | count" würde sonst den Typ
+    # einer gleichnamigen Overview-Property (z.B. Categories bei --sheets) überschreiben
+    field_meta = write_key_value_sheet(ws_over, overview_pairs)[:n_data]
 
     for key, value in sheet_props:
         ws = wb.create_sheet(safe_sheet_name(key, used))
+        if key == DIAGRAMS_KEY and isinstance(value, list):
+            # Knoten/Kanten sprengen das Zelllimit: Übersicht (nur Ansicht) + JSON-Reiter
+            write_diagram_view(ws, value, data)
+            sheet_meta.append([ws.title, None, None, "sheet:derived", None,
+                               key if key != ws.title else None])
+            sheet_meta.append(write_json_sheet(wb, used, key, value, show_meta))
+            continue
         if isinstance(value, list) and value and all(isinstance(x, dict) for x in value):
             kind = "sheet:table"
             rows = [flatten(x) for x in value]
-            tail = ()
+            tail, derived = (), ()
             ed = entity_diagrams(data)
             ec = entity_categories(data)
             if key == "Entities" and "Diagrams" in data:
+                derived = (DIAGRAMS_COL,)
                 for row, x in zip(rows, value):
                     row[DIAGRAMS_COL] = ed.get("#/Entities/" + str(x.get("elementId")), [])
             elif key == "Attributes":
-                tail = ("Entity Diagrams", "Entity Category")
+                tail = derived = ("Entity Diagrams", "Entity Category")
                 for row, x in zip(rows, value):
-                    pid = x.get("parentId")
+                    pid = _attr_parent(x)
                     row["Entity Diagrams"] = ed.get(pid, [])
                     row["Entity Category"] = ec.get(pid)
             elif key == "Relations":
-                tail = ("Diagrams 1", "Diagrams 2", "Category 1", "Category 2")
+                tail = derived = ("Diagrams 1", "Diagrams 2", "Category 1", "Category 2")
                 for row, x in zip(rows, value):
-                    i1 = (x.get("fwd") or {}).get("entityId")
-                    i2 = (x.get("bwd") or {}).get("entityId")
+                    i1 = _eid(x.get("fwd"))
+                    i2 = _eid(x.get("bwd"))
                     row["Diagrams 1"], row["Diagrams 2"] = ed.get(i1, []), ed.get(i2, [])
                     row["Category 1"], row["Category 2"] = ec.get(i1), ec.get(i2)
-            field_meta += write_table_sheet(ws, rows, tail)
+            field_meta += write_table_sheet(ws, rows, tail, derived)
         elif isinstance(value, list):
             kind = "sheet:array"
             field_meta += write_table_sheet(ws, [{"value": x} for x in value])
@@ -581,7 +877,11 @@ def convert(data, show_meta=False, sheets=None):
     if data.get("Entities") and data.get("Relations") and \
             ("Relations" in [k for k, _ in sheet_props]):
         ws = wb.create_sheet(safe_sheet_name(SENTENCES, used))
-        write_sentence_sheet(ws, sentence_rows(data), data)
+        write_sentence_sheet(ws, sentence_rows(data, lang), data)
+        sheet_meta.append([ws.title, None, None, "sheet:derived", None, None])
+
+    for key, value in json_only:
+        sheet_meta.append(write_json_sheet(wb, used, key, value, show_meta))
 
     write_meta_sheet(wb, sheet_meta, field_meta, show_meta)
     return wb
@@ -597,6 +897,9 @@ def main(argv=None):
                     help="Liste der Top-Level-Begriffe, für die ein Reiter erstellt wird "
                          "(Leerzeichen oder Komma getrennt, z.B. Entities Relations). "
                          "Default: alle Properties mit Grossbuchstaben")
+    ap.add_argument("--lang", choices=["auto", "de", "en"], default="auto",
+                    help="Sprache der Sätze im Reiter Facts. auto (Default): deutsch, "
+                         "wenn die assocTexts der Relationen überwiegend deutsch sind")
     args = ap.parse_args(argv)
     sheets = [t.strip() for a in args.sheets for t in a.split(",") if t.strip()] \
         if args.sheets else None
@@ -607,7 +910,7 @@ def main(argv=None):
         sys.exit(f"Fehler beim Lesen von {args.input}: {e}")
 
     out = args.output or args.input.with_suffix(".xlsx")
-    wb = convert(data, args.show_meta, sheets)
+    wb = convert(data, args.show_meta, sheets, None if args.lang == "auto" else args.lang)
     wb.save(out)
     print(f"geschrieben: {out}  (Reiter: {', '.join(wb.sheetnames)})")
 

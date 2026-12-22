@@ -1,5 +1,5 @@
 /*
- * editor.test.js – Funktionstest im echten Browser (Playwright/Chromium) gegen dist/Informationsmodell-Editor.html.
+ * editor.test.js – Funktionstest im echten Browser (Playwright/Chromium) gegen dist/informationmodel-Editor.html.
  *
  *   node tests/editor.test.js            (nach build.py; braucht das npm-Paket playwright mit Chromium)
  *
@@ -12,7 +12,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const HERE = __dirname;
-const DIST = path.join(HERE, '..', 'dist', 'Informationsmodell-Editor.html');
+const DIST = path.join(HERE, '..', 'dist', 'informationmodel-Editor.html');
 const FILE = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles', 'test-filesmodel', 'Verlag-Beispiel-aus-dem-Whitepaper.json');
 
 (async () => {

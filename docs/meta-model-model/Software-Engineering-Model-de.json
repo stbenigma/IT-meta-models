@@ -2131,7 +2131,7 @@
       },
       "bwd": {
         "entity": "#/Entities/E27",
-        "assocText": "schänkt ein",
+        "assocText": "schränkt ein",
         "cardinality": "M",
         "mandatory": true
       }
@@ -2200,7 +2200,7 @@
       "elementId": "R37",
       "fwd": {
         "entity": "#/Entities/E15",
-        "assocText": "schänkt ein",
+        "assocText": "schränkt ein",
         "cardinality": "M",
         "mandatory": false
       },
@@ -2215,7 +2215,7 @@
       "elementId": "R38",
       "fwd": {
         "entity": "#/Entities/E15",
-        "assocText": "schänkt ein",
+        "assocText": "schränkt ein",
         "cardinality": "M",
         "mandatory": false
       },
@@ -2527,7 +2527,8 @@
         "entity": "#/Entities/E16",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2575,7 +2576,8 @@
         "entity": "#/Entities/E25",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2888,7 +2890,8 @@
         "entity": "#/Entities/E15",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       },
       "bwd": {
         "entity": "#/Entities/E12",
@@ -2911,7 +2914,8 @@
         "entity": "#/Entities/E7",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2991,7 +2995,8 @@
         "entity": "#/Entities/E6",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -3007,7 +3012,8 @@
         "entity": "#/Entities/E55",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -3038,7 +3044,8 @@
         "entity": "#/Entities/E56",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -3069,7 +3076,8 @@
         "entity": "#/Entities/E57",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -3115,7 +3123,8 @@
         "entity": "#/Entities/E58",
         "assocText": null,
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {

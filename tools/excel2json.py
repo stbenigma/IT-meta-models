@@ -13,6 +13,10 @@ _meta-Spalten: Sheet | Field | Row | Type | ItemType | JsonKey
   Zell-Zeile    (Field und Row gesetzt): Typ genau dieser Zelle (Ausnahme)
   Type (Feld/Zelle): string | number | boolean | null | list | json
   ItemType (bei list): string | number | boolean | json
+  sheet:derived / Type derived: abgeleitet (Facts, Diagramm-Übersicht, Spalten Diagrams/Category),
+                wird übersprungen
+  sheet:json    : Spalte JSON, Teilstücke aneinandergehängt = JSON-Wert der Property JsonKey
+                  (Diagrams, weil Knoten/Kanten das Zelllimit sprengen)
 
 Zellregeln mit Typ:
   leere Zelle ohne Zell-Zeile in Tabellen -> Property fehlt
@@ -41,8 +45,18 @@ from openpyxl import load_workbook
 OVERVIEW = "Overview"
 META = "_meta"
 KV_HEADER = ("Property", "Value")
-SHEET_KINDS = {"sheet:overview", "sheet:table", "sheet:array", "sheet:object", "sheet:scalar"}
-VALUE_TYPES = {"string", "number", "boolean", "null", "list", "json"}
+SHEET_KINDS = {"sheet:overview", "sheet:table", "sheet:array", "sheet:object", "sheet:scalar",
+               "sheet:derived", "sheet:json"}
+VALUE_TYPES = {"string", "number", "boolean", "null", "list", "json", "derived"}
+
+# Von json2excel.py abgeleitete Reiter/Spalten. Neue Dateien kennzeichnen sie in _meta
+# (sheet:derived bzw. Typ derived); diese Listen gelten zusätzlich für ältere Excel-Dateien.
+DERIVED_SHEETS = {"Facts"}
+DERIVED_COLUMNS = {
+    "Entities": {"Diagrams"},
+    "Attributes": {"Entity Diagrams", "Entity Category"},
+    "Relations": {"Diagrams 1", "Diagrams 2", "Category 1", "Category 2"},
+}
 ITEM_TYPES = {"string", "number", "boolean", "json"}
 
 # nur für die Heuristik (ohne _meta): Array-Properties aus den Schemas
@@ -262,8 +276,28 @@ def read_kv(ws, meta, list_fields):
     return obj
 
 
-def read_table(ws, meta, list_fields, array):
+def is_derived(meta, sheet, key, field):
+    t = meta.fields.get((sheet, field))
+    return (t is not None and t[0] == "derived") or field in DERIVED_COLUMNS.get(key, ())
+
+
+def read_json_sheet(ws):
+    """Teilstücke der Spalte JSON (nach Part sortiert) zusammensetzen und parsen."""
     header, data = sheet_rows(ws)
+    if "JSON" not in header:
+        raise ConvError(f"{ws.title}: Spalte 'JSON' fehlt")
+    ip, ij = (header.index("Part") if "Part" in header else None), header.index("JSON")
+    parts = sorted((float(r[ip]) if ip is not None and r[ip] is not None else n,
+                    "" if r[ij] is None else str(r[ij])) for n, r in data)
+    try:
+        return json.loads("".join(p for _, p in parts))
+    except json.JSONDecodeError as e:
+        raise ConvError(f"{ws.title}: kein gültiges JSON ({e})") from None
+
+
+def read_table(ws, meta, list_fields, array, key=None):
+    header, data = sheet_rows(ws)
+    skip = {h for h in header if is_derived(meta, ws.title, key or ws.title, h)}
     rows_with_meta = {r for (s, _, r) in meta.cells if s == ws.title}
     items = []
     for n, row in data:
@@ -271,6 +305,8 @@ def read_table(ws, meta, list_fields, array):
             continue
         obj = {}
         for col, (h, v) in enumerate(zip(header, row), start=1):
+            if h in skip:
+                continue
             try:
                 present, value = value_for(ws.title, h, n, v, meta, list_fields, kv=False)
             except (ConvError, json.JSONDecodeError) as e:
@@ -301,8 +337,15 @@ def convert(wb, list_fields):
         if name == META:
             continue
         ws = wb[name]
+        if name in DERIVED_SHEETS and name not in meta.sheets:
+            continue                                # ältere Dateien ohne _meta-Zeile für Facts
         kind, jkey = meta.sheets.get(name, (guess_kind(ws), None))
         key = jkey or name
+        if kind == "sheet:derived":
+            continue
+        if kind == "sheet:json":
+            result[key] = read_json_sheet(ws)
+            continue
         if kind == "sheet:overview":
             result.update(read_kv(ws, meta, list_fields))
         elif kind == "sheet:object":
@@ -313,7 +356,7 @@ def convert(wb, list_fields):
                 raise ConvError(f"{name}: sheet:scalar braucht genau eine Zeile")
             result[key] = next(iter(obj.values()))
         else:
-            result[key] = read_table(ws, meta, list_fields, array=(kind == "sheet:array"))
+            result[key] = read_table(ws, meta, list_fields, array=(kind == "sheet:array"), key=key)
     return result
 
 
