@@ -1,0 +1,38 @@
+# Prüft die JSON-Schema-Dateien in metamodel-spec/json-schemas selbst (nicht Daten gegen die Schemas;
+# das macht validate-json.yml).
+#
+# validateschemata.py: gültiges JSON, gültig gegen das Meta-Schema des Drafts aus "$schema",
+# jeder $ref auflösbar (Datei und Teil nach "#"), $id = Dateiname.
+name: Validate JSON schemas
+
+on:
+  push:
+    paths:
+      - "metamodel-spec/json-schemas/**"
+      - "metamodel-spec/validation/validateschemata.py"
+      - ".github/workflows/validate-schemas.yml"
+  pull_request:
+    paths:
+      - "metamodel-spec/json-schemas/**"
+      - "metamodel-spec/validation/validateschemata.py"
+      - ".github/workflows/validate-schemas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-schemas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install jsonschema
+        run: pip install "jsonschema>=4.18"
+
+      - name: validateschemata.py
+        run: python metamodel-spec/validation/validateschemata.py metamodel-spec/json-schemas -r -v --strict-refs --strict-ids

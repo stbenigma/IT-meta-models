@@ -10,16 +10,19 @@ This checks, per file:
      exact line/column, not a generic downstream error).
   2. The schema conforms to the JSON Schema meta-schema for its draft
      (draft is auto-detected per file from "$schema", overridable with -d).
-  3. (optional, --check-refs) every local "$ref" that points at another
-     file (e.g. "Category-schema.json#/$defs/Foo") actually resolves to an
-     existing file in the directory tree. Remote ($http(s)) and
-     same-document (#/...) refs are skipped — this only catches the
-     "I renamed/moved/mistyped a sibling schema file" class of bug.
+  3. (optional, --check-refs) every "$ref"/"$dynamicRef" fully resolves:
+     the referenced file exists AND the part after "#" exists in it (e.g.
+     "Category-schema.json#/$defs/Foo"). Same-document refs ("#/$defs/Foo")
+     are checked too. Remote http(s) refs to schemas that are not among the
+     checked files are skipped. Files that already failed 1. or 2. are not
+     examined. Needs jsonschema >= 4.18.
   4. (optional, --check-ids) if a schema has a relative "$id" that looks
      like a bare filename (no scheme, no leading "/"), warn if it doesn't
      match the file's actual name — a relative "$id" is resolved against
      wherever the schema is retrieved from, so a mismatch here is usually
      a copy-paste leftover rather than a deliberate choice.
+
+3. and 4. only warn; --strict-refs / --strict-ids turn them into errors.
 
 Exit code is 0 only if every checked file is fully valid; non-zero (1)
 otherwise, so this is CI/pre-commit friendly.
@@ -33,8 +36,10 @@ Options:
     -d, --draft {4,6,7,2019,2020}
                             Force a specific JSON Schema draft for ALL files
                             instead of auto-detecting per file from "$schema"
-    --check-refs            Also verify local $ref targets exist on disk
-    --check-ids              Also warn about relative $id / filename mismatches
+    --check-refs            Also verify that every $ref fully resolves
+    --strict-refs           Like --check-refs, but as error (exit code 1)
+    --check-ids             Also warn about relative $id / filename mismatches
+    --strict-ids            Like --check-ids, but as error (exit code 1)
     -v, --verbose            Print one line per file, even if valid
     -q, --quiet               Only the exit code, no output at all
 """
@@ -42,7 +47,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urldefrag, urlparse
+from urllib.request import url2pathname
 
 try:
     import jsonschema
@@ -58,6 +64,15 @@ DRAFT_MAP = {
     "7": Draft7Validator,
     "2019": Draft201909Validator,
     "2020": Draft202012Validator,
+}
+
+# Same keys as DRAFT_MAP -> dialect ids known to the "referencing" library.
+DIALECT_IDS = {
+    "4": "http://json-schema.org/draft-04/schema#",
+    "6": "http://json-schema.org/draft-06/schema#",
+    "7": "http://json-schema.org/draft-07/schema#",
+    "2019": "https://json-schema.org/draft/2019-09/schema",
+    "2020": "https://json-schema.org/draft/2020-12/schema",
 }
 
 # Substrings of the "$schema" URI that identify a draft. Checked in this
@@ -78,29 +93,24 @@ class FileResult:
 
     def __init__(self, path: Path):
         self.path = path
+        self.schema = None           # parsed JSON content
         self.draft_label = None
         self.json_error = None       # str | None — file isn't valid JSON at all
         self.schema_errors = []      # list[str] — meta-schema validation errors
-        self.ref_warnings = []       # list[str] — dangling local $ref targets
+        self.ref_warnings = []       # list[str] — unresolvable $refs
         self.id_warnings = []        # list[str] — $id / filename mismatches
 
-    @property
-    def ok(self) -> bool:
-        return self.ok_strict(strict_refs=False)
-
-    def ok_strict(self, strict_refs: bool) -> bool:
-        # ref_warnings / id_warnings are advisory by default (best-effort,
-        # can have false positives for legitimate remote/absolute $ids), so
-        # they do NOT affect exit code by default — only json_error and
-        # schema_errors do, since those are unambiguous correctness bugs.
-        # With strict_refs=True (--strict-refs, intended for CI where
-        # cross-file $refs are load-bearing), a dangling $ref also fails
-        # the file — a missing referenced schema means the schema is
-        # incomplete, not merely "advisory".
-        base_ok = self.json_error is None and not self.schema_errors
-        if strict_refs:
-            return base_ok and not self.ref_warnings
-        return base_ok
+    def ok_strict(self, strict_refs: bool, strict_ids: bool) -> bool:
+        # ref_warnings / id_warnings are advisory by default, so they do NOT
+        # affect the exit code — only json_error and schema_errors do. With
+        # --strict-refs / --strict-ids (intended for CI, where cross-file
+        # $refs are load-bearing) they fail the file as well.
+        return not (
+            self.json_error is not None
+            or self.schema_errors
+            or (strict_refs and self.ref_warnings)
+            or (strict_ids and self.id_warnings)
+        )
 
 
 def detect_draft(schema: dict) -> str:
@@ -111,37 +121,74 @@ def detect_draft(schema: dict) -> str:
     return DEFAULT_DRAFT
 
 
-def collect_local_refs(node, refs=None):
+def check_refs(results: list[FileResult], forced_draft: str | None) -> None:
     """
-    Recursively collect every "$ref" string value in a schema that looks
-    like a reference to ANOTHER file (has a non-empty file part before any
-    "#" fragment) and isn't a remote URL. Same-document refs like
-    "#/$defs/Foo" are skipped — nothing to check on disk for those.
+    Resolve every $ref/$dynamicRef in all given files and store failures in
+    result.ref_warnings. Runs over all files at once because the schemas
+    reference each other.
+
+    Every file is registered under its file: URI and (via crawl) its $id;
+    referenced files outside the checked set are loaded from disk on demand.
     """
-    if refs is None:
-        refs = []
-    if isinstance(node, dict):
-        for key, value in node.items():
-            if key == "$ref" and isinstance(value, str):
-                file_part = value.split("#", 1)[0]
-                if file_part and not urlparse(value).scheme:
-                    refs.append(value)
-            else:
-                collect_local_refs(value, refs)
-    elif isinstance(node, list):
-        for item in node:
-            collect_local_refs(item, refs)
-    return refs
+    # Imported here so that the basic checks still run with jsonschema < 4.18.
+    try:
+        from referencing import Registry
+        from referencing.jsonschema import specification_with
+    except ImportError:
+        sys.exit("ERROR: --check-refs/--strict-refs need jsonschema >= 4.18. "
+                 "Run: pip install -U jsonschema")
 
+    def to_resource(schema):
+        draft = forced_draft or detect_draft(schema)
+        return specification_with(DIALECT_IDS[draft]).create_resource(schema)
 
-def check_refs(schema: dict, schema_path: Path) -> list[str]:
-    warnings = []
-    for ref in collect_local_refs(schema):
-        file_part = ref.split("#", 1)[0]
-        candidate = (schema_path.parent / file_part).resolve()
-        if not candidate.exists():
-            warnings.append(f"$ref '{ref}' -> file not found: {candidate}")
-    return warnings
+    def retrieve(uri):
+        parsed = urlparse(uri)
+        if parsed.scheme != "file":
+            raise LookupError(uri)
+        path = Path(url2pathname(parsed.path))
+        return to_resource(json.loads(path.read_text(encoding="utf-8")))
+
+    # Structurally broken schemas can't be walked reliably; they are already
+    # reported as FAIL.
+    usable = [(r, to_resource(r.schema)) for r in results
+              if r.json_error is None and not r.schema_errors]
+    registry = Registry(retrieve=retrieve).with_resources(
+        (r.path.as_uri(), resource) for r, resource in usable
+    ).crawl()
+
+    def describe(result, keyword, ref):
+        file_part, fragment = urldefrag(ref)
+        if file_part and not urlparse(ref).scheme:
+            target = (result.path.parent / unquote(file_part)).resolve()
+            if not target.exists():
+                return f"{keyword} '{ref}' -> file not found: {target}"
+        if fragment:
+            return f"{keyword} '{ref}' -> '#{fragment}' not found in target schema"
+        return f"{keyword} '{ref}' -> cannot be resolved"
+
+    def walk(result, resource, resolver):
+        # subresources() yields real subschemas only, so a "$ref" inside
+        # "const"/"examples" or a property named "$ref" isn't mistaken for one.
+        if isinstance(resource.contents, dict):
+            for keyword in ("$ref", "$dynamicRef"):
+                ref = resource.contents.get(keyword)
+                if not isinstance(ref, str):
+                    continue
+                if (urlparse(ref).scheme in ("http", "https")
+                        and urldefrag(ref)[0] not in registry):
+                    continue
+                try:
+                    resolver.lookup(ref)
+                except Exception:
+                    # Unresolvable, or the target file is itself malformed
+                    result.ref_warnings.append(describe(result, keyword, ref))
+        for sub in resource.subresources():
+            walk(result, sub, resolver.in_subresource(sub))
+
+    for result, resource in usable:
+        base = registry.resolver(base_uri=result.path.as_uri())
+        walk(result, resource, base.in_subresource(resource))
 
 
 def check_id(schema: dict, schema_path: Path) -> list[str]:
@@ -166,7 +213,7 @@ def check_id(schema: dict, schema_path: Path) -> list[str]:
 
 
 def validate_one(path: Path, forced_draft: str | None,
-                  do_check_refs: bool, do_check_ids: bool) -> FileResult:
+                  do_check_ids: bool) -> FileResult:
     result = FileResult(path)
 
     try:
@@ -181,6 +228,7 @@ def validate_one(path: Path, forced_draft: str | None,
         result.json_error = f"Not valid JSON: {e}"
         return result
 
+    result.schema = schema
     draft = forced_draft or detect_draft(schema)
     result.draft_label = draft
     validator_cls = DRAFT_MAP[draft]
@@ -197,8 +245,6 @@ def validate_one(path: Path, forced_draft: str | None,
         # file kill the whole batch run.
         result.schema_errors.append(f"Unexpected error during meta-validation: {e}")
 
-    if do_check_refs and isinstance(schema, dict):
-        result.ref_warnings = check_refs(schema, path)
     if do_check_ids and isinstance(schema, dict):
         result.id_warnings = check_id(schema, path)
 
@@ -224,14 +270,18 @@ def main(argv=None):
                         help="Force a specific draft for ALL files instead of "
                              "auto-detecting per file from $schema")
     parser.add_argument("--check-refs", action="store_true",
-                        help="Also verify local $ref targets exist on disk")
+                        help="Also verify that every $ref fully resolves "
+                             "(file and the part after '#')")
     parser.add_argument("--strict-refs", action="store_true",
-                        help="Implies --check-refs. Additionally makes a dangling "
+                        help="Implies --check-refs. Additionally makes an unresolvable "
                              "$ref an ERROR (affects exit code), not just a "
                              "warning. Use this in CI if your schemas rely on "
                              "cross-file $refs to be complete.")
     parser.add_argument("--check-ids", action="store_true",
                         help="Also warn about relative $id / filename mismatches")
+    parser.add_argument("--strict-ids", action="store_true",
+                        help="Implies --check-ids. Additionally makes a mismatch "
+                             "an ERROR (affects exit code), not just a warning.")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="Print one line per file, even if valid")
     parser.add_argument("-q", "--quiet", action="store_true",
@@ -252,14 +302,17 @@ def main(argv=None):
         return 0
 
     do_check_refs = args.check_refs or args.strict_refs
+    do_check_ids = args.check_ids or args.strict_ids
 
     results = [
-        validate_one(f, args.draft, do_check_refs, args.check_ids)
+        validate_one(f, args.draft, do_check_ids)
         for f in files
     ]
+    if do_check_refs:
+        check_refs(results, args.draft)
 
     def is_ok(r):
-        return r.ok_strict(strict_refs=args.strict_refs)
+        return r.ok_strict(args.strict_refs, args.strict_ids)
 
     n_ok = sum(1 for r in results if is_ok(r))
     n_bad = len(results) - n_ok
@@ -282,17 +335,21 @@ def main(argv=None):
                 if args.strict_refs:
                     for w in r.ref_warnings:
                         print(f"        REF ERROR (--strict-refs): {w}")
+                if args.strict_ids:
+                    for w in r.id_warnings:
+                        print(f"        ID ERROR (--strict-ids): {w}")
 
             if not args.strict_refs:
                 for w in r.ref_warnings:
                     print(f"        REF WARNING: {w}")
-            for w in r.id_warnings:
-                print(f"        ID WARNING: {w}")
+            if not args.strict_ids:
+                for w in r.id_warnings:
+                    print(f"        ID WARNING: {w}")
 
         print()
         print(f"Checked {len(results)} file(s): {n_ok} OK, {n_bad} FAILED"
-              + (f", {n_ref_warn} file(s) with dangling $ref" if do_check_refs else "")
-              + (f", {n_id_warn} file(s) with $id/filename mismatch" if args.check_ids else ""))
+              + (f", {n_ref_warn} file(s) with unresolvable $ref" if do_check_refs else "")
+              + (f", {n_id_warn} file(s) with $id/filename mismatch" if do_check_ids else ""))
 
     return 1 if n_bad else 0
 
