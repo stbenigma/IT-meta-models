@@ -33,7 +33,7 @@
           }
         },
         "DataFlows": {
-          "description": "List of relations connecting systems to each other",
+          "description": "List of relations connecting dataflows between systems",
           "type": "array",
           "items": {
             "$ref": "#/$defs/DataFlow"
@@ -44,7 +44,8 @@
           "type": "array",
           "items": {
             "$ref": "Diagram-schema.json"
-          }}
+          }
+        }
       }
     }
   ],
@@ -76,45 +77,101 @@
               ]
             },
             "systemType": {
-              "description": "**ApplicationGroup**, **Application**, **Module**: identifiable SW package (or group of packages, or part of one) from one provider, offering a bunch of business functionality. A Module is part of an Application (parent required).\n\n**Platform**: Basic technical functions that applications are built upon, without their own specific end-user purpose (see platformType).\n\n**Host**: Machine (physical or virtual) with operation system, executing any Software. ",
+              "description": "**ApplicationGroup**, **Application**, **Module**: identifiable SW package (or group of packages, or part of one) from one provider, offering a bunch of business functionality. A Module is part of an Application (parent required).\n\n**Platform**: Basic technical software that applications and datastores run on, without its own end-user purpose and without own data, e.g. a DBMS or an application server (see platformType).\n\n**Host**: Machine (physical or virtual) with operation system, executing any Software.\n**Interface**: offer for data consumption or changing for non specified systems\n**Datastore**: logical storage holding specific data (database, schema, file share), without business processes. Runs on a Platform or Host; the DBMS itself is a Platform.",
               "type": "string",
               "enum": [
                 "ApplicationGroup",
                 "Application",
                 "Module",
                 "Platform",
-                "Host"
+                "Host",
+                "Interface",
+                "Datastore"
               ]
             },
-            "runsOn": {
-              "description": "elementId of system, this application runs on",
+            "environment": {
+              "description": "environment in the development process",
+              "type": "string",
+              "examples": ["prod", "dev", "test", "qa"]
+            },
+            "variantOf": {
+              "description": "the system is a variant of the referenced system. Meaning it shares many properties.\nAll properties present in the referenced system but missing in the variant are inherited from the referenced system. A property present in the variant replaces the inherited value completely (lists are not merged).\n\n**Never inherited**: `elementId`, `name`, `environment`, `variantOf`, `IPaddress`, `URL`, `systemRelations`. If one of these is missing in the variant, it is unknown or not set.\nDataFlows of the referenced system do not apply to the variant either.\n\n`variantOf` only goes one level deep and only applies to the same `systemType`.",
               "$ref": "#/$defs/SystemRef"
             },
-            "implements": {
-              "description": "List of datamodels,-objects,-attributes, implemented on this this system",
+            "systemRelations": {
+              "description": "List of relations (other than data) from this system to other systems. The system containing the list is always the subject: this system runsOn / uses / replaces the system in `to`.",
               "type": "array",
               "items": {
-                "oneOf": [
-                  {
-                    "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
+                "$ref": "#/$defs/SystemRelation"
+              }
+            },
+            "implements": {
+              "description": "List of datamodels,-objects,-attributes, implemented on this system",
+              "type": "array",
+              "items": {
+                "description": "data (model, object, attribute) implemented on this system and the role the system plays for it",
+                "type": "object",
+                "properties": {
+                  "dataRole": {
+                    "description": "How the data gets into this system.\n\n**origin**: data is recorded here.\n**copy**: a copy saved from another system.\n**transient**: only read or processed, not saved.",
+                    "type": "string",
+                    "enum": [
+                      "origin",
+                      "copy",
+                      "transient"
+                    ]
                   },
-                  {
-                    "allOf": [
+                  "authoritative": {
+                    "description": "true: this system holds the authoritative version of the data, decisive in case of contradictions (aka SPOT, single point of truth). Independent of origin or copy: a copy can be authoritative, e.g. in an MDM system. Not allowed for transient, since data that is not saved cannot be authoritative.\nfalse: explicitly not authoritative. Missing: not specified.",
+                    "type": "boolean"
+                  },
+                  "data": {
+                    "oneOf": [
                       {
-                        "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                        "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
                       },
                       {
-                        "pattern": ".*#/(DataObjects|DataAttributes).*$"
+                        "allOf": [
+                          {
+                            "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                          },
+                          {
+                            "pattern": ".*#/(DataObjects|DataAttributes|Entities|Attributes|Relations|Categories).*$"
+                          }
+                        ]
                       }
                     ]
                   }
-                ]
+                },
+                "required": [
+                  "data"
+                ],
+                "if": {
+                  "properties": {
+                    "dataRole": {
+                      "const": "transient"
+                    }
+                  },
+                  "required": [
+                    "dataRole"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "authoritative": {
+                      "const": false
+                    }
+                  }
+                },
+                "unevaluatedProperties": false
               }
             }
           },
           "required": [
             "systemType"
-          ],
+          ]
+        },
+        {
           "oneOf": [
             {
               "$ref": "#/$defs/Application"
@@ -124,6 +181,12 @@
             },
             {
               "$ref": "#/$defs/Host"
+            },
+            {
+              "$ref": "#/$defs/Interface"
+            },
+            {
+              "$ref": "#/$defs/Datastore"
             }
           ]
         }
@@ -132,7 +195,8 @@
       "examples": [
         "Oracle-DB",
         "ERP SAP",
-        "API-xyz"
+        "API-xyz",
+        "Storage device"
       ]
     },
     "SystemRef": {
@@ -147,7 +211,7 @@
     },
     "Application": {
       "type": "object",
-      "description": "Application kinds: ApplicationGroup, Application, Module (Module requires parent)",
+      "description": "Collections of runnable code (processes) providing some specific functionality\nApplication kinds: ApplicationGroup, Application, Module (Module requires parent)",
       "properties": {
         "systemType": {
           "enum": [
@@ -199,23 +263,90 @@
         "accounting software",
         "online store",
         "ERP SAP",
-        "API-xyz"
+        "API-xyz",
+        "enterprise-data-bus"
+      ]
+    },
+    "Interface": {
+      "type": "object",
+      "description": "Access point offered by exactly one system (parent) for reading or writing data. Exists independently of its consumers. Every DataFlow using it starts or ends at the interface instead of the offering system. One interface has one protocol: the same data offered by REST and OData are two interfaces.",
+      "properties": {
+        "systemType": {
+          "const": "Interface"
+        },
+        "parent": {
+          "description": "elementId of the system offering (publishing) this interface. For an API gateway this is the gateway, not the systems behind it.",
+          "$ref": "#/$defs/SystemRef"
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "URL": {
+          "description": "address (endpoint) of the interface",
+          "type": "string",
+          "examples": [
+            "https://api.example.com/customers/v1",
+            "sftp://files.example.com/export"
+          ]
+        }
+      },
+      "required": [
+        "systemType",
+        "parent"
+      ],
+      "examples": [
+        "customer API of the ERP",
+        "article export (SFTP)",
+        "ETIM-API"
+      ]
+    },
+    "Protocol": {
+      "description": "technology used to transfer the data",
+      "type": "string",
+      "minLength": 1,
+      "examples": [
+        "REST",
+        "OData",
+        "SOAP",
+        "SFTP",
+        "JDBC",
+        "IDoc",
+        "Kafka"
+      ]
+    },
+    "Datastore": {
+      "type": "object",
+      "description": "Logical storage holding specific data: a database, schema or file share. Offers generic data manipulation (dml, ddl, triggers, constraints), but no business processes.\n\nThe software managing it (DBMS) is not a Datastore but a Platform with platformType `database`. The Datastore is linked to it by the systemRelation `runsOn`. Several Datastores can run on the same Platform.",
+      "properties": {
+        "systemType": {
+          "const": "Datastore"
+        }
+      },
+      "required": [
+        "systemType"
+      ],
+      "examples": [
+        "MDM-database",
+        "customer database of the online store",
+        "schema ERP_PROD",
+        "file share product images"
       ]
     },
     "Platform": {
       "type": "object",
-      "description": "Basic technical functions that applications are built upon, without their own specific end-user purpose.",
+      "description": "Basic technical software that applications and datastores run on, without its own end-user purpose, e.g. DBMS, application server, web server.\n\nA Platform holds no specific data itself: the DBMS is a Platform, the database running on it is a Datastore. Virtual machines are Hosts.",
       "properties": {
         "systemType": {
           "const": "Platform"
         },
         "platformType": {
-          "description": "kind of platform: database (DB-server), application (APP-server), webapp (WEB-server)",
+          "description": "kind of platform: database (DBMS), application (APP-server), webapp (WEB-server)",
           "type": "string",
           "enum": [
-            "database",
             "application",
-            "webapp"
+            "webapp",
+            "SAAS",
+            "database"
           ]
         }
       },
@@ -223,13 +354,16 @@
         "systemType"
       ],
       "examples": [
-        "Physical blade server",
-        "VMware VM",
-        "cloud instance (EC2)"
+        "Oracle Database 19c",
+        "SAP HANA",
+        "PostgreSQL",
+        "Apache Tomcat",
+        "nginx"
       ]
     },
     "Host": {
       "description": "Physical computers (iron) and virtual machines (VMs) running the operating system. ",
+      "type": "object",
       "properties": {
         "systemType": {
           "const": "Host"
@@ -240,18 +374,22 @@
         "operatingSystem": {
           "type": "string"
         },
-        "IP": {
+        "IPaddress": {
+          "description": "IP to address system in the network. Must be unique",
           "type": "string"
         },
-        "runsOn": {
-          "description": "elementId of host, this (virtual) host runs on",
-          "$ref": "#/$defs/SystemRef"
+        "URL": {
+          "description": "url to access main entry point of the system.",
+          "type": "string"
+        },
+        "location": {
+          "description": "geografical place, where a hardware is located.",
+          "type": "string"
         }
       },
       "required": [
         "systemType"
-      ],
-      "type": "object"
+      ]
     },
     "DataFlow": {
       "allOf": [
@@ -289,20 +427,34 @@
               "type": "boolean",
               "default": false
             },
-            "transformations": {
-              "description": "List of transformations making up this dataflow.\n\nThe models and dataobjects referred to in all transformations must be in the list of 'implements' of the from/to-system",
+            "protocol": {
+              "description": "technology used to transfer the data. Only for point-to-point dataflows: if from or to is a system of type Interface, the protocol of the interface applies and this property must not be used.",
+              "$ref": "#/$defs/Protocol"
+            },
+            "dataelements": {
+              "description": "Informal list of dataobjects making up this dataflow.\nCan be refined in transformations. If transformations are present, they override datadelements",
               "type": "array",
               "items": {
-                "oneOf": [
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "pattern": ".*#/(DataObjects|DataAttributes|Entities|Attributes|Relations|Categories).*$"
+                  }
+                ]
+              }
+            },
+            "transformations": {
+              "description": "List of detailed transformations making up this dataflow.\n\nOverrides datadelements list.\nThe models and dataobjects referred to in all transformations must be in the list of 'implements' of the from/to-system",
+              "type": "array",
+              "items": {
+                "anyOf": [
                   {
                     "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
                   },
                   {
-                    "allOf": [
-                      {
-                        "$ref": "Mappings-schema.json#/$defs/Transformation"
-                      }
-                    ]
+                    "$ref": "Mappings-schema.json#/$defs/Transformation"
                   }
                 ]
               }
@@ -311,25 +463,21 @@
               "description": "List of transformations making up this dataflow in reverse direction.Only makes sens if bidirectional is true",
               "type": "array",
               "items": {
-                "oneOf": [
+                "anyOf": [
                   {
                     "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
                   },
                   {
-                    "allOf": [
-                      {
-                        "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
-                      },
-                      {
-                        "pattern": ".*#/(DataObjects|DataAttributes).*$"
-                      }
-                    ]
+                    "$ref": "Mappings-schema.json#/$defs/Transformation"
                   }
                 ]
               }
             }
           },
-        "required":["from","to"]
+          "required": [
+            "from",
+            "to"
+          ]
         }
       ],
       "unevaluatedProperties": false,
@@ -337,6 +485,46 @@
         "dataflow erp-pim",
         "ETIM-API"
       ]
+    },
+    "SystemRelation": {
+      "type": "object",
+      "description": "logical (non data) relation from the system containing it (subject) to another system (`to`)",
+      "properties": {
+        "elementId": {
+          "description": "ID of the relation for reference purposes (optional), unique within the system containing it",
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties/properties/elementId"
+        },
+        "relationType": {
+          "description": "To be read as: <this system> <relationType> <to>.\n\n**runsOn**: this system is executed on the system in `to`, e.g. application on platform, platform on host, virtual host on physical host.\n**uses**: this system needs a service of the system in `to` to work, without a data flow of business data (e.g. authentication, message broker).\n**replaces**: this system is the new one, the system in `to` is the old one being replaced.",
+          "type": "string",
+          "enum": [
+            "runsOn",
+            "uses",
+            "replaces"
+          ]
+        },
+        "to": {
+          "description": "elementId of the target system of this relation",
+          "$ref": "#/$defs/SystemRef"
+        },
+        "description": {
+          "description": "text describing the purpose, reason of the relation",
+          "type": "string"
+        },
+        "notes": {
+          "description": "list of additional remarks for this relation to be displayed on diagrams",
+          "$ref": "GeneralStructures-schema.json#/$defs/Notes"
+        },
+        "additionalProps": {
+          "description": "additional properties (aka user defined properties udp) are any properties of this relation added by the current modeller. They serve as an extension to the predefined properties.",
+          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        }
+      },
+      "required": [
+        "relationType",
+        "to"
+      ],
+      "unevaluatedProperties": false
     }
   }
 }

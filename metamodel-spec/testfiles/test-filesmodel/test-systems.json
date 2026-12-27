@@ -4,7 +4,7 @@
   "modelType": "SystemModel",
   "name": "test system catalogue",
   "elementId": "test system catalogue",
-  "description": "Systemkatalog (Testversion) eines Handelsunternehmens mit Produktdaten-Management, E-Commerce und SAP-Backend. Zeigt alle Elemente des SystemLandscape-Schemas: verschachtelte Kategorien, ApplicationGroup/Application/Module, Plattformen und Hosts mit runsOn-Ketten (Applikation -> Plattform -> virtueller Host -> physischer Host), implements-Verweise auf ein Datenmodell sowie gerichtete und bidirektionale Datenflüsse zwischen Systemen und Kategorien.",
+  "description": "Systemkatalog (Testversion) eines Handelsunternehmens mit Produktdaten-Management, E-Commerce und SAP-Backend. Zeigt alle Elemente des SystemLandscape-Schemas: verschachtelte Kategorien, alle systemTypes (ApplicationGroup, Application, Module, Platform, Host, Interface, Datastore), systemRelations (runsOn-Ketten bis zum physischen Host, uses, replaces), Umgebungen mit variantOf, implements mit dataRole und authoritative sowie Datenflüsse mit protocol, dataelements und transformations.",
   "version": "0.9",
   "status": "working",
   "tags": ["test", "beispiel"],
@@ -106,6 +106,13 @@
       "parent": "#/Categories/CAT-INFRA"
     },
     {
+      "elementId": "CAT-DATA",
+      "name": "Datenbestände",
+      "categoryType": "System",
+      "description": "Logische Datenbanken, Indizes und Dateiablagen (Datastores).",
+      "parent": "#/Categories/CAT-INFRA"
+    },
+    {
       "elementId": "CAT-HOST",
       "name": "Hosts",
       "categoryType": "System",
@@ -135,56 +142,54 @@
     {
       "elementId": "SYST0007",
       "name": "TQMI System",
+      "description": "foryouandyourcustomers TQMI System\nWiki Beschreibung: https://foryouandyourcustomers.atlassian.net/wiki/spaces/coordination/overview?homepageId=123109383",
       "systemType": "Application",
       "category": "#/Categories/CATG0002",
-      "description": "foryouandyourcustomers TQMI System\nWiki Beschreibung: https://foryouandyourcustomers.atlassian.net/wiki/spaces/coordination/overview?homepageId=123109383",
       "tags": ["company"]
     },
     {
       "elementId": "SYST0005",
       "name": "TQMI realsystem",
+      "description": "foryouandyourcustomer TQMI Realsystem Ablage der Dokumente.",
       "systemType": "Module",
-      "parent": "#/Systems/SYST0007",
-      "description": "foryouandyourcustomer TQMI Realsystem Ablage der Dokumente."
+      "parent": "#/Systems/SYST0007"
     },
     {
       "elementId": "SYST0006",
       "name": "TQMI Mgt system",
+      "description": "TQMI Management system Ablage der Dokumente in google drive",
       "systemType": "Module",
-      "parent": "#/Systems/SYST0007",
-      "description": "TQMI Management system Ablage der Dokumente in google drive"
+      "parent": "#/Systems/SYST0007"
     },
     {
       "elementId": "SYST0008",
       "name": "Abacus",
+      "description": "Lohnbuchhaltung (Schweiz). Übergibt die Lohnbuchungen an die Finanzbuchhaltung in SAP FI/CO.",
       "systemType": "Application",
       "category": "#/Categories/CAT-ERP",
-      "description": "Lohnbuchhaltung (Schweiz). Übergibt die Lohnbuchungen an die Finanzbuchhaltung in SAP FI/CO.",
-      "tags": ["BA", "ZH"],
-      "runsOn": "#/Systems/PLT-MSSQL"
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-MSSQL"}, {"relationType": "uses", "to": "#/Systems/DS-ABACUS"}],
+      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee", "dataRole": "copy", "authoritative": false}],
+      "tags": ["BA", "ZH"]
     },
     {
       "elementId": "SYST0009",
       "name": "mite",
+      "description": "Stundenbuchungssystem foryouandyourcustomers",
       "systemType": "Application",
       "category": "#/Categories/CAT-SAAS",
-      "description": "Stundenbuchungssystem foryouandyourcustomers",
+      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee", "dataRole": "copy"}],
       "tags": ["company"],
-      "additionalProps": [
-        {
-          "link": "https://foryouandyourcustomers.mite.de/"
-        }
-      ]
+      "additionalProps": [{"link": "https://foryouandyourcustomers.mite.de/"}]
     },
     {
       "elementId": "SYST0010",
       "name": "personio",
+      "description": "HR-System (SaaS): Mitarbeiterstamm, Abwesenheiten, Stundensaldi.",
       "systemType": "Application",
       "category": "#/Categories/CAT-SAAS",
-      "description": "HR-System (SaaS): Mitarbeiterstamm, Abwesenheiten, Stundensaldi.",
+      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee", "dataRole": "origin", "authoritative": true}],
       "tags": []
     },
-
     {
       "elementId": "SYS-SAP",
       "name": "SAP S/4HANA",
@@ -194,10 +199,7 @@
       "version": "2023 FPS02",
       "status": "accepted",
       "tags": ["SAP", "kritisch"],
-      "additionalProps": [
-        { "betreiber": "IT Basis" },
-        { "SLA": "24x7", "RTO-Stunden": 4, "RPO-Minuten": 15 }
-      ]
+      "additionalProps": [{"betreiber": "IT Basis"}, {"SLA": "24x7", "RTO-Stunden": 4, "RPO-Minuten": 15}]
     },
     {
       "elementId": "SYS-SAP-FI",
@@ -206,7 +208,7 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
-      "runsOn": "#/Systems/PLT-SAP-AS",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
       "tags": ["SAP"]
     },
     {
@@ -216,11 +218,11 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
-      "runsOn": "#/Systems/PLT-SAP-AS",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
       "implements": [
-        "DataModelExtended-example.json#/DataObjects/Order",
-        "DataModelExtended-example.json#/DataObjects/Customer",
-        "DataModelExtended-example.json#/DataObjects/Party"
+        { "data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "copy", "authoritative": true },
+        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "copy", "authoritative": false },
+        { "data": "DataModelExtended-example.json#/DataObjects/Party", "dataRole": "copy", "authoritative": false }
       ],
       "tags": ["SAP"]
     },
@@ -230,9 +232,7 @@
       "description": "Konditionstechnik für Listen-, Kunden- und Aktionspreise.",
       "systemType": "Module",
       "parent": "#/Systems/SYS-SAP-SD",
-      "implements": [
-        "DataModelExtended-example.json#/DataAttributes/Order.total"
-      ]
+      "implements": [{"data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "origin"}]
     },
     {
       "elementId": "SYS-SAP-SD-ATP",
@@ -248,7 +248,7 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
-      "runsOn": "#/Systems/PLT-SAP-AS",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
       "tags": ["SAP", "Master-Data"]
     },
     {
@@ -258,27 +258,34 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
-      "runsOn": "#/Systems/PLT-SAP-AS",
       "status": "working",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
       "notes": ["Einführung geplant für Q3; bis dahin Lager in SAP MM (WM)."]
     },
-
     {
       "elementId": "SYS-PIM",
       "name": "PIM",
       "description": "Product Information Management: führendes System für Marketing- und Klassifikationsdaten (ETIM, GS1-Attribute).",
       "systemType": "Application",
       "category": "#/Categories/CAT-PRODUCT",
-      "runsOn": "#/Systems/PLT-JAVA",
+      "environment": "prod",
       "version": "7.0",
       "status": "accepted",
-      "tags": ["Master-Data"],
-      "sourceRefs": [
+      "systemRelations": [
+        { "relationType": "runsOn", "to": "#/Systems/PLT-JAVA" },
+        { "relationType": "uses", "to": "#/Systems/DS-PIM" },
+        { "relationType": "uses", "to": "#/Systems/SYS-IDP" },
         {
-          "derivationType": "restricts",
-          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
+          "relationType": "replaces",
+          "to": "#/Systems/SYS-PDB-OLD",
+          "elementId": "REL-PIM-REPLACES-PDB",
+          "description": "Ablösung der Eigenentwicklung durch das PIM.",
+          "notes": ["Altsystem erst nach Abschluss der Datenmigration abschalten."],
+          "additionalProps": [{"geplantAuf": "2027-06-30"}]
         }
-      ]
+      ],
+      "tags": ["Master-Data"],
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"}]
     },
     {
       "elementId": "SYS-PIM-ENRICH",
@@ -293,12 +300,7 @@
       "description": "Kanal-spezifische Exporte (Shop, GDSN, Kataloge als BMEcat).",
       "systemType": "Module",
       "parent": "#/Systems/SYS-PIM",
-      "sourceRefs": [
-        {
-          "derivationType": "defines",
-          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs-Ch3"
-        }
-      ]
+      "sourceRefs": [{"derivationType": "defines", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs-Ch3"}]
     },
     {
       "elementId": "SYS-DAM",
@@ -306,13 +308,13 @@
       "description": "Digital Asset Management für Produktbilder, Datenblätter und Videos.",
       "systemType": "Application",
       "category": "#/Categories/CAT-PRODUCT",
-      "runsOn": "#/Systems/PLT-WEB",
-      "sourceRefs": [
-        {
-          "derivationType": "restricts",
-          "sourceElement": "testsources.json#/Sources/INT-UIX"
-        }
-      ]
+      "systemRelations": [
+        { "relationType": "runsOn", "to": "#/Systems/PLT-WEB" },
+        { "relationType": "uses", "to": "#/Systems/DS-DAM" },
+        { "relationType": "uses", "to": "#/Systems/DS-MEDIA" },
+        { "relationType": "uses", "to": "#/Systems/SYS-IDP" }
+      ],
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/INT-UIX"}]
     },
     {
       "elementId": "SYS-SUPPLIER",
@@ -320,9 +322,12 @@
       "description": "Lieferanten liefern Artikeldaten und Medien per Upload oder BMEcat an.",
       "systemType": "Application",
       "category": "#/Categories/CAT-PRODUCT",
-      "runsOn": "#/Systems/PLT-WEB"
+      "systemRelations": [
+        { "relationType": "runsOn", "to": "#/Systems/PLT-WEB" },
+        { "relationType": "uses", "to": "#/Systems/DS-SUPPLIER" },
+        { "relationType": "uses", "to": "#/Systems/SYS-IDP" }
+      ]
     },
-
     {
       "elementId": "SYS-SHOP",
       "name": "Online-Shop",
@@ -338,11 +343,12 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SHOP",
       "category": "#/Categories/CAT-SALES",
-      "runsOn": "#/Systems/PLT-WEB",
+      "environment": "prod",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-WEB"}, {"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
       "implements": [
-        "DataModelExtended-example.json#/DataObjects/Order",
-        "DataModelExtended-example.json#/DataObjects/Customer",
-        "DataModelExtended-example.json#/DataAttributes/Customer.email"
+        { "data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "copy", "authoritative": false },
+        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "copy", "authoritative": false },
+        { "data": "DataModelExtended-example.json#/DataAttributes/Customer.email", "dataRole": "origin", "authoritative": false }
       ]
     },
     {
@@ -351,9 +357,9 @@
       "systemType": "Module",
       "parent": "#/Systems/SYS-SHOP-FE",
       "implements": [
-        "DataModelExtended-example.json#/DataAttributes/Order.status",
-        "DataModelExtended-example.json#/DataAttributes/Order.total",
-        "DataModelExtended-example.json#/DataAttributes/Order.shipTo"
+        { "data": "DataModelExtended-example.json#/DataAttributes/Order.status", "dataRole": "origin", "authoritative": false },
+        { "data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "transient" },
+        { "data": "DataModelExtended-example.json#/DataAttributes/Order.shipTo", "dataRole": "origin", "authoritative": false }
       ]
     },
     {
@@ -363,7 +369,7 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SHOP",
       "category": "#/Categories/CAT-SALES",
-      "runsOn": "#/Systems/PLT-SEARCH"
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SEARCH"}, {"relationType": "uses", "to": "#/Systems/DS-SEARCH"}]
     },
     {
       "elementId": "SYS-CRM",
@@ -371,43 +377,41 @@
       "description": "Kundenbeziehungsmanagement (SaaS) für Aussendienst und Kundendienst.",
       "systemType": "Application",
       "category": "#/Categories/CAT-SAAS",
+      "systemRelations": [{"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
       "implements": [
-        "DataModelExtended-example.json#/DataObjects/Customer",
-        "DataModelExtended-example.json#/DataObjects/Party"
+        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "origin", "authoritative": true },
+        { "data": "DataModelExtended-example.json#/DataObjects/Party", "dataRole": "origin", "authoritative": true },
+        { "data": "Verlag-Beispiel-aus-dem-Whitepaper.json#/Entities/E7", "dataRole": "origin" }
       ],
-      "additionalProps": [
-        { "betriebsmodell": "SaaS", "datenstandort": "EU" }
-      ]
+      "additionalProps": [{"betriebsmodell": "SaaS", "datenstandort": "EU"}],
+      "notes": ["Der Verweis auf die Entität «Kunde» im Verlag-Beispiel zeigt nur, dass implements auch auf ein Informationsmodell zeigen kann."]
     },
-
     {
       "elementId": "SYS-EDI",
       "name": "EDI-Konverter",
       "description": "Konvertiert EDIFACT/XML-Nachrichten (ORDERS, DESADV, INVOIC) von und zu Handelspartnern.",
       "systemType": "Application",
       "category": "#/Categories/CAT-INTEGRATION",
-      "runsOn": "#/Systems/PLT-ESB"
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-ESB"}],
+      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "transient"}]
     },
     {
       "elementId": "PLT-ESB",
       "name": "Integrationsplattform",
-      "description": "Middleware (Message Broker, API-Gateway). Technisch Träger der meisten Datenflüsse; die Datenflüsse in diesem Modell sind logisch und laufen nicht über dieses Element.",
+      "description": "Middleware (Message Broker, API-Gateway). Technisch Träger der meisten Datenflüsse; die Datenflüsse in diesem Modell sind logisch und laufen nur dann über dieses Element, wenn es selbst ein Interface anbietet.",
       "systemType": "Platform",
       "platformType": "application",
       "category": "#/Categories/CAT-INTEGRATION",
-      "runsOn": "#/Systems/HOST-INT01"
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-INT01"}]
     },
-
     {
       "elementId": "SYS-DWH",
       "name": "Data Warehouse",
       "description": "Zentrale analytische Datenhaltung (Schichten: Staging, Core, Marts).",
       "systemType": "Application",
       "category": "#/Categories/CAT-ANALYTICS",
-      "runsOn": "#/Systems/PLT-DWH-DB",
-      "implements": [
-        "DataModelExtended-example.json"
-      ]
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-DWH-DB"}, {"relationType": "uses", "to": "#/Systems/DS-DWH"}],
+      "implements": [{"data": "DataModelExtended-example.json", "dataRole": "copy", "authoritative": false}]
     },
     {
       "elementId": "SYS-BI",
@@ -415,21 +419,16 @@
       "description": "Dashboards und Standardberichte für Vertrieb, Einkauf und Finanzen.",
       "systemType": "Application",
       "category": "#/Categories/CAT-ANALYTICS",
-      "runsOn": "#/Systems/PLT-WEB"
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-WEB"}, {"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
+      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "transient"}]
     },
-
     {
       "elementId": "SYS-GDSN",
       "name": "GS1 GDSN Datenpool",
       "description": "Externer Datenpool zum Austausch von Artikelstammdaten mit Handelspartnern.",
       "systemType": "Application",
       "category": "#/Categories/CAT-PARTNER",
-      "sourceRefs": [
-        {
-          "derivationType": "defines",
-          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
-        }
-      ]
+      "sourceRefs": [{"derivationType": "defines", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"}]
     },
     {
       "elementId": "SYS-ZOLL",
@@ -437,12 +436,7 @@
       "description": "Elektronische Zollanmeldung beim Bundesamt für Zoll und Grenzsicherheit.",
       "systemType": "Application",
       "category": "#/Categories/CAT-PARTNER",
-      "sourceRefs": [
-        {
-          "derivationType": "restricts",
-          "sourceElement": "testsources.json#/Sources/CH-ZG"
-        }
-      ]
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/CH-ZG"}]
     },
     {
       "elementId": "SYS-PSP",
@@ -450,23 +444,16 @@
       "description": "Zahlungsabwicklung (Kreditkarte, TWINT, Rechnung).",
       "systemType": "Application",
       "category": "#/Categories/CAT-PARTNER",
-      "sourceRefs": [
-        {
-          "derivationType": "restricts",
-          "sourceElement": "testsources.json#/Sources/ISO-4217"
-        }
-      ]
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-4217"}]
     },
-
     {
       "elementId": "PLT-HANA",
       "name": "SAP HANA",
-      "description": "In-Memory-Datenbank für S/4HANA.",
+      "description": "In-Memory-DBMS für S/4HANA.",
       "systemType": "Platform",
-      "platformType": "database",
       "category": "#/Categories/CAT-PLATFORM",
-      "runsOn": "#/Systems/HOST-HANA01",
-      "version": "2.0 SPS07"
+      "version": "2.0 SPS07",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-HANA01"}]
     },
     {
       "elementId": "PLT-SAP-AS",
@@ -475,27 +462,25 @@
       "systemType": "Platform",
       "platformType": "application",
       "category": "#/Categories/CAT-PLATFORM",
-      "runsOn": "#/Systems/HOST-SAPAPP01"
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-SAPAPP01"}]
     },
     {
       "elementId": "PLT-PG",
       "name": "PostgreSQL-Cluster",
-      "description": "Datenbank für PIM, DAM und Lieferantenportal.",
+      "description": "DBMS für die Datenbanken von PIM, DAM und Lieferantenportal.",
       "systemType": "Platform",
-      "platformType": "database",
       "category": "#/Categories/CAT-PLATFORM",
-      "runsOn": "#/Systems/HOST-DB01",
-      "version": "16"
+      "version": "16",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-DB01"}]
     },
     {
       "elementId": "PLT-MSSQL",
       "name": "MS SQL Server",
-      "description": "Datenbank für Abacus.",
+      "description": "DBMS für die Abacus-Datenbank.",
       "systemType": "Platform",
-      "platformType": "database",
       "category": "#/Categories/CAT-PLATFORM",
-      "runsOn": "#/Systems/HOST-DB02",
-      "version": "2022"
+      "version": "2022",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-DB02"}]
     },
     {
       "elementId": "PLT-JAVA",
@@ -503,7 +488,8 @@
       "systemType": "Platform",
       "platformType": "application",
       "category": "#/Categories/CAT-PLATFORM",
-      "runsOn": "#/Systems/HOST-APP01"
+      "environment": "prod",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-APP01"}]
     },
     {
       "elementId": "PLT-WEB",
@@ -512,26 +498,25 @@
       "systemType": "Platform",
       "platformType": "webapp",
       "category": "#/Categories/CAT-PLATFORM",
-      "runsOn": "#/Systems/HOST-WEB01"
+      "environment": "prod",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB01"}]
     },
     {
       "elementId": "PLT-SEARCH",
-      "name": "Suchindex",
-      "description": "Such-Engine (OpenSearch) für die Produktsuche.",
+      "name": "OpenSearch",
+      "description": "Such-Engine. Der Index selbst ist der Datastore DS-SEARCH.",
       "systemType": "Platform",
-      "platformType": "database",
       "category": "#/Categories/CAT-PLATFORM",
-      "runsOn": "#/Systems/HOST-WEB02"
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB02"}]
     },
     {
       "elementId": "PLT-DWH-DB",
-      "name": "Cloud-Datenbank DWH",
-      "description": "Spaltenorientierte Cloud-Datenbank (managed service, daher ohne runsOn).",
+      "name": "Cloud-DBMS DWH",
+      "description": "Spaltenorientiertes Cloud-DBMS (managed service, daher ohne runsOn).",
       "systemType": "Platform",
-      "platformType": "database",
+      "platformType": "SAAS",
       "category": "#/Categories/CAT-SAAS"
     },
-
     {
       "elementId": "HOST-ESX01",
       "name": "esx01",
@@ -540,7 +525,8 @@
       "category": "#/Categories/CAT-DC",
       "isVirtual": false,
       "operatingSystem": "VMware ESXi 8.0",
-      "IP": "10.10.0.11"
+      "IPaddress": "10.10.0.11",
+      "location": "Zürich, Rechenzentrum"
     },
     {
       "elementId": "HOST-ESX02",
@@ -550,7 +536,8 @@
       "category": "#/Categories/CAT-DC",
       "isVirtual": false,
       "operatingSystem": "VMware ESXi 8.0",
-      "IP": "10.10.0.12"
+      "IPaddress": "10.10.0.12",
+      "location": "Zürich, Rechenzentrum"
     },
     {
       "elementId": "HOST-HANA01",
@@ -560,7 +547,8 @@
       "category": "#/Categories/CAT-DC",
       "isVirtual": false,
       "operatingSystem": "SUSE Linux Enterprise Server for SAP 15 SP5",
-      "IP": "10.10.1.21"
+      "IPaddress": "10.10.1.21",
+      "location": "Zürich, Rechenzentrum"
     },
     {
       "elementId": "HOST-SAPAPP01",
@@ -569,8 +557,9 @@
       "category": "#/Categories/CAT-DC",
       "isVirtual": true,
       "operatingSystem": "SUSE Linux Enterprise Server for SAP 15 SP5",
-      "IP": "10.10.1.31",
-      "runsOn": "#/Systems/HOST-ESX01"
+      "IPaddress": "10.10.1.31",
+      "location": "Zürich, Rechenzentrum",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX01"}]
     },
     {
       "elementId": "HOST-INT01",
@@ -579,8 +568,9 @@
       "category": "#/Categories/CAT-DC",
       "isVirtual": true,
       "operatingSystem": "Red Hat Enterprise Linux 9",
-      "IP": "10.10.2.11",
-      "runsOn": "#/Systems/HOST-ESX01"
+      "IPaddress": "10.10.2.11",
+      "location": "Zürich, Rechenzentrum",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX01"}]
     },
     {
       "elementId": "HOST-DB01",
@@ -589,8 +579,9 @@
       "category": "#/Categories/CAT-DC",
       "isVirtual": true,
       "operatingSystem": "Ubuntu 24.04 LTS",
-      "IP": "10.10.3.11",
-      "runsOn": "#/Systems/HOST-ESX02"
+      "IPaddress": "10.10.3.11",
+      "location": "Zürich, Rechenzentrum",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}]
     },
     {
       "elementId": "HOST-DB02",
@@ -599,18 +590,22 @@
       "category": "#/Categories/CAT-DC",
       "isVirtual": true,
       "operatingSystem": "Windows Server 2022",
-      "IP": "10.10.3.12",
-      "runsOn": "#/Systems/HOST-ESX02"
+      "IPaddress": "10.10.3.12",
+      "location": "Zürich, Rechenzentrum",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}]
     },
     {
       "elementId": "HOST-APP01",
       "name": "app01",
       "systemType": "Host",
       "category": "#/Categories/CAT-DC",
+      "environment": "prod",
       "isVirtual": true,
       "operatingSystem": "Ubuntu 24.04 LTS",
-      "IP": "10.10.4.11",
-      "runsOn": "#/Systems/HOST-ESX02"
+      "IPaddress": "10.10.4.11",
+      "location": "Zürich, Rechenzentrum",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}],
+      "additionalProps": [{"memoryGB": 64}]
     },
     {
       "elementId": "HOST-WEB01",
@@ -618,18 +613,243 @@
       "description": "Cloud-VM (Instanz im Auto-Scaling-Verbund).",
       "systemType": "Host",
       "category": "#/Categories/CAT-CLOUD",
+      "environment": "prod",
       "isVirtual": true,
       "operatingSystem": "Ubuntu 24.04 LTS",
-      "IP": "10.20.0.11"
+      "IPaddress": "10.20.0.11",
+      "URL": "https://www.example.com",
+      "location": "Zürich, Public Cloud"
     },
     {
       "elementId": "HOST-WEB02",
       "name": "web02",
       "systemType": "Host",
       "category": "#/Categories/CAT-CLOUD",
+      "environment": "prod",
       "isVirtual": true,
       "operatingSystem": "Ubuntu 24.04 LTS",
-      "IP": "10.20.0.12"
+      "IPaddress": "10.20.0.12",
+      "location": "Zürich, Public Cloud"
+    },
+    {
+      "elementId": "SYS-IDP",
+      "name": "Identity Provider",
+      "description": "Zentrale Anmeldung (Single Sign-on, OIDC). Tauscht keine Geschäftsdaten aus, daher uses statt DataFlow.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-SAAS",
+      "tags": ["kritisch"]
+    },
+    {
+      "elementId": "SYS-PDB-OLD",
+      "name": "Produktdatenbank (alt)",
+      "description": "Eigenentwicklung, wird durch das PIM abgelöst.",
+      "systemType": "Application",
+      "category": "#/Categories/CAT-PRODUCT",
+      "notes": ["Nur noch lesend in Betrieb."]
+    },
+    {
+      "elementId": "DS-S4",
+      "name": "S/4HANA-Datenbank PRD",
+      "description": "Gemeinsame Datenbank aller SAP-Applikationen. Welche Applikation für welche Daten führend ist, steht an den Applikationen.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-HANA"}],
+      "implements": [
+        { "data": "DataModelExtended-example.json#/DataObjects/Order" },
+        { "data": "DataModelExtended-example.json#/DataObjects/Customer" },
+        { "data": "DataModelExtended-example.json#/DataObjects/Party" }
+      ]
+    },
+    {
+      "elementId": "DS-PIM",
+      "name": "PIM-Datenbank",
+      "description": "Produktdaten des PIM.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "environment": "prod",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+    },
+    {
+      "elementId": "DS-DAM",
+      "name": "DAM-Metadaten",
+      "description": "Metadaten und Artikelzuordnung der Medien. Läuft auf demselben DBMS wie die PIM-Datenbank.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+    },
+    {
+      "elementId": "DS-SUPPLIER",
+      "name": "Lieferantenportal-Datenbank",
+      "description": "Angelieferte Artikeldaten vor der Übernahme ins PIM.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+    },
+    {
+      "elementId": "DS-ABACUS",
+      "name": "Abacus-Datenbank",
+      "description": "Lohnbuchhaltung.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-MSSQL"}],
+      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee"}]
+    },
+    {
+      "elementId": "DS-SEARCH",
+      "name": "Produktindex",
+      "description": "Volltextindex des Produktkatalogs, jederzeit aus dem PIM neu aufbaubar.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SEARCH"}]
+    },
+    {
+      "elementId": "DS-DWH",
+      "name": "DWH-Datenbank",
+      "description": "Schichten Staging, Core und Marts.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-DWH-DB"}],
+      "implements": [{"data": "DataModelExtended-example.json"}]
+    },
+    {
+      "elementId": "DS-MEDIA",
+      "name": "Medienablage",
+      "description": "Dateiablage der Originalbilder und Videos: ein Datastore ohne DBMS, direkt auf einem Host.",
+      "systemType": "Datastore",
+      "category": "#/Categories/CAT-DATA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB01"}]
+    },
+    {
+      "elementId": "IF-PIM-PRODUCT",
+      "name": "Produkt-API",
+      "description": "Eine Schnittstelle, mehrere Konsumenten (Shop-Frontend und Produktsuche).",
+      "systemType": "Interface",
+      "parent": "#/Systems/SYS-PIM-SYND",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "protocol": "REST",
+      "URL": "https://pim.example.com/api/products/v1"
+    },
+    {
+      "elementId": "IF-PIM-BMECAT",
+      "name": "Katalog-Export BMEcat",
+      "description": "Zweite Schnittstelle desselben Anbieters mit anderem Protokoll. Sie wird angeboten, hat hier aber noch keinen Konsumenten, also auch keinen DataFlow.",
+      "systemType": "Interface",
+      "parent": "#/Systems/SYS-PIM-SYND",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "protocol": "SFTP",
+      "URL": "sftp://files.example.com/bmecat"
+    },
+    {
+      "elementId": "IF-SD-ORDER",
+      "name": "Auftrags-API",
+      "description": "Aufträge anlegen und Status abfragen.",
+      "systemType": "Interface",
+      "parent": "#/Systems/SYS-SAP-SD",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "protocol": "OData",
+      "URL": "https://sap.example.com/odata/orders",
+      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "transient"}]
+    },
+    {
+      "elementId": "IF-SD-PRICE",
+      "name": "Preis-API",
+      "description": "Kundenpreise und Verfügbarkeit pro Anfrage. Das Interface gehört zu einem Module.",
+      "systemType": "Interface",
+      "parent": "#/Systems/SYS-SAP-SD-PRICE",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "protocol": "REST",
+      "implements": [{"data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "transient"}]
+    },
+    {
+      "elementId": "IF-SD-ATP",
+      "name": "Liefertermin-API",
+      "description": "Synchrone Verfügbarkeitsprüfung.",
+      "systemType": "Interface",
+      "parent": "#/Systems/SYS-SAP-SD-ATP",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "protocol": "REST"
+    },
+    {
+      "elementId": "IF-PSP-PAY",
+      "name": "Payment-API",
+      "description": "Schnittstelle eines externen Anbieters.",
+      "systemType": "Interface",
+      "parent": "#/Systems/SYS-PSP",
+      "category": "#/Categories/CAT-INTEGRATION",
+      "protocol": "REST",
+      "implements": [{"data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "transient"}]
+    },
+    {
+      "elementId": "SYS-PIM-DEV",
+      "name": "PIM Dev",
+      "description": "Entwicklungssystem. Erbt alles vom produktiven PIM ausser der Version.",
+      "systemType": "Application",
+      "environment": "dev",
+      "variantOf": "#/Systems/SYS-PIM",
+      "version": "7.1",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-JAVA-DEV"}, {"relationType": "uses", "to": "#/Systems/DS-PIM-DEV"}]
+    },
+    {
+      "elementId": "DS-PIM-DEV",
+      "name": "PIM-Datenbank Dev",
+      "description": "Eigene Datenbank auf demselben DBMS wie die produktive.",
+      "systemType": "Datastore",
+      "environment": "dev",
+      "variantOf": "#/Systems/DS-PIM",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+    },
+    {
+      "elementId": "PLT-JAVA-DEV",
+      "name": "Java Application Server Dev",
+      "description": "Eigene Instanz für die Entwicklung.",
+      "systemType": "Platform",
+      "environment": "dev",
+      "variantOf": "#/Systems/PLT-JAVA",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-APP02"}]
+    },
+    {
+      "elementId": "HOST-APP02",
+      "name": "app02",
+      "description": "Erbt Betriebssystem, isVirtual und Standort von app01. Weniger Memory, eigene IP-Adresse.",
+      "systemType": "Host",
+      "environment": "dev",
+      "variantOf": "#/Systems/HOST-APP01",
+      "IPaddress": "10.10.4.12",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}],
+      "additionalProps": [{"memoryGB": 16}]
+    },
+    {
+      "elementId": "SYS-SHOP-FE-TEST",
+      "name": "Shop-Frontend Test",
+      "description": "Testsystem mit erweitertem Datenmodell (Order.labels). implements ersetzt die geerbte Liste vollständig, darum sind alle Einträge wiederholt.",
+      "systemType": "Application",
+      "environment": "test",
+      "variantOf": "#/Systems/SYS-SHOP-FE",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-WEB-TEST"}, {"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
+      "implements": [
+        { "data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "copy", "authoritative": false },
+        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "copy", "authoritative": false },
+        { "data": "DataModelExtended-example.json#/DataAttributes/Customer.email", "dataRole": "origin", "authoritative": false },
+        { "data": "DataModelExtended-example.json#/DataAttributes/Order.labels", "dataRole": "origin", "authoritative": false }
+      ]
+    },
+    {
+      "elementId": "PLT-WEB-TEST",
+      "name": "Web-Server Test",
+      "description": "Einzelner Web-Server statt Cluster.",
+      "systemType": "Platform",
+      "environment": "test",
+      "variantOf": "#/Systems/PLT-WEB",
+      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB03"}]
+    },
+    {
+      "elementId": "HOST-WEB03",
+      "name": "web03",
+      "description": "Test-VM in der Public Cloud.",
+      "systemType": "Host",
+      "environment": "test",
+      "variantOf": "#/Systems/HOST-WEB02",
+      "IPaddress": "10.20.1.11"
     }
   ],
   "DataFlows": [
@@ -638,7 +858,8 @@
       "name": "geleistete Stunden",
       "from": "#/Systems/SYST0009",
       "to": "#/Systems/SYST0010",
-      "bidirectional": false
+      "bidirectional": false,
+      "dataelements": ["DataModelExtended-example.json#/DataObjects/Employee"]
     },
     {
       "elementId": "RELA0003",
@@ -655,7 +876,9 @@
       "from": "#/Systems/SYST0010",
       "to": "#/Systems/SYST0008",
       "bidirectional": false,
-      "additionalProps": [ { "technik": "REST-API", "frequenz": "monatlich" } ]
+      "protocol": "REST",
+      "dataelements": ["DataModelExtended-example.json#/DataObjects/Employee"],
+      "additionalProps": [{"frequenz": "monatlich"}]
     },
     {
       "elementId": "DF-ABACUS-FI",
@@ -663,7 +886,8 @@
       "from": "#/Systems/SYST0008",
       "to": "#/Systems/SYS-SAP-FI",
       "bidirectional": false,
-      "additionalProps": [ { "technik": "Datei (CSV)", "frequenz": "monatlich" } ]
+      "protocol": "SFTP",
+      "additionalProps": [{"frequenz": "monatlich", "format": "CSV"}]
     },
     {
       "elementId": "DF-MM-PIM",
@@ -672,11 +896,10 @@
       "from": "#/Systems/SYS-SAP-MM",
       "to": "#/Systems/SYS-PIM",
       "bidirectional": false,
+      "protocol": "IDoc",
       "tags": ["Master-Data"],
-      "sourceRefs": [
-        { "derivationType": "defines", "sourceElement": "testsources.json#/Sources/GTIN-Check-Digit" }
-      ],
-      "additionalProps": [ { "technik": "IDoc via Integrationsplattform", "frequenz": "nahezu Echtzeit" } ]
+      "sourceRefs": [{"derivationType": "defines", "sourceElement": "testsources.json#/Sources/GTIN-Check-Digit"}],
+      "additionalProps": [{"frequenz": "nahezu Echtzeit"}]
     },
     {
       "elementId": "DF-SUPPLIER-PIM",
@@ -684,7 +907,7 @@
       "from": "#/Systems/SYS-SUPPLIER",
       "to": "#/Systems/SYS-PIM-ENRICH",
       "bidirectional": false,
-      "additionalProps": [ { "format": "BMEcat 2005", "frequenz": "bei Upload" } ]
+      "additionalProps": [{"format": "BMEcat 2005", "frequenz": "bei Upload"}]
     },
     {
       "elementId": "DF-SUPPLIER-DAM",
@@ -704,16 +927,16 @@
     {
       "elementId": "DF-PIM-SEARCH",
       "name": "Produktkatalog für Suche",
-      "from": "#/Systems/SYS-PIM-SYND",
+      "from": "#/Systems/IF-PIM-PRODUCT",
       "to": "#/Systems/SYS-SHOP-SEARCH",
       "bidirectional": false,
-      "additionalProps": [ { "technik": "Delta-Export JSON", "frequenz": "alle 15 Minuten" } ]
+      "additionalProps": [{"frequenz": "alle 15 Minuten", "format": "Delta-Export JSON"}]
     },
     {
       "elementId": "DF-PIM-SHOP",
       "name": "Produktdetails",
       "description": "Texte, Merkmale und Medien-Links für die Produktdetailseite.",
-      "from": "#/Systems/SYS-PIM-SYND",
+      "from": "#/Systems/IF-PIM-PRODUCT",
       "to": "#/Systems/SYS-SHOP-FE",
       "bidirectional": false
     },
@@ -723,24 +946,24 @@
       "from": "#/Systems/SYS-PIM-SYND",
       "to": "#/Systems/SYS-GDSN",
       "bidirectional": false,
-      "sourceRefs": [
-        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs" }
-      ],
+      "protocol": "AS2",
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"}],
       "notes": ["Bestätigungsnachrichten (CIC) des Datenpools noch nicht modelliert."]
     },
     {
       "elementId": "DF-PRICE-SHOP",
       "name": "Preise und Verfügbarkeit",
-      "from": "#/Systems/SYS-SAP-SD-PRICE",
+      "from": "#/Systems/IF-SD-PRICE",
       "to": "#/Systems/SYS-SHOP-FE",
       "bidirectional": false,
-      "additionalProps": [ { "technik": "synchrone API", "frequenz": "pro Anfrage" } ]
+      "dataelements": ["DataModelExtended-example.json#/DataAttributes/Order.total"],
+      "additionalProps": [{"frequenz": "pro Anfrage"}]
     },
     {
       "elementId": "DF-ATP-SHOP",
       "name": "Liefertermin-Anfrage",
       "from": "#/Systems/SYS-SHOP-CHECKOUT",
-      "to": "#/Systems/SYS-SAP-SD-ATP",
+      "to": "#/Systems/IF-SD-ATP",
       "bidirectional": true
     },
     {
@@ -748,28 +971,45 @@
       "name": "Bestellungen",
       "description": "Im Checkout abgeschlossene Bestellungen werden als Kundenauftrag angelegt.",
       "from": "#/Systems/SYS-SHOP-CHECKOUT",
-      "to": "#/Systems/SYS-SAP-SD",
+      "to": "#/Systems/IF-SD-ORDER",
       "bidirectional": false,
+      "transformations": [
+        {
+          "elementId": "TR-ORDER-SHIPTO",
+          "name": "Lieferadresse übernehmen",
+          "sourceElements": "DataModelExtended-example.json#/DataAttributes/Order.shipTo",
+          "targetElements": "DataModelExtended-example.json#/DataAttributes/Order.shipTo",
+          "is1to1": true
+        },
+        {
+          "elementId": "TR-ORDER-STATUS",
+          "name": "Status setzen",
+          "sourceElements": ["DataModelExtended-example.json#/DataAttributes/Order.status"],
+          "targetElements": ["DataModelExtended-example.json#/DataAttributes/Order.status"],
+          "is1to1": false,
+          "rule": "Shop-Status 'abgeschlossen' wird als OPEN angelegt, alle anderen werden nicht übertragen."
+        }
+      ],
       "tags": ["kritisch"]
     },
     {
       "elementId": "DF-SD-SHOP",
       "name": "Auftragsstatus",
       "description": "Lieferung, Faktura und Sendungsverfolgung für das Kundenkonto.",
-      "from": "#/Systems/SYS-SAP-SD",
+      "from": "#/Systems/IF-SD-ORDER",
       "to": "#/Systems/SYS-SHOP-FE",
-      "bidirectional": false
+      "bidirectional": false,
+      "dataelements": ["DataModelExtended-example.json#/DataAttributes/Order.status"]
     },
     {
       "elementId": "DF-SHOP-PSP",
       "name": "Zahlungen",
       "description": "Autorisierung und Rückmeldung (Callback) von Zahlungen.",
       "from": "#/Systems/SYS-SHOP-CHECKOUT",
-      "to": "#/Systems/SYS-PSP",
+      "to": "#/Systems/IF-PSP-PAY",
       "bidirectional": true,
-      "sourceRefs": [
-        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-4217" }
-      ]
+      "dataelements": ["DataModelExtended-example.json#/DataAttributes/Order.total"],
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-4217"}]
     },
     {
       "elementId": "DF-CRM-SD",
@@ -778,9 +1018,34 @@
       "from": "#/Systems/SYS-CRM",
       "to": "#/Systems/SYS-SAP-SD",
       "bidirectional": true,
-      "sourceRefs": [
-        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-3166-1" }
-      ]
+      "protocol": "REST",
+      "transformations": [
+        {
+          "elementId": "TR-CUST-EMAIL",
+          "name": "E-Mail übernehmen",
+          "sourceElements": "DataModelExtended-example.json#/DataAttributes/Customer.email",
+          "targetElements": "DataModelExtended-example.json#/DataAttributes/Customer.email",
+          "is1to1": true
+        },
+        {
+          "elementId": "TR-CUST-ADDR",
+          "name": "Adressen zusammenführen",
+          "sourceElements": ["DataModelExtended-example.json#/DataAttributes/Customer.addresses", "DataModelExtended-example.json#/DataAttributes/Customer.location"],
+          "targetElements": "DataModelExtended-example.json#/DataAttributes/Customer.addresses",
+          "is1to1": false,
+          "rule": "Dubletten über die Koordinaten (location) erkennen und nur einmal übernehmen."
+        }
+      ],
+      "bwdtransformations": [
+        {
+          "elementId": "TR-CUST-ID",
+          "name": "Debitorennummer zurückmelden",
+          "sourceElements": "DataModelExtended-example.json#/DataAttributes/Party.id",
+          "targetElements": "DataModelExtended-example.json#/DataAttributes/Party.id",
+          "is1to1": true
+        }
+      ],
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-3166-1"}]
     },
     {
       "elementId": "DF-EDI-MM",
@@ -788,7 +1053,8 @@
       "description": "Bestellungen (ORDERS) an Lieferanten; Lieferavis (DESADV) und Rechnungen (INVOIC) zurück.",
       "from": "#/Systems/SYS-SAP-MM",
       "to": "#/Systems/SYS-EDI",
-      "bidirectional": true
+      "bidirectional": true,
+      "protocol": "IDoc"
     },
     {
       "elementId": "DF-SD-ZOLL",
@@ -796,9 +1062,7 @@
       "from": "#/Systems/SYS-SAP-SD",
       "to": "#/Systems/SYS-ZOLL",
       "bidirectional": false,
-      "sourceRefs": [
-        { "derivationType": "restricts", "sourceElement": "testsources.json#/Sources/CH-ZG" }
-      ]
+      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/CH-ZG"}]
     },
     {
       "elementId": "DF-SD-FI",
@@ -814,14 +1078,52 @@
       "from": "#/Categories/CAT-BIZ",
       "to": "#/Systems/SYS-DWH",
       "bidirectional": false,
-      "additionalProps": [ { "technik": "ELT", "frequenz": "täglich 02:00" } ]
+      "protocol": "JDBC",
+      "dataelements": [
+        "DataModelExtended-example.json#/DataObjects/Order",
+        "DataModelExtended-example.json#/DataObjects/Customer",
+        "DataModelExtended-example.json#/DataObjects/Party",
+        "DataModelExtended-example.json#/DataObjects/Employee"
+      ],
+      "additionalProps": [{"frequenz": "täglich 02:00", "verfahren": "ELT"}]
     },
     {
       "elementId": "DF-DWH-BI",
       "name": "Kennzahlen",
       "from": "#/Systems/SYS-DWH",
       "to": "#/Systems/SYS-BI",
-      "bidirectional": false
+      "bidirectional": false,
+      "protocol": "JDBC",
+      "dataelements": ["DataModelExtended-example.json#/DataObjects/Order"]
+    }
+  ],
+  "Diagrams": [
+    {
+      "elementId": "DIA-PRODUCT",
+      "name": "Produktdaten zum Shop",
+      "description": "Ausschnitt: ein Interface des PIM mit zwei Konsumenten.",
+      "diagramType": "System landscape model",
+      "scope": "selection",
+      "nodeTypeDefault": "rounded rectangle",
+      "nodes": [
+        { "elementRef": "#/Systems/SYS-PIM", "position": {"x": 40, "y": 120}, "nodeType": "rounded rectangle", "size": {"w": 180, "h": 60} },
+        { "elementRef": "#/Systems/IF-PIM-PRODUCT", "position": {"x": 300, "y": 120}, "nodeType": "hexagon", "size": {"w": 180, "h": 60} },
+        { "elementRef": "#/Systems/SYS-SHOP-FE", "position": {"x": 560, "y": 40}, "nodeType": "rounded rectangle", "size": {"w": 180, "h": 60} },
+        { "elementRef": "#/Systems/SYS-SHOP-SEARCH", "position": {"x": 560, "y": 200}, "nodeType": "rounded rectangle", "size": {"w": 180, "h": 60} },
+        { "elementRef": "#/Systems/DS-PIM", "position": {"x": 40, "y": 280}, "nodeType": "cylinder", "size": {"w": 180, "h": 60} }
+      ],
+      "edges": [
+        {
+          "elementRef": "#/DataFlows/DF-PIM-SHOP",
+          "startPoint": { "anchor": {"side": "E", "pos": 50}, "lineEndType": "none", "lineType": "solid" },
+          "endPoint": { "anchor": {"side": "W", "pos": 50}, "lineEndType": "filled triangle arrow" }
+        },
+        {
+          "elementRef": "#/DataFlows/DF-PIM-SEARCH",
+          "startPoint": { "anchor": {"side": "E", "pos": 50}, "lineEndType": "none", "lineType": "solid" },
+          "endPoint": { "anchor": {"side": "W", "pos": 50}, "lineEndType": "filled triangle arrow" }
+        }
+      ]
     }
   ]
 }

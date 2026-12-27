@@ -2,6 +2,18 @@
 """
 validate_semantics.py - prüft alle JSON-Dateien eines Verzeichnisses (oder eine einzelne Datei).
 
+  python validate_semantics.py [directory|file ...] [-r] [-s json-schemas] [--no-schema]
+                                          [--exclude GLOB ...] [--strict] [-q]
+  directory|file  one or more targets (default: current directory); but only the specified ones are reported
+  -r             Include subdirectories
+  -s DIR         Alternative directory for schemas if ‘$schema’ cannot be found relative to the file
+                 (Default: ../json-schemas relative to this script, i.e. metamodel-spec/json-schemas)
+  --no-schema    Skip schema checking (checks 2–11 continue to run)
+  --exclude GLOB Exclude files/directories (pattern based on name or relative path); multiple exclusions permitted
+  --strict       Warnings also result in exit code 1
+  -q             Only errors and warnings, no ‘OK’ lines
+Exit code: 0 = no errors, 1 = errors (including warnings if --strict is used), 2 = invocation/directory problem.
+
 Je Datei:
   1. Schema      Struktur gegen das Schema aus "$schema" (relativ zur Datei; Ersatz: gleichnamige Datei in
                  --schema-dir). Schemadateien (mit "$schema": "https://...") werden übersprungen. Folgefehler
@@ -42,20 +54,6 @@ Je Datei:
 11. Verben     InformationModel (Relations mit fwd/bwd): Beziehung ohne Verb (assocText) in beiden Leserichtungen
                  = FEHLER, nur ein Verb (eine Leserichtung ohne assocText) = WARNUNG. Vererbungen (ein Ende mit
                  inherits) sind ausgenommen. Siehe check_relation_verbs().
-
-Aufruf:
-  python validate_semantics.py [verzeichnis|datei ...] [-r] [-s json-schemas] [--no-schema]
-                                          [--exclude GLOB ...] [--strict] [-q]
-  verzeichnis|datei  ein oder mehrere Ziele (Default: aktuelles Verzeichnis); verwiesene Dateien werden
-                 immer mitgeladen, aber nur die genannten werden gemeldet
-  -r             Unterverzeichnisse einbeziehen
-  -s DIR         Ersatz-Verzeichnis für Schemas, falls "$schema" relativ zur Datei nicht auffindbar ist
-                 (Default: ../json-schemas relativ zu diesem Skript, also metamodel-spec/json-schemas)
-  --no-schema    Schema-Prüfung überspringen (Prüfungen 2-11 laufen weiter)
-  --exclude GLOB Dateien/Verzeichnisse ausschließen (Muster auf Name oder relativen Pfad), mehrfach möglich
-  --strict       Warnungen führen ebenfalls zu Exit-Code 1
-  -q             nur Fehler und Warnungen, keine OK-Zeilen
-Exit-Code: 0 = keine Fehler, 1 = Fehler (bei --strict auch Warnungen), 2 = Aufruf-/Verzeichnisproblem.
 """
 import argparse, fnmatch, json, re, sys
 from pathlib import Path
