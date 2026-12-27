@@ -1,60 +1,60 @@
 #!/usr/bin/env python3
 """
-json2excel.py - Wandelt ein Modell-JSON (z.B. InformationModel) in eine Excel-Datei um.
+json2excel.py – Converts a model JSON (e.g. InformationModel) into an Excel file.
 
-Regeln:
-  * Top-Level-Properties, deren Name mit einem Grossbuchstaben beginnt
-    (Entities, Attributes, Relations, ...), werden je ein eigener Reiter.
-      - Liste von Objekten -> eine Zeile pro Objekt, verschachtelte Objekte
-        werden mit Punkt-Notation flachgeklopft (fwd.entity, ...)
-      - Liste von Nicht-Objekten -> eine Zeile pro Element, Spalte "value"
-      - einzelnes Objekt (z.B. ModelInfo) -> Reiter mit Property/Value-Zeilen
-      - Skalar -> Reiter mit einer Property/Value-Zeile
-  * Alle anderen Top-Level-Properties erscheinen als Einzeleinträge auf "Overview".
-  * Reiter "_meta" (versteckt) hält die Typinformation für den verlustfreien
-    Rückweg mit excel2json.py.
+Rules:
+  * Top-level properties whose names begin with a capital letter
+    (Entities, Attributes, Relations, etc.) each become their own tab.
+      - List of objects -> one row per object; nested objects
+        are flattened using dot notation (fwd.entity, etc.)
+      - List of non-objects -> one row per element, ‘value’ column
+      - Single object (e.g. ModelInfo) -> tab with property/value rows
+      - Scalar -> tab with one property/value row
+  * All other top-level properties appear as individual entries on the ‘Overview’ tab.
+  * The “_meta” tab (hidden) contains the type information for lossless
+    conversion back using excel2json.py.
 
-Zellwerte:
-  * Listen -> mehrzeilig, ein Element pro Zeile
-  * true/false -> als Text "true"/"false"
-  * null, leere Liste, leerer String -> leere Zelle (Unterscheidung steht in _meta)
-  * Datenzeilen abwechselnd eingefärbt
+Cell values:
+  * Lists -> multi-line, one element per line
+  * true/false -> as text “true”/“false”
+  * null, empty list, empty string -> empty cell (Distinction is specified in _meta)
+  * Data rows are coloured alternately
 
-Reiterauswahl:
-  Mit --sheets Entities Relations (oder "Entities,Relations") erhalten nur die
-  genannten Top-Level-Properties einen eigenen Reiter (Gross-/Kleinschreibung egal).
-  Alle anderen Properties erscheinen als Einträge auf "Overview".
-  Ohne --sheets bekommt jede Property mit Grossbuchstaben einen Reiter.
+Tab selection:
+  With --sheets Entities Relations (or “Entities,Relations”), only the
+  specified top-level properties are given their own tab (case-insensitive).
+  All other properties appear as entries on the “Overview” tab.
+  Without --sheets, every property beginning with a capital letter gets its own tab.
 
-Zusatzfunktionen (nur wenn Entities/Relations vorhanden):
-  * Reiter Entities erhält eine Spalte "Diagrams": alle Diagramme (ausser
-    "Gesamtmodell" bzw. scope=all), in denen die Entität als Node vorkommt.
-  * Zusätzlicher Reiter "Facts": je Relation zwei Sätze (beide Richtungen),
-    Spalten: Entity 1 | Entity 2 | Satz
-      "One <E1> [may|must] <Verb> [one|one or several] <E2>."
-    (may = Entität nicht mandatory, must = mandatory; Verb in Grundform,
-     is -> be; Kardinalität vom anderen Ende; Plural bei "one or several")
-    Arcs (arcNumber): ein Satz je Gruppe "One X must <verb> either one A or one B."
-    Subtypen (Relation is/ist 1:1 oder Entity-Property supertypeId):
-    "One Sub must be one Super." und
-    "One Super must be either one A or one B or ...".
-    Subtypen im aktuellen Schema: Relationsende mit inherits=true (= Subtyp).
-    Deutsche Schablone (automatisch, wenn die Verben deutsch sind; --lang de|en erzwingt):
-      "Jedes Exemplar von <E1> <Verb> <Menge> von <E2>."
-      Menge: genau ein / höchstens ein / ein oder mehrere / beliebig viele Exemplar(e),
-      dekliniert nach der Präposition des Verbs; Partizipien -> "ist ... <Partizip>",
-      trennbare Verben -> Zusatz ans Satzende ("bietet ... an").
-    Akzeptiert alte und neue Feldnamen: entity/entityId, elementRef/ref, parent/parentId.
-  * Am Ende der Reiter Attributes (2 Spalten: Entity Diagrams, Entity Category),
-    Relations und Facts (4 Spalten: Diagrams 1, Diagrams 2, Category 1, Category 2)
-    stehen Diagramme (ohne Gesamtmodell) und Category der beteiligten Entität(en).
-  Beide Ergänzungen sind abgeleitet und werden von excel2json.py ignoriert
-  (_meta: Spalten-Typ "derived", Reiter Facts "sheet:derived").
-  Diagrams: sichtbarer Reiter ist nur eine Übersicht (sheet:derived); die vollständigen
-  Diagramme liegen als JSON im versteckten Reiter "_json_Diagrams" (sheet:json), weil
-  Knoten/Kanten das Excel-Zelllimit von 32767 Zeichen sprengen.
+Additional functions (only if Entities/Relations are present):
+  * The ‘Entities’ tab includes a ‘Diagrams’ column: all diagrams (except
+    ‘Overall Model’ or scope=all) in which the entity appears as a node.
+  * Additional “Facts” tab: two statements per relation (both directions),
+    columns: Entity 1 | Entity 2 | Statement
+      “One <E1> [may|must] <Verb> [one|one or several] <E2>.”
+    (may = entity not mandatory, must = mandatory; verb in base form,
+     is -> be; cardinality from the other end; plural for “one or several”)
+    Arcs (arcNumber): one statement per group “One X must <verb> either one A or one B.”
+    Subtypes (relation is 1:1 or entity-property supertypeId):
+    ‘One Sub must be one Super.’ and
+    ‘One Super must be either one A or one B or ...’.
+    Subtypes in the current schema: relation end with inherits=true (= subtype).
+    German template (automatic if the verbs are German; --lang de|en forces it):
+      ‘Every instance of <E1> <verb> <quantity> of <E2>.’
+      Quantity: exactly one / at most one / one or more / any number of instances,
+      inflected according to the preposition of the verb; Participles -> “is … <participle>”,
+      separable verbs -> addition at the end of the sentence (“offers …”).
+    Accepts old and new field names: entity/entityId, elementRef/ref, parent/parentId.
+  * At the end of the Attributes tab (2 columns: Entity Diagrams, Entity Category),
+    Relations and Facts (4 columns: Diagrams 1, Diagrams 2, Category 1, Category 2)
+    contain diagrams (without the overall model) and the category of the entity or entities involved.
+  Both additions are derived and are ignored by excel2json.py
+  (_meta: column type “derived”, Facts tab “sheet:derived”).
+  Diagrams: the visible tab is only an overview (sheet:derived); the complete
+  diagrams are stored as JSON in the hidden tab “_json_Diagrams” (sheet:json), because
+  nodes/edges exceed the Excel cell limit of 32,767 characters.
 
-Aufruf:
+Command:
   python json2excel.py test-entities.json [-o out.xlsx] [--show-meta] [--sheets Entities Attributes] [--lang auto|de|en]
 """
 

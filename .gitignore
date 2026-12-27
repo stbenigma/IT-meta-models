@@ -226,3 +226,4 @@ checkjsonfiles
 checkschemata
 checksemantic
 checkjsonfilesverbose
+local-testmodels
