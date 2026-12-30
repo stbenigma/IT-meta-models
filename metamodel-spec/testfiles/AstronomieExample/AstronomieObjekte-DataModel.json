@@ -375,5 +375,145 @@
       "mandatory": true,
       "displaySeq": 3
     }
+  ],
+  "Transformations": [
+    {
+      "elementId": "TF-Missionen.Name",
+      "targetObject": "#/DataObjects/Missionen",
+      "targetElements": "#/DataAttributes/Missionen.Name",
+      "sourceElements": "AstronomieBeispiel.json#/Attributes/A28",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Missionen.Typ",
+      "targetObject": "#/DataObjects/Missionen",
+      "targetElements": "#/DataAttributes/Missionen.Typ",
+      "sourceElements": "AstronomieBeispiel.json#/Attributes/A34",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Missionen.Jahr",
+      "targetObject": "#/DataObjects/Missionen",
+      "targetElements": "#/DataAttributes/Missionen.Jahr",
+      "sourceElements": "AstronomieBeispiel.json#/Attributes/A33",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Mond_Datenblatt.Name",
+      "targetObject": "#/DataObjects/Mond_Datenblatt",
+      "targetElements": "#/DataAttributes/Mond_Datenblatt.Name",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Entities/E4",
+        "AstronomieBeispiel.json#/Attributes/A1"
+      ],
+      "rule": "Name des Begleiters, der ein Mond ist"
+    },
+    {
+      "elementId": "TF-Mond_Datenblatt.Entfernung",
+      "targetObject": "#/DataObjects/Mond_Datenblatt",
+      "targetElements": "#/DataAttributes/Mond_Datenblatt.Entfernung",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Entities/E4",
+        "AstronomieBeispiel.json#/Attributes/A7"
+      ],
+      "rule": "Entfernung [km] = Mittlerer Abstand des Monds [10^3 km] * 1000"
+    },
+    {
+      "elementId": "TF-Planet.Name",
+      "targetObject": "#/DataObjects/Mond_Datenblatt",
+      "targetElements": "#/DataAttributes/Planet.Name",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Relations/R1",
+        "AstronomieBeispiel.json#/Attributes/A1"
+      ],
+      "rule": "Name des Planeten, den der Mond umkreist; leer, wenn der Mond keinen Planeten umkreist"
+    },
+    {
+      "elementId": "TF-Planet.Reihenfolge",
+      "targetObject": "#/DataObjects/Mond_Datenblatt",
+      "targetElements": "#/DataAttributes/Planet.Reihenfolge",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Relations/R1",
+        "AstronomieBeispiel.json#/Relations/R4",
+        "AstronomieBeispiel.json#/Attributes/A7"
+      ],
+      "rule": "Position des Planeten, den der Mond umkreist, unter allen Planeten desselben Sterns, aufsteigend nach Mittlerer Abstand; innerster Planet = 1"
+    },
+    {
+      "elementId": "TF-Planet.Rotationsdauer",
+      "targetObject": "#/DataObjects/Mond_Datenblatt",
+      "targetElements": "#/DataAttributes/Planet.Rotationsdauer",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Relations/R1",
+        "AstronomieBeispiel.json#/Attributes/A9"
+      ],
+      "rule": "Rotationsdauer [d] des Planeten, den der Mond umkreist, unverändert"
+    },
+    {
+      "elementId": "TF-Planet.Sonnenabstand",
+      "targetObject": "#/DataObjects/Mond_Datenblatt",
+      "targetElements": "#/DataAttributes/Planet.Sonnenabstand",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Relations/R1",
+        "AstronomieBeispiel.json#/Attributes/A7"
+      ],
+      "rule": "Mittlerer Abstand [10^3 km] des Planeten, den der Mond umkreist, unverändert"
+    },
+    {
+      "elementId": "TF-Missionsdoku.Name",
+      "targetObject": "#/DataObjects/Missionsdoku",
+      "targetElements": "#/DataAttributes/Missionsdoku.Name",
+      "sourceElements": "AstronomieBeispiel.json#/Attributes/A28",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Missionsdoku.Start",
+      "targetObject": "#/DataObjects/Missionsdoku",
+      "targetElements": "#/DataAttributes/Missionsdoku.Start",
+      "sourceElements": "AstronomieBeispiel.json#/Attributes/A29",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Missionsdoku.Status",
+      "targetObject": "#/DataObjects/Missionsdoku",
+      "targetElements": "#/DataAttributes/Missionsdoku.Status",
+      "sourceElements": "AstronomieBeispiel.json#/Attributes/A31",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Missionsziel.Jahr",
+      "targetObject": "#/DataObjects/Missionsziel",
+      "targetElements": "#/DataAttributes/Missionsziel.Jahr",
+      "sourceElements": "AstronomieBeispiel.json#/Attributes/A33",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Missionsziel.Name",
+      "targetObject": "#/DataObjects/Missionsziel",
+      "targetElements": "#/DataAttributes/Missionsziel.Name",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Relations/R10",
+        "AstronomieBeispiel.json#/Relations/R11",
+        "AstronomieBeispiel.json#/Attributes/A26",
+        "AstronomieBeispiel.json#/Attributes/A10",
+        "AstronomieBeispiel.json#/Attributes/A1"
+      ],
+      "rule": "Ziel ist ein Stern: Stern.Name, falls leer Stern.Bezeichnung; Ziel ist ein Begleiter: Begleiter.Name"
+    },
+    {
+      "elementId": "TF-Missionsziel.Zieltyp",
+      "targetObject": "#/DataObjects/Missionsziel",
+      "targetElements": "#/DataAttributes/Missionsziel.Zieltyp",
+      "sourceElements": [
+        "AstronomieBeispiel.json#/Relations/R10",
+        "AstronomieBeispiel.json#/Relations/R11",
+        "AstronomieBeispiel.json#/Relations/R5-1",
+        "AstronomieBeispiel.json#/Relations/R5-2",
+        "AstronomieBeispiel.json#/Relations/R5-3",
+        "AstronomieBeispiel.json#/Relations/R5-4",
+        "AstronomieBeispiel.json#/Relations/R5-5"
+      ],
+      "rule": "'Stern', wenn das Ziel ein Stern ist; sonst nach Art des Begleiters: 'Mond', 'Komet', 'Planet', 'Zwergplanet' oder 'Asteroid'"
+    }
   ]
 }
