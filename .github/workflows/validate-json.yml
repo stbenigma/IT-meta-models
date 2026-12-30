@@ -7,11 +7,11 @@
 name: Validate JSON models
 
 on:
-  push:
-    paths:
-      - "**.json"
-      - "metamodel-spec/validation/**"
-      - ".github/workflows/validate-json.yml"
+#  push:
+#    paths:
+#      - "**.json"
+#      - "metamodel-spec/validation/**"
+#      - ".github/workflows/validate-json.yml"
   pull_request:
     paths:
       - "**.json"
@@ -32,7 +32,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
