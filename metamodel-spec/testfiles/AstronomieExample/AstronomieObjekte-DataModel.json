@@ -153,27 +153,7 @@
         "Annahme: Das SQL-Skript definiert keinen Schlüssel. Ergänzt, weil das Metamodell je DataObject mindestens einen Schlüssel verlangt."
       ]
     },
-    {
-      "elementId": "Planet",
-      "name": "Planet",
-      "category": "#/Categories/C-OBJ",
-      "technicalName": "Planet",
-      "additionalProps": [
-        {
-          "sqlSchema": "Objetdokumentation",
-          "sqlTable": "Planet"
-        }
-      ],
-      "keys": [
-        {
-          "name": "uq_Planet_Name",
-          "keyAttributes": "#/DataAttributes/Planet.Name"
-        }
-      ],
-      "notes": [
-        "Annahme: Das SQL-Skript definiert keinen Schlüssel. Ergänzt, weil das Metamodell je DataObject mindestens einen Schlüssel verlangt."
-      ]
-    },
+
     {
       "elementId": "Missionsdoku",
       "name": "Missionsdoku",
