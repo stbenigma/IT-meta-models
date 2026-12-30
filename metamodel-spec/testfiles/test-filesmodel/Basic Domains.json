@@ -112,8 +112,7 @@
       "name": "Float",
       "category": "#/Categories/DOMCAT-01",
       "domainType": "Numeric",
-      "exact": false,
-      "floatPrecision": "Double"
+      "exact": false
     },
     {
       "elementId": "DOMA-09",
@@ -175,6 +174,23 @@
         "Information Modell",
         "$Ein-langer-name-mit_trennzeichen"
       ]
+    },
+    {
+      "elementId": "DOM-15",
+      "name": "Single Float",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-08",
+      "domainType": "Numeric",
+      "floatPrecision": "Single",
+      "exact": false
+    },
+    {
+      "elementId": "DOM-18",
+      "name": "Double Float",
+      "category": "#/Categories/DOMCAT-02",
+      "domainType": "Numeric",
+      "floatPrecision": "Double",
+      "exact": false
     }
   ]
 }

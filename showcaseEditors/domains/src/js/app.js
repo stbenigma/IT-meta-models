@@ -86,6 +86,31 @@ DE.app = (function () {
     });
   }
 
+  /** Typ-Eigenschaft setzen (undefined = entfernen). Steuert sie bedingte Felder (z. B. exact), werden deren Werte, die
+      danach nicht mehr gelten, nach Rückfrage im selben Schritt entfernt – nie stillschweigend, nie ungültig stehen gelassen.
+      Gilt das Feld nur dank eines geerbten Bedingungswerts (floatPrecision bei exact: false aus basedOn), wird dieser Wert
+      im selben Schritt in die Domäne geschrieben – das Schema kennt keine Vererbung über basedOn. */
+  function setTypeProp(key, prop, value) {
+    const e = M.entry(key);
+    if (!e) return;
+    const cw = value !== undefined ? DE.types.condToWrite(e, prop) : null;
+    if (cw) {
+      M.update(key, (o, ins) => {
+        if (cw.prop in o) o[cw.prop] = cw.value; else ins(o, cw.prop, cw.value);
+        if (prop in o) o[prop] = value; else ins(o, prop, value);
+      });
+      return;
+    }
+    const drop = DE.types.dropOnSet(e, prop, value);
+    if (!drop.length) { M.setProp(key, prop, value); return; }
+    const vals = drop.map(p => `${p}: ${JSON.stringify(e.obj[p])}`).join(', ');
+    if (!window.confirm(`Mit ${prop} = ${value === undefined ? '(ohne)' : JSON.stringify(value)} gelten ${drop.join(', ')} nicht mehr.\nDiese Werte werden entfernt (${vals}). Fortfahren?`)) { renderAll(false); return; }
+    M.update(key, (o, ins) => {
+      drop.forEach(p => delete o[p]);
+      if (value === undefined) delete o[prop]; else if (prop in o) o[prop] = value; else ins(o, prop, value);
+    });
+  }
+
   function removeElement(key) {
     const e = M.entry(key);
     if (!e || !M.editable(e)) return;
@@ -116,7 +141,7 @@ DE.app = (function () {
 
   const init = () => S.init();
 
-  return { init, select, selected, findings, note, confirmDiscard, newModel, loadExample, createDomain, createCategory, changeType, removeElement,
+  return { init, select, selected, findings, note, confirmDiscard, newModel, loadExample, createDomain, createCategory, changeType, setTypeProp, removeElement,
     chooseFolder, rescan, openFolder, renderAll };
 })();
 

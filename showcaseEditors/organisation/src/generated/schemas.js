@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.OE = window.OE || {};
 OE.build = {
- "date": "2026-12-30T14:07:05",
+ "date": "2026-12-30T14:31:12",
  "schemas": {
   "Organisation-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9"

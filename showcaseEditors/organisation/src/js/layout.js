@@ -11,6 +11,9 @@
  *   4  Personen        Strichmännchen, alias darunter.
  *   Rechte und Verantwortlichkeiten (Karten) – nicht als Bereich, sondern neben dem ganzen Block: Verantwortlichkeiten
  *   links, Rechte rechts, je als Raster n×m (Zeilen nach Höhe des Blocks), Linien seitlich.
+ *   Quellen (sourceRefs aller gezeigten Elemente) – eigene Spalte rechts neben dem Block, oben auf Höhe der
+ *   Org-Einheiten; je Quelle eine Karte, auch wenn mehrere Elemente auf sie zeigen. Die Rechte stehen darunter
+ *   (gleiche Spalte), damit sich ihre Linien und die der Quellen nicht kreuzen. Linie Element → Quelle mit derivationType.
  *
  * Horizontale Anordnung der Bereiche 2–4: Barycenter-Verfahren. Jeder Baum (bzw. jede Person) strebt als Block zum Mittel der x-Positionen
  * seiner Partner (Org-Einheiten sind fest, Stellen/Rollen/Personen werden einige Runden abwechselnd nachgeführt),
@@ -25,6 +28,8 @@ OE.layout = (function () {
   const L = OE.config.layout;
   const F = OE.config.fonts;
   const { wrap } = FY.util;
+  /** Quellen-Verweise eines Objekts (sourceRefs, auch noch unter dem alten Namen derivations) */
+  const srcRefsOf = o => { const v = o && (o[FY.docmodel.SOURCE_REFS] || o[FY.docmodel.LEGACY_SOURCE_REFS]); return Array.isArray(v) ? v : []; };
 
   const BANDS = [
     { band: 'ou', coll: 'OrgUnits', label: '1  Organisationseinheiten' },
@@ -195,6 +200,61 @@ OE.layout = (function () {
     // ausgeglichen. Reihenfolge nach der mittleren Höhe der verbundenen Elemente (zeilenweise), damit die Linien
     // möglichst waagrecht und kurz bleiben. Das Raster steht senkrecht beim Schwerpunkt, innerhalb des Blocks.
     const groups = [];
+
+    /* ---------------- Quellen: Spalte rechts neben dem Block, oben ---------------- */
+    // Eine Karte je sourceElement (Verweis-Text). Raster wie bei den Regeln, aber oben bündig auf Höhe der
+    // Org-Einheiten; Reihenfolge nach der mittleren Höhe der verweisenden Elemente.
+    const sources = [];
+    let srcBottom = null;
+    if (show.src) {
+      const bySrc = new Map();
+      const elY = n => n.type === 'rule' ? null : n.type === 'ou' ? n.y + n.h / 2 : n.y + L.iconH / 2;   // Regeln: noch ohne Platz
+      for (const n of nodes) {
+        if (n.type === 'src') continue;
+        for (const r of srcRefsOf(n.entry.obj)) {
+          const ref = r && typeof r === 'object' ? r.sourceElement : null;
+          if (typeof ref !== 'string' || !ref) continue;
+          if (!bySrc.has(ref)) bySrc.set(ref, { ref, links: [], i: bySrc.size });
+          bySrc.get(ref).links.push({ node: n, type: r.derivationType || '' });
+        }
+      }
+      const items = [...bySrc.values()].map(it => {
+        const info = srcInfo(it.ref);
+        const ls = wrap(info.name, F.name, L.srcW - 2 * L.srcPad - 4, L.srcMaxLines);
+        const n = add({ key: 'src:' + it.ref, type: 'src', kind: 'src', ref: it.ref, info, links: it.links, lines: ls,
+          w: L.srcW, h: 2 * L.srcPad + L.srcHead + ls.length * L.srcLine + (info.sub ? L.srcLine : 0), x: 0, y: 0, cx: 0 });
+        sources.push(n);
+        return { n, i: it.i, y: mean(it.links.map(l => elY(l.node)), null) };
+      });
+      if (items.length) {
+        const cardH = Math.max(...items.map(it => it.n.h));
+        const ouBand = bands.find(b => b.band === 'ou');
+        const top = blockTop;
+        // Höhe: die der Org-Einheiten (mindestens drei Karten), mehr Quellen → weitere Spalten
+        const avail = Math.max(ouBand ? ouBand.y + ouBand.h - top : 0, 3 * (cardH + L.srcGap));
+        let rows = Math.max(1, Math.floor((avail - L.ruleSubLabel + L.srcGap) / (cardH + L.srcGap)));
+        const cols = Math.ceil(items.length / rows);
+        rows = Math.ceil(items.length / cols);
+        items.forEach(it => { if (it.y === null) it.y = blockBottom; });
+        items.sort((p, q) => p.y - q.y || p.i - q.i);
+        const rowH = [];
+        items.forEach((it, k) => { const r = Math.floor(k / cols); rowH[r] = Math.max(rowH[r] || 0, it.n.h); });
+        const gridH = L.ruleSubLabel + rowH.reduce((a, b) => a + b, 0) + L.srcGap * (rows - 1);
+        const gridW = cols * L.srcW + (cols - 1) * L.srcGap;
+        const x0 = maxX + L.ruleSideGap;
+        let yy = top + L.ruleSubLabel;
+        for (let r = 0; r < rows; r++) {
+          items.slice(r * cols, (r + 1) * cols).forEach((it, c) => {
+            it.n.x = x0 + c * (L.srcW + L.srcGap); it.n.cx = it.n.x + L.srcW / 2; it.n.y = yy;
+          });
+          yy += rowH[r] + L.srcGap;
+        }
+        groups.push({ kind: 'src', x: x0, y: top, w: gridW, h: gridH, rows, cols,
+          label: 'Quellen (' + items.length + ')' + (cols > 1 ? `  ${rows}×${cols}` : '') + (OE.ext.loaded() ? '' : '  – Namen nach „Ordner wählen …“') });
+        srcBottom = top + gridH;
+      }
+    }
+
     if (rules.length) {
       const cyOf = e => { const n = byKey.get(e.key); return n && n.type !== 'rule' ? (n.type === 'ou' ? n.y + n.h / 2 : n.y + L.iconH / 2) : null; };
       const blockH = Math.max(blockBottom - blockTop, 3 * (Math.max(...rules.map(n => n.h)) + L.ruleGap));
@@ -221,6 +281,8 @@ OE.layout = (function () {
         const gridW = cols * L.ruleW + (cols - 1) * L.ruleGap;
         let top = avg - gridH / 2;
         top = Math.max(blockTop, Math.min(top, Math.max(blockTop, blockBottom - gridH)));
+        // Rechte stehen in derselben Spalte wie die Quellen, darunter
+        if (kind === 'right' && srcBottom !== null) top = Math.max(top, srcBottom + L.srcColGap);
         const x0 = kind === 'resp' ? leftEdge - gridW : rightEdge;
         let yy = top + L.ruleSubLabel;
         for (let r = 0; r < rows; r++) {
@@ -264,14 +326,28 @@ OE.layout = (function () {
       n.entry.rel.filter(has).forEach(x => S.push({ type: n.kind, rule: n, el: byKey.get(x.key) }));
       if (lines.targets) n.entry.targets.filter(has).forEach(x => { const t = byKey.get(x.key); if (t.type !== 'rule') S.push({ type: 'target', rule: n, el: t }); });
     }
+    for (const n of sources) n.links.forEach(l => S.push({ type: 'src', rule: n, el: l.node, label: l.type }));
     routeSide(S);
-    S.forEach(v => edges.push({ type: v.type, fromKey: v.rule.key, toKey: v.el.key, d: v.d }));
+    S.forEach(v => edges.push({ type: v.type, fromKey: v.rule.key, toKey: v.el.key, d: v.d, label: v.label, lx: v.lx, ly: v.ly }));
     V.forEach(v => edges.push({ type: v.type, fromKey: v.lo.key, toKey: v.up.key, d: v.d }));
     // Hierarchien innerhalb einer Reihe: Baumkanten rechtwinklig, weitere Beziehungen (2. Vater, Zyklus) als Kurve
     if (lines.reports) for (const n of posts) if (n.entry.reportsTo && has(n.entry.reportsTo)) edges.push(inner('reports', byKey.get(n.entry.reportsTo.key), n));
     if (lines.roles) for (const n of roles) n.entry.roles.filter(has).forEach(r => edges.push(inner('rolerole', n, byKey.get(r.key))));
 
     return { nodes, byKey, edges, bands, groups, bounds: { x: 0, y: 0, w: right + L.margin, h: bottom + L.margin } };
+
+    /** Name und Zusatz einer Quelle: über den Ordner aufgelöst, sonst der Verweis */
+    function srcInfo(ref) {
+      const t = M.resolve(ref);
+      if (t) return { name: M.short(t), sub: OE.config.collections[t.coll].single, ok: true, local: true };
+      const r = M.parseRef(ref);
+      if (r && r.local) return { name: ref, sub: 'nicht auflösbar', ok: false };
+      const x = OE.ext.resolve(ref);
+      if (x.status === 'ok') return { name: x.name, sub: (x.type || '') + ' · ' + x.file, ok: true, ext: x };
+      const short = ref.replace(/\.json(?=#|$)/, '').replace('#/', ' › ');
+      if (x.status === 'unscanned') return { name: short, sub: '↗ Ordner nicht gelesen', ok: true };
+      return { name: short, sub: x.status === 'nofile' ? '⚠ Datei nicht im Ordner' : '⚠ Element fehlt', ok: false };
+    }
 
     /** Text eines Ziel-Elements einer Regel: lokal → Typ: Name, extern → über den Ordner aufgelöst */
     function refText(ref) {
@@ -392,11 +468,11 @@ OE.layout = (function () {
     const byRule = new Map();
     S.forEach(v => { if (!byRule.has(v.rule)) byRule.set(v.rule, []); byRule.get(v.rule).push(v); });
     const anchor = (n, toRight) => {
-      if (n.type === 'ou') return { x: toRight ? n.x + n.w : n.x, y: n.y + n.h / 2 };
+      if (n.type === 'ou' || n.type === 'rule' || n.type === 'src') return { x: toRight ? n.x + n.w : n.x, y: n.y + n.h / 2 };
       return { x: n.x + n.w / 2 + (toRight ? 1 : -1) * L.iconSide, y: n.y + L.iconH / 2 };
     };
     for (const [r, list] of byRule) {
-      const leftSide = r.kind === 'right';           // Karte steht rechts vom Block → Anker links an der Karte
+      const leftSide = r.kind === 'right' || r.kind === 'src';   // Karte steht rechts vom Block → Anker links an der Karte
       list.forEach(v => { v.p2 = anchor(v.el, leftSide); });
       list.sort((a, b) => a.p2.y - b.p2.y);
       const span = Math.max(0, r.h - 16), step = list.length > 1 ? Math.min(10, span / (list.length - 1)) : 0;
@@ -404,9 +480,13 @@ OE.layout = (function () {
         const p1 = { x: leftSide ? r.x : r.x + r.w, y: r.y + r.h / 2 + (i - (list.length - 1) / 2) * step };
         const k = Math.max(30, Math.abs(p1.x - v.p2.x) * 0.4) * (leftSide ? -1 : 1);
         v.d = `M${p1.x},${p1.y} C${p1.x + k},${p1.y} ${v.p2.x - k},${v.p2.y} ${v.p2.x},${v.p2.y}`;
+        // Beschriftung (derivationType) kurz vor der Karte, damit sie der richtigen Linie zuzuordnen ist
+        if (v.label) { const t = 0.2, u = 1 - t;
+          v.lx = u * u * u * p1.x + 3 * u * u * t * (p1.x + k) + 3 * u * t * t * (v.p2.x - k) + t * t * t * v.p2.x;
+          v.ly = u * u * u * p1.y + 3 * u * u * t * p1.y + 3 * u * t * t * v.p2.y + t * t * t * v.p2.y; }
       });
     }
   }
 
-  return { build, removeOverlap, BANDS };
+  return { build, removeOverlap, BANDS, srcRefsOf };
 })();

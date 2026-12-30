@@ -479,6 +479,27 @@
       "name": "Verschiebentest",
       "parent": "#/Entities/E5",
       "domain": "#/Domains/DOMA-04"
+    },
+    {
+      "elementId": "A32",
+      "name": "ISBN",
+      "parent": "#/Entities/E5",
+      "domain": "#/Domains/DOM-17",
+      "displaySeq": 1,
+      "mandatory": true,
+      "descriptive": true,
+      "calculated": {
+        "description": "Zusammensetzung aus titelnummer, Verlag-code, Sprache.... sowie Prüfziffer",
+        "formulae": "Prüfziffer: die ersten 12 Ziffern abwechselnd mit 1 und 3 gewichten, Summe bilden, Prüfziffer = (10 − Summe mod 10) mod 10.",
+        "elements": [
+          "#/Attributes/A16",
+          "#/Attributes/A18",
+          "#/Attributes/A13"
+        ]
+      },
+      "examples": [
+        "978-3-16-148410-0"
+      ]
     }
   ],
   "Relations": [

@@ -266,7 +266,8 @@ OE.inspector = (function () {
       sw('lg-right', 'Recht ↔ Rolle'),
       sw('lg-resp', 'Verantwortlichkeit ↔ Akteur'),
       sw('lg-target', 'Regel → lokales Ziel-Element (optional)'),
-      h('p', { class: 'small muted', style: { marginTop: '8px' } }, 'Bereiche: 1 Org-Einheiten, 2 Stellen (Schreibtisch), 3 Rollen (Hut), 4 Personen (alias); Verantwortlichkeiten links, Rechte rechts daneben. Mouseover zeigt Details. Das Diagramm wird bei jedem Laden aus der Datei erzeugt und nicht gespeichert.'));
+      sw('lg-src', 'Element → Quelle (sourceRefs), beschriftet mit derivationType'),
+      h('p', { class: 'small muted', style: { marginTop: '8px' } }, 'Bereiche: 1 Org-Einheiten, 2 Stellen (Schreibtisch), 3 Rollen (Hut), 4 Personen (alias); Verantwortlichkeiten links, Rechte rechts daneben; Quellen rechts oben neben den Org-Einheiten, die Rechte darunter. Mouseover zeigt Details. Das Diagramm wird bei jedem Laden aus der Datei erzeugt und nicht gespeichert.'));
   }
 
   return { mount, render };

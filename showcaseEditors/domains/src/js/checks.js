@@ -60,11 +60,11 @@ DE.checks = (function () {
         }
         if (t === 'Text') pair('minLength', 'maxLength', (a, b) => num(a) && num(b) && a > b, 'Widerspruch');
         if (t === 'Datetime') pair('minDate', 'maxDate', (a, b) => time(a) !== null && time(b) !== null && time(a) > time(b), 'Widerspruch');
-        // Eigenschaften anderer Typen: das Schema lässt sie durch (Platzhalter „{}“ im allOf werten sie als bekannt)
+        // Eigenschaften anderer Typen (das Schema meldet sie zusätzlich als „nicht vorgesehen“)
         if (T.info(t)) {
           const own = new Set(T.fields(t).map(f => f.prop));
           for (const k of Object.keys(o)) if (T.allSpecific.has(k) && !own.has(k) && !T.META.includes(k))
-            add('warn', e.key, `${k} gehört nicht zum domainType „${t}“ (vom Schema wegen des Platzhalters „${k}: {}“ nicht erkannt)`, P(e, k));
+            add('warn', e.key, `${k} gehört nicht zum domainType „${t}“`, P(e, k));
         }
         if (t === 'Datetime') for (const k of ['minDate', 'maxDate'])
           if (o[k] !== undefined && time(o[k]) === null) add('warn', e.key, `${k} „${o[k]}“ ist kein Datum/Zeitpunkt (format wird vom Schema nicht geprüft)`, P(e, k));

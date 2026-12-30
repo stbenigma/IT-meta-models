@@ -5,7 +5,9 @@
  *
  * Fokus (Schalter): Ist ein Element gewählt, bleiben voll sichtbar: das Element, seine umhüllenden bzw.
  * eingeschlossenen Elemente (Org-Hierarchie, Berichtslinie, enthaltene Rollen) und alle direkt verknüpften
- * Elemente samt Regeln. Alles andere wird abgeblendet.
+ * Elemente samt Regeln und Quellen. Alles andere wird abgeblendet.
+ * Quellen-Karten (Schlüssel „src:<Verweis>“) sind keine Elemente dieses Modells: Ein Klick darauf hebt die Quelle
+ * und alle Elemente hervor, die auf sie verweisen; der Inspector zeigt dann die Modell-Eigenschaften.
  */
 window.OE = window.OE || {};
 
@@ -16,10 +18,11 @@ OE.diagram = (function () {
 
   const opts = {
     focus: true, findings: true,
-    bands: { ou: true, post: true, role: true, person: true, rule: true },
+    bands: { ou: true, post: true, role: true, person: true, rule: true, src: true },
     lines: { reports: true, fills: true, roles: true, works: true, targets: false }
   };
   let vp, gEdges, gTop, lay = null, fitted = false;
+  let srcSel = null;   // gewählte Quellen-Karte (kein Modell-Element)
   const D = FY.diagramkit.create({ model: M, config: OE.config, app: () => OE.app, ext: () => OE.ext, io: () => OE.io, example: () => OE.example,
     vp: () => vp, render: () => render(), fit: () => fit(), refStyle: 'org' });
   const { refLabel, findingLevels } = D;
@@ -27,7 +30,10 @@ OE.diagram = (function () {
   function mount(container) {
     vp = FY.viewport.create(container, {
       zoomMin: L.zoomMin, zoomMax: L.zoomMax,
-      onSelect: key => OE.app.select(key, { syncTab: true }),
+      onSelect: key => {
+        if (key && key.startsWith('src:')) { srcSel = key; if (OE.app.selected()) OE.app.select(null); else render(); }
+        else { srcSel = null; OE.app.select(key, { syncTab: true }); }
+      },
       onHover: key => hover(key),
       tooltip: key => tooltipContent(key)
     });
@@ -54,7 +60,8 @@ OE.diagram = (function () {
         chk('Stellen', ...band('post'), 'Bereich 2 ein-/ausblenden'),
         chk('Rollen', ...band('role'), 'Bereich 3 ein-/ausblenden'),
         chk('Personen', ...band('person'), 'Bereich 4 ein-/ausblenden'),
-        chk('Rechte/Verantw.', ...band('rule'), 'Rechte (rechts) und Verantwortlichkeiten (links) ein-/ausblenden')),
+        chk('Rechte/Verantw.', ...band('rule'), 'Rechte (rechts) und Verantwortlichkeiten (links) ein-/ausblenden'),
+        chk('Quellen', ...band('src'), 'Quellen (sourceRefs) als Spalte rechts neben den Org-Einheiten ein-/ausblenden')),
       h('div', { class: 'cv-row' },
         h('span', { class: 'cv-lbl' }, 'Linien'),
         chk('berichtet an', ...line('reports'), 'Post.reportsTo (Linie zur Oberstelle)', 'ln ln-reports'),
@@ -73,7 +80,8 @@ OE.diagram = (function () {
     showEmpty(false);
     toolbar();
     lay = OE.layout.build({ bands: opts.bands, lines: opts.lines });
-    const sel = OE.app.selected();
+    if (OE.app.selected()) srcSel = null;
+    const sel = OE.app.selected() || srcSel;
     const rel = sel && opts.focus ? related(sel) : null;
     const fl = opts.findings ? findingLevels() : new Map();
 
@@ -100,6 +108,7 @@ OE.diagram = (function () {
       const g = s('g', { class: `d-edge d-edge-${e.type}${hot ? ' hot' : ''}`, opacity: on ? 1 : OE.config.dimOpacity, 'data-from': e.fromKey, 'data-to': e.toKey });
       const end = e.type === 'reports' ? 'url(#arrowReports)' : e.type === 'rolerole' ? 'url(#arrowRole)' : null;
       g.append(s('path', { d: e.d, class: 'd-edge-hit' }), s('path', { d: e.d, class: 'd-edge-line', 'marker-end': end }));
+      if (e.label) g.append(s('text', { x: e.lx, y: e.ly - 3, class: 'd-edge-label', 'text-anchor': 'middle' }, e.label));
       (hot || (rel && on && e.type !== 'tree') ? gTop : gEdges).append(g);
     }
     vp.apply();
@@ -131,6 +140,13 @@ OE.diagram = (function () {
         g.append(s('text', { x: n.x + L.rulePad + 4, y: ty, class: 'd-rule-item' + (it.ok ? '' : ' bad') + (it.ext ? ' ext' : '') + (it.more ? ' more' : '') }, it.text));
         ty += L.ruleLine;
       }
+    } else if (n.type === 'src') {
+      g.append(s('rect', { x: n.x, y: n.y, width: n.w, height: n.h, class: 'd-box' + (n.info.ok ? '' : ' bad') }),
+        s('rect', { x: n.x, y: n.y, width: 4, height: n.h, class: 'd-src-bar' }),
+        s('text', { x: n.x + L.srcPad + 4, y: n.y + L.srcPad + 9, class: 'd-type' }, 'Quelle · ' + n.links.length + '×'));
+      let ty = n.y + L.srcPad + L.srcHead + 10;
+      for (const line of n.lines) { g.append(s('text', { x: n.x + L.srcPad + 4, y: ty, class: 'd-name' }, line)); ty += L.srcLine; }
+      if (n.info.sub) g.append(s('text', { x: n.x + L.srcPad + 4, y: ty, class: 'd-meta' + (n.info.ok ? '' : ' bad') }, n.info.sub));
     } else {
       const cx = n.x + n.w / 2;
       g.append(s('rect', { x: n.x, y: n.y - 2, width: n.w, height: n.h + 4, class: 'd-hit' }));
@@ -172,7 +188,14 @@ OE.diagram = (function () {
   function related(key) {
     const e = M.entry(key);
     const out = new Set([key]);
+    if (key.startsWith('src:')) {          // Quelle: alle Elemente, die auf sie verweisen
+      const n = lay && lay.byKey.get(key);
+      if (n) n.links.forEach(l => out.add(l.node.key));
+      return out;
+    }
     if (!e) return out;
+    // Quellen des Elements
+    if (lay) for (const n of lay.nodes) if (n.type === 'src' && n.links.some(l => l.node.key === key)) out.add(n.key);
     const addAll = list => list.forEach(x => out.add(x.key));
     const ouWithAnc = u => { out.add(u.key); addAll(M.ancestors(u)); };
     const rules = x => { addAll(x.rules); addAll(x.ruleTargets); };
@@ -196,6 +219,7 @@ OE.diagram = (function () {
 
   /* ---------------- Tooltip ---------------- */
   function tooltipContent(key) {
+    if (key.startsWith('src:')) return srcTip(key);
     const e = M.entry(key);
     if (!e) return null;
     const o = e.obj;
@@ -243,6 +267,23 @@ OE.diagram = (function () {
       D.tipTail(out, row, e, { findings: false });
     }
     return D.findingsTail(out, key);
+  }
+
+  function srcTip(key) {
+    const n = lay && lay.byKey.get(key);
+    if (!n) return null;
+    const x = n.info.ext;
+    const out = [h('div', { class: 'tip-k' }, 'Quelle' + (x && x.type ? ' · ' + x.type : '') + (x && x.id ? ' · ' + x.id : ''))];
+    out.push(h('div', { class: 'tip-n' }, n.info.name));
+    if (x && x.description) out.push(h('p', null, x.description));
+    const row = (l, v) => v ? out.push(h('div', { class: 'tip-r' }, h('span', { class: 'tip-l' }, l), h('span', null, v))) : null;
+    row('Verweis', n.ref);
+    if (x && x.obj) { row('Organisation', x.obj.organisation ? D.refLabel(x.file + x.obj.organisation.slice(x.obj.organisation.indexOf('#'))) : null); row('URI', x.obj.uri || x.obj.url); }
+    if (!n.info.ok) row('Status', n.info.sub);
+    else if (!x && !n.info.local) row('Status', 'Ordner nicht gelesen – „Verweise auflösen …“');
+    out.push(h('div', { class: 'tip-l', style: { marginTop: '6px' } }, 'verwendet von'));
+    out.push(h('ul', { class: 'tip-ul' }, n.links.map(l => h('li', null, (l.type ? l.type + ': ' : '') + OE.config.collections[l.node.entry.coll].single + ' ' + M.label(l.node.entry)))));
+    return out;
   }
 
   /* ---------------- Sonstiges ---------------- */

@@ -46,6 +46,8 @@ OE.config = {
   /* Diagramm-Layout (Weltkoordinaten in Pixel) */
   layout: {
     margin: 40,
+    // Quellen-Spalte rechts neben dem Block (oben), Rechte darunter
+    srcW: 210, srcPad: 8, srcHead: 16, srcLine: 14, srcMaxLines: 2, srcGap: 12, srcColGap: 40,
     bandLabel: 30,          // Höhe der Bereichsüberschrift
     bandGap: 56,            // Abstand zwischen Bereichen
     treeRowGap: 34,         // vertikaler Abstand der Stufen in Stellen-/Rollen-Hierarchien

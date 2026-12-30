@@ -16,6 +16,9 @@
  *  (10) category (lokal) zeigt auf eine Category mit passendem categoryType (CATEGORY_TYPE_OF),
  *       parent einer Category auf eine Category gleichen categoryType       → Fehler
  *       fehlender categoryType meldet die Schema-Validierung.
+ *  (12) Numeric-Domäne mit totalDigits/fractDigits ohne eigenes exact, die über basedOn (mehrstufig, extern nur mit
+ *       gelesenem Ordner) exact = false erbt                                → Fehler
+ *       (das Schema prüft basedOn nicht; ein eigenes, abweichendes exact wird nicht gemeldet)
  * Editorspezifische Regeln (Zyklen, Typ der Verweisziele …) ergänzt der jeweilige Editor.
  *
  *   const C = FY.checks.create({ model, schemas, rootSchema, extrefs })
@@ -151,6 +154,17 @@ FY.checks = (function () {
         add('error', e.key, `${prop} zeigt auf Kategorie „${M.label(t)}“ mit categoryType ${t.obj.categoryType}, erwartet ${want}`, `/${e.coll}/${e.pos}/${prop}`);
       }
 
+      // (12) totalDigits/fractDigits gegen geerbtes exact = false (wie check_inherited_exact in validate_semantics.py)
+      if (M.COLLS.includes('Domains')) for (const e of M.list('Domains')) {
+        const o = e.obj;
+        if (o.domainType !== 'Numeric' || 'exact' in o || typeof o.basedOn !== 'string') continue;
+        const digits = ['totalDigits', 'fractDigits'].filter(p => p in o);
+        if (!digits.length) continue;
+        const inh = inheritedProp(o, 'exact', X);
+        if (inh && inh.value === false)
+          add('error', e.key, `Domäne ${e.id || M.label(e)}: ${digits.join(', ')} gesetzt, erbt aber exact = false von ${inh.id}${inh.file ? ' in ' + inh.file : ''} (exact hier nicht angegeben; das Schema prüft basedOn nicht) – ${digits.join(', ')} entfernen oder exact in dieser Domäne angeben`, `/Domains/${e.pos}/${digits[0]}`);
+      }
+
       // (7) $id = Dateiname
       if (doc.$id && M.state.fileName && doc.$id !== M.state.fileName)
         add('warn', '#', `$id „${doc.$id}“ entspricht nicht dem Dateinamen „${M.state.fileName}“`, '/$id');
@@ -162,6 +176,30 @@ FY.checks = (function () {
       const rank = { error: 0, warn: 1, hint: 2 };
       unique.sort((a, b) => rank[a.level] - rank[b.level]);
       return unique;
+    }
+
+    /** Basis-Domäne von obj (basedOn), file = Datei, in der obj steht (null = eigene). Externe nur mit gelesenem Ordner. */
+    function baseOf(obj, file, X) {
+      const ref = obj && obj.basedOn;
+      if (typeof ref !== 'string' || !ref.includes('#')) return null;
+      const full = file && ref.startsWith('#') ? file + ref : ref;
+      const r = M.parseRef(full);
+      if (r && r.local) { const t = M.resolve(r.key); return t ? { obj: t.obj, id: t.id, file: null } : null; }
+      if (!X || !X.loaded()) return null;
+      const x = X.resolve(full);
+      if (x.local) { const t = M.resolve('#' + full.split('#')[1]); return t ? { obj: t.obj, id: t.id, file: null } : null; }
+      return x.status === 'ok' && x.kind === 'element' ? { obj: x.obj, id: x.id, file: x.file } : null;
+    }
+    /** Wert von prop entlang basedOn (ohne obj selbst), zyklenfest → { value, id, file } oder null */
+    function inheritedProp(obj, prop, X) {
+      const seen = new Set([obj]);
+      let cur = { obj, file: null };
+      for (;;) {
+        cur = baseOf(cur.obj, cur.file, X);
+        if (!cur || seen.has(cur.obj)) return null;
+        seen.add(cur.obj);
+        if (prop in cur.obj) return { value: cur.obj[prop], id: cur.id, file: cur.file };
+      }
     }
 
     /** Strings in Verweislisten, die eine ganze Datei meinen ("x.json") – nur in Listen namens elements. */

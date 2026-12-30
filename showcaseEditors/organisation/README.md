@@ -51,6 +51,16 @@ Zeilen ausgeglichen (z. B. 30 Rechte bei Platz für 16 Zeilen → 15×2). Die Ka
 Höhe ihrer Rollen bzw. Akteure geordnet, die erste Karte einer Zeile steht dem Block am nächsten; das Raster steht
 senkrecht beim Schwerpunkt, innerhalb der Höhe des Blocks. Die Linien docken seitlich an.
 
+**Quellen** (`sourceRefs` aller gezeigten Elemente, auch noch unter dem alten Namen `derivations`) stehen als eigene
+Spalte **rechts neben den Org-Einheiten**, oben bündig; Schalter „Quellen“ unter Bereiche. Je `sourceElement` eine
+Karte (Name und Typ über den eingelesenen Ordner aufgelöst, sonst der Verweis mit ↗; ⚠ = Datei bzw. Element fehlt),
+auch wenn mehrere Elemente darauf zeigen („Quelle · 2×“). Die Linie Element → Quelle ist gestrichelt und trägt den
+`derivationType` (defines, explains, restricts …). Raster n×m wie bei den Regeln, Höhe die der Org-Einheiten. Die
+**Rechte** stehen in derselben Spalte darunter: So kreuzen sich die Linien der Quellen (meist zu Einheiten und Stellen
+oben) und der Rechte (zu Rollen weiter unten) nicht, und beide bleiben kurz. Klick auf eine Quelle hebt sie und alle
+verweisenden Elemente hervor (Fokus); ein gewähltes Element hebt seine Quellen mit hervor. Tooltip: Beschreibung,
+Verweis, verantwortliche Organisation der Quelle, verwendet von (mit derivationType).
+
 Linien zwischen den Bereichen (Werkzeugleiste → Linien, je ein-/ausschaltbar):
 Person → Stelle (`fillsPosts`, türkis), Stelle/Person → Rolle (`hasRoles`, orange), Person → Org-Einheit (`worksIn`, blau gestrichelt),
 Recht → Rolle (violett), Verantwortlichkeit → Akteur (grün), optional Regel → lokales Ziel-Element (grau punktiert).

@@ -59,6 +59,10 @@ Je Datei:
 11. Verben     InformationModel (Relations mit fwd/bwd): Beziehung ohne Verb (assocText) in beiden Leserichtungen
                  = FEHLER, nur ein Verb (eine Leserichtung ohne assocText) = WARNUNG. Vererbungen (ein Ende mit
                  inherits) sind ausgenommen. Siehe check_relation_verbs().
+12. exact       Numeric-Domänen: setzt eine Domäne totalDigits oder fractDigits, ohne selbst "exact" anzugeben, und
+     geerbt      erbt sie über basedOn (mehrstufig, auch aus anderen Dateien) exact = false, ist das ein FEHLER. Das
+                 Schema prüft basedOn nicht und wertet ein fehlendes exact wie true. Ein eigenes exact, das von der Basis
+                 abweicht, wird nicht gemeldet. Siehe check_inherited_exact().
 """
 import argparse, fnmatch, json, re, sys, unicodedata
 from pathlib import Path
@@ -568,6 +572,54 @@ def check_datamodel(m):
     return err
 
 
+def domain_of(doc, ref, docs):
+    """Verweis auf eine Domäne -> (Doc, Domänen-Objekt) oder (None, None)"""
+    if not isinstance(ref, str):
+        return None, None
+    m = REF_RE.match(ref)
+    if not m:
+        return None, None
+    target = docs.get(doc.path.parent / m.group("file")) if m.group("file") else doc
+    if target.error or not isinstance(target.data, dict):
+        return None, None
+    *props, eid = [unescape(x) for x in m.group("path").split("/")[1:]]
+    obj = target.coll.get("/" + "/".join(escape(x) for x in props), {}).get(eid)
+    return (target, obj) if isinstance(obj, dict) else (None, None)
+
+
+def inherited_value(doc, dom, prop, docs):
+    """Wert von prop entlang basedOn (ohne die Domäne selbst), zyklenfest -> (Wert, Doc, Domäne) oder None"""
+    seen = {id(dom)}
+    cur_doc, cur = doc, dom
+    while True:
+        cur_doc, cur = domain_of(cur_doc, cur.get("basedOn"), docs)
+        if cur is None or id(cur) in seen:
+            return None
+        seen.add(id(cur))
+        if prop in cur:
+            return cur[prop], cur_doc, cur
+
+
+def check_inherited_exact(doc, docs):
+    """Prüfung 12 -> Fehlerliste"""
+    err = []
+    doms = doc.data.get("Domains") if isinstance(doc.data, dict) else None
+    for i, dm in enumerate(doms if isinstance(doms, list) else []):
+        if not isinstance(dm, dict) or dm.get("domainType") != "Numeric" or "exact" in dm:
+            continue
+        digits = [p for p in ("totalDigits", "fractDigits") if p in dm]
+        if not digits or "basedOn" not in dm:
+            continue
+        inh = inherited_value(doc, dm, "exact", docs)
+        if inh and inh[0] is False:
+            _, bdoc, base = inh
+            where = "" if bdoc is doc else f" in {bdoc.path.name}"
+            err.append(f"Domäne {dm.get('elementId', i)}: {', '.join(digits)} gesetzt, erbt aber exact = false von "
+                       f"{base.get('elementId')}{where} (exact hier nicht angegeben; das Schema prüft basedOn nicht) – "
+                       f"{', '.join(digits)} entfernen oder exact in dieser Domäne angeben")
+    return err
+
+
 def check_relation_verbs(m):
     """Prüfung 11 -> (errors, warnings): Verben (assocText) an Beziehungen eines InformationModels"""
     err, warn = [], []
@@ -793,6 +845,8 @@ def main(argv=None):
             ve, vw = check_relation_verbs(d.data)
             r["errors"] += ve
             r["warnings"] += vw
+        # 12. totalDigits/fractDigits gegen geerbtes exact = false
+        r["errors"] += check_inherited_exact(d, docs)
     # 8. Importzyklen zwischen Dateien
     for f, text in import_cycles(scanned, docs):
         result[f]["warnings"].append(text)

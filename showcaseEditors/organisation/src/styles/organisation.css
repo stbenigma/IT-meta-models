@@ -7,6 +7,7 @@
   --oe-right: #8E6CBF;
   --oe-resp: #4E9A5B;
   --oe-target: #9E9E9E;
+  --oe-src: #2F6F9F;
 }
 
 /* Seitenleiste: sechs Reiter */
@@ -112,3 +113,15 @@
 line.d-sub-right { stroke: var(--oe-right); }
 line.d-sub-resp { stroke: var(--oe-resp); }
 .el-ref { font-size: 11px; word-break: break-all; display: block; }
+
+/* Quellen (sourceRefs): Spalte rechts neben den Org-Einheiten */
+.d-src-bar { fill: var(--oe-src); }
+.d-src .d-box { fill: #fff; stroke: var(--fyayc-ink); stroke-width: 1; cursor: pointer; }
+.d-src:hover .d-box { stroke-width: 1.6; }
+.d-src .d-box.bad { stroke: var(--fyayc-orange); }
+.d-src .d-meta.bad { fill: #b85f00; }
+.d-edge-src .d-edge-line { stroke: var(--oe-src); opacity: .7; stroke-width: 1.2; stroke-dasharray: 6 3; }
+.d-edge-label { font-family: var(--font-sans); font-size: 9.5px; font-weight: 700; fill: var(--oe-src); paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+.d-sub-src { fill: var(--oe-src); }
+line.d-sub-src { stroke: var(--oe-src); }
+.lg-src { height: 0; border-top: 2px dashed var(--oe-src); }

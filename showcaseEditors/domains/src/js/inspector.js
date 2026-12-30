@@ -120,13 +120,31 @@ DE.inspector = (function () {
   const externalPick = e => F.externalPick(e, 'basedOn', { coll: 'Domains', collLabel: 'Domänen', summary: 'Basis aus anderem Modell …', id: 'domain.basedOn',
       itemLabel: x => (x.name || x.elementId) + (x.domainType ? ' · ' + x.domainType : ''), compare: (a, b) => DE.config.collator.compare(a, b) });
 
-  /* Typspezifische Felder, aus dem Schema erzeugt */
+  /** Bedingung eines Feldes als Text, z. B. „exact = false“ */
+  const condText = c => `${c.prop} ${c.negate ? '≠' : '='} ${JSON.stringify(c.value)}`;
+
+  /* Typspezifische Felder, aus dem Schema erzeugt. Bedingte Felder (if/then/else) erscheinen nur, wenn ihre Bedingung
+     gilt; gilt sie nicht, hat die Domäne aber einen Wert, wird das Feld mit Fehlerhinweis und „entfernen“ gezeigt. */
   function typeFields(e, tinfo) {
     const o = e.obj;
     const box = h('div', { class: 'tf' });
-    for (const f of tinfo.fields) {
+    const shown = new Set();
+    const list = tinfo.fields.filter(f => T.active(f, e)).concat(tinfo.fields.filter(f => !T.active(f, e) && o[f.prop] !== undefined));
+    for (const f of list) {
+      if (shown.has(f.prop)) continue;
+      shown.add(f.prop);
       const desc = (f.schema.description || '').split('\n')[0];
       const label = f.prop + (f.required ? ' *' : '');
+      if (!T.active(f, e)) {
+        const inhOnly = o[f.cond.prop] === undefined && T.schemaActive(f, o);   // Schema erlaubt es, widerspricht aber der Basis
+        const why = inhOnly
+          ? `widerspricht der Basis (${f.cond.prop} = ${JSON.stringify(M.inherited(e, f.cond.prop).value)} geerbt von „${M.short(M.inherited(e, f.cond.prop).from)}“); das Schema erlaubt es nur, weil ${f.cond.prop} hier nicht gesetzt ist`
+          : `gilt nur bei ${condText(f.cond)}, so vom Schema nicht erlaubt`;
+        box.append(F.fld(label, h('div', { class: 'inp-row' },
+          h('span', { class: 'small prop-err', 'data-f': 'inactive-' + f.prop }, `${JSON.stringify(o[f.prop])} – ${why}`),
+          h('button', { class: 'btn btn-g btn-s', 'data-f': 'drop-' + f.prop, onclick: () => DE.app.setTypeProp(e.key, f.prop, undefined) }, 'entfernen'))));
+        continue;
+      }
       if (f.metaClash) {
         box.append(F.fld(label, h('div', { class: 'fld-hint prop-err' },
           `Schema-Konflikt: „${f.prop}“ ist in MetaProperties ein Text, in ${tinfo.def} eine Zahl – nicht gleichzeitig erfüllbar. Wird oben unter „Version“ geführt.`)));
@@ -135,9 +153,16 @@ DE.inspector = (function () {
       const inh = o[f.prop] === undefined ? M.inherited(e, f.prop) : null;
       const ph = inh ? `geerbt: ${typeof inh.value === 'string' ? inh.value : JSON.stringify(inh.value)} (von ${M.short(inh.from)})` : '';
       let ctl;
-      if (f.kind === 'enum') {
+      if (f.kind === 'boolean') {
         const def = f.schema.default;
-        ctl = h('select', { class: 'inp sel', 'data-f': f.prop, onchange: ev => M.setProp(e.key, f.prop, ev.target.value || undefined) },
+        const cur = o[f.prop];
+        ctl = h('select', { class: 'inp sel', 'data-f': f.prop, onchange: ev => DE.app.setTypeProp(e.key, f.prop, ev.target.value === '' ? undefined : ev.target.value === 'true') },
+          h('option', { value: '' }, inh ? `– ${ph} –` : def !== undefined ? `– ohne (Default ${def}) –` : '– ohne –'),
+          h('option', { value: 'true', selected: cur === true }, 'true'), h('option', { value: 'false', selected: cur === false }, 'false'));
+        if (cur !== undefined && typeof cur !== 'boolean') ctl.append(h('option', { value: '', selected: true }, '⚠ ' + JSON.stringify(cur)));
+      } else if (f.kind === 'enum') {
+        const def = f.schema.default;
+        ctl = h('select', { class: 'inp sel', 'data-f': f.prop, onchange: ev => DE.app.setTypeProp(e.key, f.prop, ev.target.value || undefined) },
           h('option', { value: '' }, inh ? `– ${ph} –` : def !== undefined ? `– ohne (Default ${def}) –` : '– ohne –'),
           f.schema.enum.map(v => h('option', { value: v, selected: o[f.prop] === v }, v)));
         if (o[f.prop] !== undefined && !f.schema.enum.includes(o[f.prop])) ctl.append(h('option', { value: o[f.prop], selected: true }, '⚠ ' + o[f.prop]));
@@ -149,13 +174,18 @@ DE.inspector = (function () {
         ctl = valuesEditor(e, inh);
       } else if (f.kind === 'json') {
         ctl = h('textarea', { class: 'inp ta', 'data-f': f.prop, rows: 1, value: o[f.prop] === undefined ? '' : JSON.stringify(o[f.prop]), placeholder: ph || 'JSON',
-          onchange: ev => { const t = ev.target.value.trim(); if (!t) M.setProp(e.key, f.prop, undefined); else try { M.setProp(e.key, f.prop, JSON.parse(t)); } catch (x) { ev.target.classList.add('is-bad'); } } });
+          onchange: ev => { const t = ev.target.value.trim(); if (!t) DE.app.setTypeProp(e.key, f.prop, undefined); else try { DE.app.setTypeProp(e.key, f.prop, JSON.parse(t)); } catch (x) { ev.target.classList.add('is-bad'); } } });
       } else {
         ctl = h('input', { class: 'inp', 'data-f': f.prop, spellcheck: 'false', value: o[f.prop] === undefined ? '' : String(o[f.prop]),
           placeholder: ph || (f.kind === 'date' ? 'JJJJ-MM-TT oder JJJJ-MM-TTThh:mm:ssZ' : (f.schema.examples || []).slice(0, 3).join(', ')),
-          onchange: ev => M.setProp(e.key, f.prop, ev.target.value.trim() || undefined) });
+          onchange: ev => DE.app.setTypeProp(e.key, f.prop, ev.target.value.trim() || undefined) });
       }
-      box.append(F.fld(label, ctl, desc));
+      // gilt nur dank geerbtem Bedingungswert, steht aber schon in der Datei: Schema lehnt ab → Bedingung eintragen anbieten
+      const cw = o[f.prop] !== undefined && f.cond && !T.schemaActive(f, o) ? T.condToWrite(e, f.prop) : null;
+      if (cw) ctl = h('div', null, ctl, h('div', { class: 'inp-row' },
+        h('span', { class: 'small prop-err', 'data-f': 'needcond-' + f.prop }, `${cw.prop} ist nur geerbt – das Schema verlangt ${cw.prop}: ${JSON.stringify(cw.value)} in dieser Domäne`),
+        h('button', { class: 'btn btn-g btn-s', 'data-f': 'setcond-' + f.prop, onclick: () => M.setProp(e.key, cw.prop, cw.value) }, `${cw.prop}: ${JSON.stringify(cw.value)} eintragen`)));
+      box.append(F.fld(label + (f.cond ? `  (bei ${condText(f.cond)})` : ''), ctl, desc));
     }
     if (!tinfo.fields.length) box.append(h('span', { class: 'small muted' }, `Der Typ ${tinfo.type} hat keine weiteren Eigenschaften.`));
     return box;
@@ -167,10 +197,10 @@ DE.inspector = (function () {
     const inp = h('input', { class: 'inp', 'data-f': f.prop, inputmode: 'decimal', value: v === undefined ? '' : String(v), placeholder: ph,
       onchange: ev => {
         const t = ev.target.value.trim().replace(',', '.');
-        if (!t) { M.setProp(e.key, f.prop, undefined); return; }
+        if (!t) { DE.app.setTypeProp(e.key, f.prop, undefined); return; }
         const n = Number(t);
         if (!isFinite(n) || (f.kind === 'integer' && !Number.isInteger(n))) { ev.target.classList.add('is-bad'); err.textContent = f.kind === 'integer' ? 'ganze Zahl erwartet' : 'Zahl erwartet'; return; }
-        M.setProp(e.key, f.prop, n);
+        DE.app.setTypeProp(e.key, f.prop, n);
       } });
     return h('div', null, inp, err);
   }
