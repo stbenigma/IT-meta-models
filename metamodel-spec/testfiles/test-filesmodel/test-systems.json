@@ -7,8 +7,13 @@
   "description": "Systemkatalog (Testversion) eines Handelsunternehmens mit Produktdaten-Management, E-Commerce und SAP-Backend. Zeigt alle Elemente des SystemLandscape-Schemas: verschachtelte Kategorien, alle systemTypes (ApplicationGroup, Application, Module, Platform, Host, Interface, Datastore), systemRelations (runsOn-Ketten bis zum physischen Host, uses, replaces), Umgebungen mit variantOf, implements mit dataRole und authoritative sowie Datenflüsse mit protocol, dataelements und transformations.",
   "version": "0.9",
   "status": "working",
-  "tags": ["test", "beispiel"],
-  "notes": ["Testdatei: Firmen- und Produktnamen sind beispielhaft."],
+  "tags": [
+    "test",
+    "beispiel"
+  ],
+  "notes": [
+    "Testdatei: Firmen- und Produktnamen sind beispielhaft."
+  ],
   "Categories": [
     {
       "elementId": "TopCat",
@@ -34,7 +39,12 @@
       "name": "interne Applikationen",
       "categoryType": "System",
       "description": "Systeme im eigenen Betrieb (Rechenzentrum oder eigene Cloud-Instanzen).",
-      "parent": "#/Categories/CATG0001"
+      "parent": "#/Categories/CATG0001",
+      "additionalProps": [
+        {
+          "color": "#d28e8e"
+        }
+      ]
     },
     {
       "elementId": "CAT-BIZ",
@@ -145,7 +155,9 @@
       "description": "foryouandyourcustomers TQMI System\nWiki Beschreibung: https://foryouandyourcustomers.atlassian.net/wiki/spaces/coordination/overview?homepageId=123109383",
       "systemType": "Application",
       "category": "#/Categories/CATG0002",
-      "tags": ["company"]
+      "tags": [
+        "company"
+      ]
     },
     {
       "elementId": "SYST0005",
@@ -167,9 +179,27 @@
       "description": "Lohnbuchhaltung (Schweiz). Übergibt die Lohnbuchungen an die Finanzbuchhaltung in SAP FI/CO.",
       "systemType": "Application",
       "category": "#/Categories/CAT-ERP",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-MSSQL"}, {"relationType": "uses", "to": "#/Systems/DS-ABACUS"}],
-      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee", "dataRole": "copy", "authoritative": false}],
-      "tags": ["BA", "ZH"]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-MSSQL"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-ABACUS"
+        }
+      ],
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Employee",
+          "dataRole": "copy",
+          "authoritative": false
+        }
+      ],
+      "tags": [
+        "BA",
+        "ZH"
+      ]
     },
     {
       "elementId": "SYST0009",
@@ -177,9 +207,20 @@
       "description": "Stundenbuchungssystem foryouandyourcustomers",
       "systemType": "Application",
       "category": "#/Categories/CAT-SAAS",
-      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee", "dataRole": "copy"}],
-      "tags": ["company"],
-      "additionalProps": [{"link": "https://foryouandyourcustomers.mite.de/"}]
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Employee",
+          "dataRole": "copy"
+        }
+      ],
+      "tags": [
+        "company"
+      ],
+      "additionalProps": [
+        {
+          "link": "https://foryouandyourcustomers.mite.de/"
+        }
+      ]
     },
     {
       "elementId": "SYST0010",
@@ -187,7 +228,13 @@
       "description": "HR-System (SaaS): Mitarbeiterstamm, Abwesenheiten, Stundensaldi.",
       "systemType": "Application",
       "category": "#/Categories/CAT-SAAS",
-      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee", "dataRole": "origin", "authoritative": true}],
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Employee",
+          "dataRole": "origin",
+          "authoritative": true
+        }
+      ],
       "tags": []
     },
     {
@@ -198,8 +245,20 @@
       "category": "#/Categories/CAT-ERP",
       "version": "2023 FPS02",
       "status": "accepted",
-      "tags": ["SAP", "kritisch"],
-      "additionalProps": [{"betreiber": "IT Basis"}, {"SLA": "24x7", "RTO-Stunden": 4, "RPO-Minuten": 15}]
+      "tags": [
+        "SAP",
+        "kritisch"
+      ],
+      "additionalProps": [
+        {
+          "betreiber": "IT Basis"
+        },
+        {
+          "SLA": "24x7",
+          "RTO-Stunden": 4,
+          "RPO-Minuten": 15
+        }
+      ]
     },
     {
       "elementId": "SYS-SAP-FI",
@@ -208,8 +267,19 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
-      "tags": ["SAP"]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-SAP-AS"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-S4"
+        }
+      ],
+      "tags": [
+        "SAP"
+      ]
     },
     {
       "elementId": "SYS-SAP-SD",
@@ -218,13 +288,36 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
-      "implements": [
-        { "data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "copy", "authoritative": true },
-        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "copy", "authoritative": false },
-        { "data": "DataModelExtended-example.json#/DataObjects/Party", "dataRole": "copy", "authoritative": false }
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-SAP-AS"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-S4"
+        }
       ],
-      "tags": ["SAP"]
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Order",
+          "dataRole": "copy",
+          "authoritative": true
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Customer",
+          "dataRole": "copy",
+          "authoritative": false
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Party",
+          "dataRole": "copy",
+          "authoritative": false
+        }
+      ],
+      "tags": [
+        "SAP"
+      ]
     },
     {
       "elementId": "SYS-SAP-SD-PRICE",
@@ -232,7 +325,12 @@
       "description": "Konditionstechnik für Listen-, Kunden- und Aktionspreise.",
       "systemType": "Module",
       "parent": "#/Systems/SYS-SAP-SD",
-      "implements": [{"data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "origin"}]
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.total",
+          "dataRole": "origin"
+        }
+      ]
     },
     {
       "elementId": "SYS-SAP-SD-ATP",
@@ -248,8 +346,20 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
-      "tags": ["SAP", "Master-Data"]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-SAP-AS"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-S4"
+        }
+      ],
+      "tags": [
+        "SAP",
+        "Master-Data"
+      ]
     },
     {
       "elementId": "SYS-SAP-EWM",
@@ -259,8 +369,19 @@
       "parent": "#/Systems/SYS-SAP",
       "category": "#/Categories/CAT-ERP",
       "status": "working",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SAP-AS"}, {"relationType": "uses", "to": "#/Systems/DS-S4"}],
-      "notes": ["Einführung geplant für Q3; bis dahin Lager in SAP MM (WM)."]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-SAP-AS"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-S4"
+        }
+      ],
+      "notes": [
+        "Einführung geplant für Q3; bis dahin Lager in SAP MM (WM)."
+      ]
     },
     {
       "elementId": "SYS-PIM",
@@ -272,20 +393,42 @@
       "version": "7.0",
       "status": "accepted",
       "systemRelations": [
-        { "relationType": "runsOn", "to": "#/Systems/PLT-JAVA" },
-        { "relationType": "uses", "to": "#/Systems/DS-PIM" },
-        { "relationType": "uses", "to": "#/Systems/SYS-IDP" },
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-JAVA"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-PIM"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/SYS-IDP"
+        },
         {
           "relationType": "replaces",
           "to": "#/Systems/SYS-PDB-OLD",
           "elementId": "REL-PIM-REPLACES-PDB",
           "description": "Ablösung der Eigenentwicklung durch das PIM.",
-          "notes": ["Altsystem erst nach Abschluss der Datenmigration abschalten."],
-          "additionalProps": [{"geplantAuf": "2027-06-30"}]
+          "notes": [
+            "Altsystem erst nach Abschluss der Datenmigration abschalten."
+          ],
+          "additionalProps": [
+            {
+              "geplantAuf": "2027-06-30"
+            }
+          ]
         }
       ],
-      "tags": ["Master-Data"],
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"}]
+      "tags": [
+        "Master-Data"
+      ],
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
+        }
+      ]
     },
     {
       "elementId": "SYS-PIM-ENRICH",
@@ -300,7 +443,12 @@
       "description": "Kanal-spezifische Exporte (Shop, GDSN, Kataloge als BMEcat).",
       "systemType": "Module",
       "parent": "#/Systems/SYS-PIM",
-      "sourceRefs": [{"derivationType": "defines", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs-Ch3"}]
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs-Ch3"
+        }
+      ]
     },
     {
       "elementId": "SYS-DAM",
@@ -309,12 +457,29 @@
       "systemType": "Application",
       "category": "#/Categories/CAT-PRODUCT",
       "systemRelations": [
-        { "relationType": "runsOn", "to": "#/Systems/PLT-WEB" },
-        { "relationType": "uses", "to": "#/Systems/DS-DAM" },
-        { "relationType": "uses", "to": "#/Systems/DS-MEDIA" },
-        { "relationType": "uses", "to": "#/Systems/SYS-IDP" }
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-WEB"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-DAM"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-MEDIA"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/SYS-IDP"
+        }
       ],
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/INT-UIX"}]
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/INT-UIX"
+        }
+      ]
     },
     {
       "elementId": "SYS-SUPPLIER",
@@ -323,9 +488,18 @@
       "systemType": "Application",
       "category": "#/Categories/CAT-PRODUCT",
       "systemRelations": [
-        { "relationType": "runsOn", "to": "#/Systems/PLT-WEB" },
-        { "relationType": "uses", "to": "#/Systems/DS-SUPPLIER" },
-        { "relationType": "uses", "to": "#/Systems/SYS-IDP" }
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-WEB"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-SUPPLIER"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/SYS-IDP"
+        }
       ]
     },
     {
@@ -334,7 +508,10 @@
       "description": "B2B/B2C-Shop als Gruppe aus Frontend, Suche und Checkout.",
       "systemType": "ApplicationGroup",
       "category": "#/Categories/CAT-SALES",
-      "tags": ["kritisch", "kundensichtbar"]
+      "tags": [
+        "kritisch",
+        "kundensichtbar"
+      ]
     },
     {
       "elementId": "SYS-SHOP-FE",
@@ -344,11 +521,32 @@
       "parent": "#/Systems/SYS-SHOP",
       "category": "#/Categories/CAT-SALES",
       "environment": "prod",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-WEB"}, {"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-WEB"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/SYS-IDP"
+        }
+      ],
       "implements": [
-        { "data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "copy", "authoritative": false },
-        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "copy", "authoritative": false },
-        { "data": "DataModelExtended-example.json#/DataAttributes/Customer.email", "dataRole": "origin", "authoritative": false }
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Order",
+          "dataRole": "copy",
+          "authoritative": false
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Customer",
+          "dataRole": "copy",
+          "authoritative": false
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Customer.email",
+          "dataRole": "origin",
+          "authoritative": false
+        }
       ]
     },
     {
@@ -357,9 +555,20 @@
       "systemType": "Module",
       "parent": "#/Systems/SYS-SHOP-FE",
       "implements": [
-        { "data": "DataModelExtended-example.json#/DataAttributes/Order.status", "dataRole": "origin", "authoritative": false },
-        { "data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "transient" },
-        { "data": "DataModelExtended-example.json#/DataAttributes/Order.shipTo", "dataRole": "origin", "authoritative": false }
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.status",
+          "dataRole": "origin",
+          "authoritative": false
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.total",
+          "dataRole": "transient"
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.shipTo",
+          "dataRole": "origin",
+          "authoritative": false
+        }
       ]
     },
     {
@@ -369,7 +578,16 @@
       "systemType": "Application",
       "parent": "#/Systems/SYS-SHOP",
       "category": "#/Categories/CAT-SALES",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SEARCH"}, {"relationType": "uses", "to": "#/Systems/DS-SEARCH"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-SEARCH"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-SEARCH"
+        }
+      ]
     },
     {
       "elementId": "SYS-CRM",
@@ -377,14 +595,37 @@
       "description": "Kundenbeziehungsmanagement (SaaS) für Aussendienst und Kundendienst.",
       "systemType": "Application",
       "category": "#/Categories/CAT-SAAS",
-      "systemRelations": [{"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
-      "implements": [
-        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "origin", "authoritative": true },
-        { "data": "DataModelExtended-example.json#/DataObjects/Party", "dataRole": "origin", "authoritative": true },
-        { "data": "Verlag-Beispiel-aus-dem-Whitepaper.json#/Entities/E7", "dataRole": "origin" }
+      "systemRelations": [
+        {
+          "relationType": "uses",
+          "to": "#/Systems/SYS-IDP"
+        }
       ],
-      "additionalProps": [{"betriebsmodell": "SaaS", "datenstandort": "EU"}],
-      "notes": ["Der Verweis auf die Entität «Kunde» im Verlag-Beispiel zeigt nur, dass implements auch auf ein Informationsmodell zeigen kann."]
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Customer",
+          "dataRole": "origin",
+          "authoritative": true
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Party",
+          "dataRole": "origin",
+          "authoritative": true
+        },
+        {
+          "data": "Verlag-Beispiel-aus-dem-Whitepaper.json#/Entities/E7",
+          "dataRole": "origin"
+        }
+      ],
+      "additionalProps": [
+        {
+          "betriebsmodell": "SaaS",
+          "datenstandort": "EU"
+        }
+      ],
+      "notes": [
+        "Der Verweis auf die Entität «Kunde» im Verlag-Beispiel zeigt nur, dass implements auch auf ein Informationsmodell zeigen kann."
+      ]
     },
     {
       "elementId": "SYS-EDI",
@@ -392,8 +633,18 @@
       "description": "Konvertiert EDIFACT/XML-Nachrichten (ORDERS, DESADV, INVOIC) von und zu Handelspartnern.",
       "systemType": "Application",
       "category": "#/Categories/CAT-INTEGRATION",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-ESB"}],
-      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "transient"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-ESB"
+        }
+      ],
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Order",
+          "dataRole": "transient"
+        }
+      ]
     },
     {
       "elementId": "PLT-ESB",
@@ -402,7 +653,12 @@
       "systemType": "Platform",
       "platformType": "application",
       "category": "#/Categories/CAT-INTEGRATION",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-INT01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-INT01"
+        }
+      ]
     },
     {
       "elementId": "SYS-DWH",
@@ -410,8 +666,23 @@
       "description": "Zentrale analytische Datenhaltung (Schichten: Staging, Core, Marts).",
       "systemType": "Application",
       "category": "#/Categories/CAT-ANALYTICS",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-DWH-DB"}, {"relationType": "uses", "to": "#/Systems/DS-DWH"}],
-      "implements": [{"data": "DataModelExtended-example.json", "dataRole": "copy", "authoritative": false}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-DWH-DB"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-DWH"
+        }
+      ],
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json",
+          "dataRole": "copy",
+          "authoritative": false
+        }
+      ]
     },
     {
       "elementId": "SYS-BI",
@@ -419,8 +690,22 @@
       "description": "Dashboards und Standardberichte für Vertrieb, Einkauf und Finanzen.",
       "systemType": "Application",
       "category": "#/Categories/CAT-ANALYTICS",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-WEB"}, {"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
-      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "transient"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-WEB"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/SYS-IDP"
+        }
+      ],
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Order",
+          "dataRole": "transient"
+        }
+      ]
     },
     {
       "elementId": "SYS-GDSN",
@@ -428,7 +713,12 @@
       "description": "Externer Datenpool zum Austausch von Artikelstammdaten mit Handelspartnern.",
       "systemType": "Application",
       "category": "#/Categories/CAT-PARTNER",
-      "sourceRefs": [{"derivationType": "defines", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"}]
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
+        }
+      ]
     },
     {
       "elementId": "SYS-ZOLL",
@@ -436,7 +726,12 @@
       "description": "Elektronische Zollanmeldung beim Bundesamt für Zoll und Grenzsicherheit.",
       "systemType": "Application",
       "category": "#/Categories/CAT-PARTNER",
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/CH-ZG"}]
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/CH-ZG"
+        }
+      ]
     },
     {
       "elementId": "SYS-PSP",
@@ -444,7 +739,12 @@
       "description": "Zahlungsabwicklung (Kreditkarte, TWINT, Rechnung).",
       "systemType": "Application",
       "category": "#/Categories/CAT-PARTNER",
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-4217"}]
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/ISO-4217"
+        }
+      ]
     },
     {
       "elementId": "PLT-HANA",
@@ -453,7 +753,12 @@
       "systemType": "Platform",
       "category": "#/Categories/CAT-PLATFORM",
       "version": "2.0 SPS07",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-HANA01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-HANA01"
+        }
+      ]
     },
     {
       "elementId": "PLT-SAP-AS",
@@ -462,7 +767,12 @@
       "systemType": "Platform",
       "platformType": "application",
       "category": "#/Categories/CAT-PLATFORM",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-SAPAPP01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-SAPAPP01"
+        }
+      ]
     },
     {
       "elementId": "PLT-PG",
@@ -471,7 +781,12 @@
       "systemType": "Platform",
       "category": "#/Categories/CAT-PLATFORM",
       "version": "16",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-DB01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-DB01"
+        }
+      ]
     },
     {
       "elementId": "PLT-MSSQL",
@@ -480,7 +795,12 @@
       "systemType": "Platform",
       "category": "#/Categories/CAT-PLATFORM",
       "version": "2022",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-DB02"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-DB02"
+        }
+      ]
     },
     {
       "elementId": "PLT-JAVA",
@@ -489,7 +809,12 @@
       "platformType": "application",
       "category": "#/Categories/CAT-PLATFORM",
       "environment": "prod",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-APP01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-APP01"
+        }
+      ]
     },
     {
       "elementId": "PLT-WEB",
@@ -499,7 +824,12 @@
       "platformType": "webapp",
       "category": "#/Categories/CAT-PLATFORM",
       "environment": "prod",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-WEB01"
+        }
+      ]
     },
     {
       "elementId": "PLT-SEARCH",
@@ -507,7 +837,12 @@
       "description": "Such-Engine. Der Index selbst ist der Datastore DS-SEARCH.",
       "systemType": "Platform",
       "category": "#/Categories/CAT-PLATFORM",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB02"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-WEB02"
+        }
+      ]
     },
     {
       "elementId": "PLT-DWH-DB",
@@ -559,7 +894,12 @@
       "operatingSystem": "SUSE Linux Enterprise Server for SAP 15 SP5",
       "IPaddress": "10.10.1.31",
       "location": "Zürich, Rechenzentrum",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-ESX01"
+        }
+      ]
     },
     {
       "elementId": "HOST-INT01",
@@ -570,7 +910,12 @@
       "operatingSystem": "Red Hat Enterprise Linux 9",
       "IPaddress": "10.10.2.11",
       "location": "Zürich, Rechenzentrum",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-ESX01"
+        }
+      ]
     },
     {
       "elementId": "HOST-DB01",
@@ -581,7 +926,12 @@
       "operatingSystem": "Ubuntu 24.04 LTS",
       "IPaddress": "10.10.3.11",
       "location": "Zürich, Rechenzentrum",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-ESX02"
+        }
+      ]
     },
     {
       "elementId": "HOST-DB02",
@@ -592,7 +942,12 @@
       "operatingSystem": "Windows Server 2022",
       "IPaddress": "10.10.3.12",
       "location": "Zürich, Rechenzentrum",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-ESX02"
+        }
+      ]
     },
     {
       "elementId": "HOST-APP01",
@@ -604,8 +959,17 @@
       "operatingSystem": "Ubuntu 24.04 LTS",
       "IPaddress": "10.10.4.11",
       "location": "Zürich, Rechenzentrum",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}],
-      "additionalProps": [{"memoryGB": 64}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-ESX02"
+        }
+      ],
+      "additionalProps": [
+        {
+          "memoryGB": 64
+        }
+      ]
     },
     {
       "elementId": "HOST-WEB01",
@@ -637,7 +1001,9 @@
       "description": "Zentrale Anmeldung (Single Sign-on, OIDC). Tauscht keine Geschäftsdaten aus, daher uses statt DataFlow.",
       "systemType": "Application",
       "category": "#/Categories/CAT-SAAS",
-      "tags": ["kritisch"]
+      "tags": [
+        "kritisch"
+      ]
     },
     {
       "elementId": "SYS-PDB-OLD",
@@ -645,7 +1011,9 @@
       "description": "Eigenentwicklung, wird durch das PIM abgelöst.",
       "systemType": "Application",
       "category": "#/Categories/CAT-PRODUCT",
-      "notes": ["Nur noch lesend in Betrieb."]
+      "notes": [
+        "Nur noch lesend in Betrieb."
+      ]
     },
     {
       "elementId": "DS-S4",
@@ -653,11 +1021,22 @@
       "description": "Gemeinsame Datenbank aller SAP-Applikationen. Welche Applikation für welche Daten führend ist, steht an den Applikationen.",
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-HANA"}],
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-HANA"
+        }
+      ],
       "implements": [
-        { "data": "DataModelExtended-example.json#/DataObjects/Order" },
-        { "data": "DataModelExtended-example.json#/DataObjects/Customer" },
-        { "data": "DataModelExtended-example.json#/DataObjects/Party" }
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Order"
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Customer"
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Party"
+        }
       ]
     },
     {
@@ -667,7 +1046,12 @@
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
       "environment": "prod",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-PG"
+        }
+      ]
     },
     {
       "elementId": "DS-DAM",
@@ -675,7 +1059,12 @@
       "description": "Metadaten und Artikelzuordnung der Medien. Läuft auf demselben DBMS wie die PIM-Datenbank.",
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-PG"
+        }
+      ]
     },
     {
       "elementId": "DS-SUPPLIER",
@@ -683,7 +1072,12 @@
       "description": "Angelieferte Artikeldaten vor der Übernahme ins PIM.",
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-PG"
+        }
+      ]
     },
     {
       "elementId": "DS-ABACUS",
@@ -691,8 +1085,17 @@
       "description": "Lohnbuchhaltung.",
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-MSSQL"}],
-      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Employee"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-MSSQL"
+        }
+      ],
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Employee"
+        }
+      ]
     },
     {
       "elementId": "DS-SEARCH",
@@ -700,7 +1103,12 @@
       "description": "Volltextindex des Produktkatalogs, jederzeit aus dem PIM neu aufbaubar.",
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-SEARCH"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-SEARCH"
+        }
+      ]
     },
     {
       "elementId": "DS-DWH",
@@ -708,8 +1116,17 @@
       "description": "Schichten Staging, Core und Marts.",
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-DWH-DB"}],
-      "implements": [{"data": "DataModelExtended-example.json"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-DWH-DB"
+        }
+      ],
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json"
+        }
+      ]
     },
     {
       "elementId": "DS-MEDIA",
@@ -717,7 +1134,12 @@
       "description": "Dateiablage der Originalbilder und Videos: ein Datastore ohne DBMS, direkt auf einem Host.",
       "systemType": "Datastore",
       "category": "#/Categories/CAT-DATA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB01"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-WEB01"
+        }
+      ]
     },
     {
       "elementId": "IF-PIM-PRODUCT",
@@ -748,7 +1170,21 @@
       "category": "#/Categories/CAT-INTEGRATION",
       "protocol": "OData",
       "URL": "https://sap.example.com/odata/orders",
-      "implements": [{"data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "transient"}]
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Order",
+          "dataRole": "origin"
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Customer",
+          "dataRole": "origin"
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.total",
+          "dataRole": "copy",
+          "authoritative": true
+        }
+      ]
     },
     {
       "elementId": "IF-SD-PRICE",
@@ -758,7 +1194,12 @@
       "parent": "#/Systems/SYS-SAP-SD-PRICE",
       "category": "#/Categories/CAT-INTEGRATION",
       "protocol": "REST",
-      "implements": [{"data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "transient"}]
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.total",
+          "dataRole": "transient"
+        }
+      ]
     },
     {
       "elementId": "IF-SD-ATP",
@@ -777,7 +1218,12 @@
       "parent": "#/Systems/SYS-PSP",
       "category": "#/Categories/CAT-INTEGRATION",
       "protocol": "REST",
-      "implements": [{"data": "DataModelExtended-example.json#/DataAttributes/Order.total", "dataRole": "transient"}]
+      "implements": [
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.total",
+          "dataRole": "transient"
+        }
+      ]
     },
     {
       "elementId": "SYS-PIM-DEV",
@@ -787,7 +1233,16 @@
       "environment": "dev",
       "variantOf": "#/Systems/SYS-PIM",
       "version": "7.1",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-JAVA-DEV"}, {"relationType": "uses", "to": "#/Systems/DS-PIM-DEV"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-JAVA-DEV"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/DS-PIM-DEV"
+        }
+      ]
     },
     {
       "elementId": "DS-PIM-DEV",
@@ -796,7 +1251,12 @@
       "systemType": "Datastore",
       "environment": "dev",
       "variantOf": "#/Systems/DS-PIM",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-PG"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-PG"
+        }
+      ]
     },
     {
       "elementId": "PLT-JAVA-DEV",
@@ -805,7 +1265,12 @@
       "systemType": "Platform",
       "environment": "dev",
       "variantOf": "#/Systems/PLT-JAVA",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-APP02"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-APP02"
+        }
+      ]
     },
     {
       "elementId": "HOST-APP02",
@@ -815,8 +1280,17 @@
       "environment": "dev",
       "variantOf": "#/Systems/HOST-APP01",
       "IPaddress": "10.10.4.12",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-ESX02"}],
-      "additionalProps": [{"memoryGB": 16}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-ESX02"
+        }
+      ],
+      "additionalProps": [
+        {
+          "memoryGB": 16
+        }
+      ]
     },
     {
       "elementId": "SYS-SHOP-FE-TEST",
@@ -825,12 +1299,37 @@
       "systemType": "Application",
       "environment": "test",
       "variantOf": "#/Systems/SYS-SHOP-FE",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/PLT-WEB-TEST"}, {"relationType": "uses", "to": "#/Systems/SYS-IDP"}],
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/PLT-WEB-TEST"
+        },
+        {
+          "relationType": "uses",
+          "to": "#/Systems/SYS-IDP"
+        }
+      ],
       "implements": [
-        { "data": "DataModelExtended-example.json#/DataObjects/Order", "dataRole": "copy", "authoritative": false },
-        { "data": "DataModelExtended-example.json#/DataObjects/Customer", "dataRole": "copy", "authoritative": false },
-        { "data": "DataModelExtended-example.json#/DataAttributes/Customer.email", "dataRole": "origin", "authoritative": false },
-        { "data": "DataModelExtended-example.json#/DataAttributes/Order.labels", "dataRole": "origin", "authoritative": false }
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Order",
+          "dataRole": "copy",
+          "authoritative": false
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataObjects/Customer",
+          "dataRole": "copy",
+          "authoritative": false
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Customer.email",
+          "dataRole": "origin",
+          "authoritative": false
+        },
+        {
+          "data": "DataModelExtended-example.json#/DataAttributes/Order.labels",
+          "dataRole": "origin",
+          "authoritative": false
+        }
       ]
     },
     {
@@ -840,7 +1339,12 @@
       "systemType": "Platform",
       "environment": "test",
       "variantOf": "#/Systems/PLT-WEB",
-      "systemRelations": [{"relationType": "runsOn", "to": "#/Systems/HOST-WEB03"}]
+      "systemRelations": [
+        {
+          "relationType": "runsOn",
+          "to": "#/Systems/HOST-WEB03"
+        }
+      ]
     },
     {
       "elementId": "HOST-WEB03",
@@ -858,16 +1362,16 @@
       "name": "geleistete Stunden",
       "from": "#/Systems/SYST0009",
       "to": "#/Systems/SYST0010",
-      "bidirectional": false,
-      "dataelements": ["DataModelExtended-example.json#/DataObjects/Employee"]
+      "dataelements": [
+        "DataModelExtended-example.json#/DataObjects/Employee"
+      ]
     },
     {
       "elementId": "RELA0003",
       "name": "Eingehende Datenflüsse",
       "description": "Gegenrichtung: Ausgehende Datenflüsse",
       "from": "#/Categories/CATG0003",
-      "to": "#/Categories/CATG0002",
-      "bidirectional": true
+      "to": "#/Categories/CATG0002"
     },
     {
       "elementId": "DF-HR-ABACUS",
@@ -875,19 +1379,28 @@
       "description": "Mitarbeiterstamm, Abwesenheiten und Stundensaldi für die Lohnabrechnung.",
       "from": "#/Systems/SYST0010",
       "to": "#/Systems/SYST0008",
-      "bidirectional": false,
       "protocol": "REST",
-      "dataelements": ["DataModelExtended-example.json#/DataObjects/Employee"],
-      "additionalProps": [{"frequenz": "monatlich"}]
+      "dataelements": [
+        "DataModelExtended-example.json#/DataObjects/Employee"
+      ],
+      "additionalProps": [
+        {
+          "frequenz": "monatlich"
+        }
+      ]
     },
     {
       "elementId": "DF-ABACUS-FI",
       "name": "Lohnbuchungen",
       "from": "#/Systems/SYST0008",
       "to": "#/Systems/SYS-SAP-FI",
-      "bidirectional": false,
       "protocol": "SFTP",
-      "additionalProps": [{"frequenz": "monatlich", "format": "CSV"}]
+      "additionalProps": [
+        {
+          "frequenz": "monatlich",
+          "format": "CSV"
+        }
+      ]
     },
     {
       "elementId": "DF-MM-PIM",
@@ -895,76 +1408,101 @@
       "description": "Artikelnummer, GTIN, Mengeneinheiten, Gewichte und Logistikdaten. SAP MM ist für diese Attribute führend.",
       "from": "#/Systems/SYS-SAP-MM",
       "to": "#/Systems/SYS-PIM",
-      "bidirectional": false,
       "protocol": "IDoc",
-      "tags": ["Master-Data"],
-      "sourceRefs": [{"derivationType": "defines", "sourceElement": "testsources.json#/Sources/GTIN-Check-Digit"}],
-      "additionalProps": [{"frequenz": "nahezu Echtzeit"}]
+      "tags": [
+        "Master-Data"
+      ],
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "testsources.json#/Sources/GTIN-Check-Digit"
+        }
+      ],
+      "additionalProps": [
+        {
+          "frequenz": "nahezu Echtzeit"
+        }
+      ]
     },
     {
       "elementId": "DF-SUPPLIER-PIM",
       "name": "Lieferanten-Artikeldaten",
       "from": "#/Systems/SYS-SUPPLIER",
       "to": "#/Systems/SYS-PIM-ENRICH",
-      "bidirectional": false,
-      "additionalProps": [{"format": "BMEcat 2005", "frequenz": "bei Upload"}]
+      "additionalProps": [
+        {
+          "format": "BMEcat 2005",
+          "frequenz": "bei Upload"
+        }
+      ]
     },
     {
       "elementId": "DF-SUPPLIER-DAM",
       "name": "Lieferanten-Medien",
       "from": "#/Systems/SYS-SUPPLIER",
-      "to": "#/Systems/SYS-DAM",
-      "bidirectional": false
+      "to": "#/Systems/SYS-DAM"
     },
     {
       "elementId": "DF-DAM-PIM",
       "name": "Medien-Verknüpfungen",
       "description": "PIM erhält Asset-IDs und Renditions; DAM erhält die Artikelzuordnung zurück.",
       "from": "#/Systems/SYS-DAM",
-      "to": "#/Systems/SYS-PIM",
-      "bidirectional": true
+      "to": "#/Systems/SYS-PIM"
     },
     {
       "elementId": "DF-PIM-SEARCH",
       "name": "Produktkatalog für Suche",
       "from": "#/Systems/IF-PIM-PRODUCT",
       "to": "#/Systems/SYS-SHOP-SEARCH",
-      "bidirectional": false,
-      "additionalProps": [{"frequenz": "alle 15 Minuten", "format": "Delta-Export JSON"}]
+      "additionalProps": [
+        {
+          "frequenz": "alle 15 Minuten",
+          "format": "Delta-Export JSON"
+        }
+      ]
     },
     {
       "elementId": "DF-PIM-SHOP",
       "name": "Produktdetails",
       "description": "Texte, Merkmale und Medien-Links für die Produktdetailseite.",
       "from": "#/Systems/IF-PIM-PRODUCT",
-      "to": "#/Systems/SYS-SHOP-FE",
-      "bidirectional": false
+      "to": "#/Systems/SYS-SHOP-FE"
     },
     {
       "elementId": "DF-PIM-GDSN",
       "name": "Artikelstammdaten GDSN",
       "from": "#/Systems/SYS-PIM-SYND",
       "to": "#/Systems/SYS-GDSN",
-      "bidirectional": false,
       "protocol": "AS2",
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"}],
-      "notes": ["Bestätigungsnachrichten (CIC) des Datenpools noch nicht modelliert."]
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
+        }
+      ],
+      "notes": [
+        "Bestätigungsnachrichten (CIC) des Datenpools noch nicht modelliert."
+      ]
     },
     {
       "elementId": "DF-PRICE-SHOP",
       "name": "Preise und Verfügbarkeit",
       "from": "#/Systems/IF-SD-PRICE",
       "to": "#/Systems/SYS-SHOP-FE",
-      "bidirectional": false,
-      "dataelements": ["DataModelExtended-example.json#/DataAttributes/Order.total"],
-      "additionalProps": [{"frequenz": "pro Anfrage"}]
+      "dataelements": [
+        "DataModelExtended-example.json#/DataAttributes/Order.total"
+      ],
+      "additionalProps": [
+        {
+          "frequenz": "pro Anfrage"
+        }
+      ]
     },
     {
       "elementId": "DF-ATP-SHOP",
       "name": "Liefertermin-Anfrage",
       "from": "#/Systems/SYS-SHOP-CHECKOUT",
-      "to": "#/Systems/IF-SD-ATP",
-      "bidirectional": true
+      "to": "#/Systems/IF-SD-ATP"
     },
     {
       "elementId": "DF-SHOP-SD",
@@ -972,25 +1510,9 @@
       "description": "Im Checkout abgeschlossene Bestellungen werden als Kundenauftrag angelegt.",
       "from": "#/Systems/SYS-SHOP-CHECKOUT",
       "to": "#/Systems/IF-SD-ORDER",
-      "bidirectional": false,
-      "transformations": [
-        {
-          "elementId": "TR-ORDER-SHIPTO",
-          "name": "Lieferadresse übernehmen",
-          "sourceElements": "DataModelExtended-example.json#/DataAttributes/Order.shipTo",
-          "targetElements": "DataModelExtended-example.json#/DataAttributes/Order.shipTo",
-          "is1to1": true
-        },
-        {
-          "elementId": "TR-ORDER-STATUS",
-          "name": "Status setzen",
-          "sourceElements": ["DataModelExtended-example.json#/DataAttributes/Order.status"],
-          "targetElements": ["DataModelExtended-example.json#/DataAttributes/Order.status"],
-          "is1to1": false,
-          "rule": "Shop-Status 'abgeschlossen' wird als OPEN angelegt, alle anderen werden nicht übertragen."
-        }
-      ],
-      "tags": ["kritisch"]
+      "tags": [
+        "kritisch"
+      ]
     },
     {
       "elementId": "DF-SD-SHOP",
@@ -998,8 +1520,12 @@
       "description": "Lieferung, Faktura und Sendungsverfolgung für das Kundenkonto.",
       "from": "#/Systems/IF-SD-ORDER",
       "to": "#/Systems/SYS-SHOP-FE",
-      "bidirectional": false,
-      "dataelements": ["DataModelExtended-example.json#/DataAttributes/Order.status"]
+      "dataelements": [
+        "DataModelExtended-example.json#/DataAttributes/Order.status",
+        "Verlag-Beispiel-aus-dem-Whitepaper.json#/Entities/E1",
+        "Verlag-Beispiel-aus-dem-Whitepaper.json#/Categories/c_8imcmss",
+        "Verlag-Beispiel-aus-dem-Whitepaper.json#/Attributes/A1"
+      ]
     },
     {
       "elementId": "DF-SHOP-PSP",
@@ -1007,9 +1533,15 @@
       "description": "Autorisierung und Rückmeldung (Callback) von Zahlungen.",
       "from": "#/Systems/SYS-SHOP-CHECKOUT",
       "to": "#/Systems/IF-PSP-PAY",
-      "bidirectional": true,
-      "dataelements": ["DataModelExtended-example.json#/DataAttributes/Order.total"],
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-4217"}]
+      "dataelements": [
+        "DataModelExtended-example.json#/DataAttributes/Order.total"
+      ],
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/ISO-4217"
+        }
+      ]
     },
     {
       "elementId": "DF-CRM-SD",
@@ -1017,59 +1549,31 @@
       "description": "Neukunden aus dem CRM werden in SAP angelegt; Debitorennummer und Kreditlimit fliessen zurück.",
       "from": "#/Systems/SYS-CRM",
       "to": "#/Systems/SYS-SAP-SD",
-      "bidirectional": true,
       "protocol": "REST",
-      "transformations": [
+      "sourceRefs": [
         {
-          "elementId": "TR-CUST-EMAIL",
-          "name": "E-Mail übernehmen",
-          "sourceElements": "DataModelExtended-example.json#/DataAttributes/Customer.email",
-          "targetElements": "DataModelExtended-example.json#/DataAttributes/Customer.email",
-          "is1to1": true
-        },
-        {
-          "elementId": "TR-CUST-ADDR",
-          "name": "Adressen zusammenführen",
-          "sourceElements": ["DataModelExtended-example.json#/DataAttributes/Customer.addresses", "DataModelExtended-example.json#/DataAttributes/Customer.location"],
-          "targetElements": "DataModelExtended-example.json#/DataAttributes/Customer.addresses",
-          "is1to1": false,
-          "rule": "Dubletten über die Koordinaten (location) erkennen und nur einmal übernehmen."
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/ISO-3166-1"
         }
-      ],
-      "bwdtransformations": [
-        {
-          "elementId": "TR-CUST-ID",
-          "name": "Debitorennummer zurückmelden",
-          "sourceElements": "DataModelExtended-example.json#/DataAttributes/Party.id",
-          "targetElements": "DataModelExtended-example.json#/DataAttributes/Party.id",
-          "is1to1": true
-        }
-      ],
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/ISO-3166-1"}]
-    },
-    {
-      "elementId": "DF-EDI-MM",
-      "name": "Einkaufsbelege EDI",
-      "description": "Bestellungen (ORDERS) an Lieferanten; Lieferavis (DESADV) und Rechnungen (INVOIC) zurück.",
-      "from": "#/Systems/SYS-SAP-MM",
-      "to": "#/Systems/SYS-EDI",
-      "bidirectional": true,
-      "protocol": "IDoc"
+      ]
     },
     {
       "elementId": "DF-SD-ZOLL",
       "name": "Zollanmeldung Export",
       "from": "#/Systems/SYS-SAP-SD",
       "to": "#/Systems/SYS-ZOLL",
-      "bidirectional": false,
-      "sourceRefs": [{"derivationType": "restricts", "sourceElement": "testsources.json#/Sources/CH-ZG"}]
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "testsources.json#/Sources/CH-ZG"
+        }
+      ]
     },
     {
       "elementId": "DF-SD-FI",
       "name": "Debitorenbuchungen",
       "from": "#/Systems/SYS-SAP-SD",
-      "to": "#/Systems/SYS-SAP-FI",
-      "bidirectional": false
+      "to": "#/Systems/SYS-SAP-FI"
     },
     {
       "elementId": "DF-BIZ-DWH",
@@ -1077,7 +1581,6 @@
       "description": "Nächtliche Extraktion aus allen Geschäftsapplikationen (Datenfluss auf Kategorie-Ebene).",
       "from": "#/Categories/CAT-BIZ",
       "to": "#/Systems/SYS-DWH",
-      "bidirectional": false,
       "protocol": "JDBC",
       "dataelements": [
         "DataModelExtended-example.json#/DataObjects/Order",
@@ -1085,16 +1588,22 @@
         "DataModelExtended-example.json#/DataObjects/Party",
         "DataModelExtended-example.json#/DataObjects/Employee"
       ],
-      "additionalProps": [{"frequenz": "täglich 02:00", "verfahren": "ELT"}]
+      "additionalProps": [
+        {
+          "frequenz": "täglich 02:00",
+          "verfahren": "ELT"
+        }
+      ]
     },
     {
       "elementId": "DF-DWH-BI",
       "name": "Kennzahlen",
       "from": "#/Systems/SYS-DWH",
       "to": "#/Systems/SYS-BI",
-      "bidirectional": false,
       "protocol": "JDBC",
-      "dataelements": ["DataModelExtended-example.json#/DataObjects/Order"]
+      "dataelements": [
+        "DataModelExtended-example.json#/DataObjects/Order"
+      ]
     }
   ],
   "Diagrams": [
@@ -1106,22 +1615,1203 @@
       "scope": "selection",
       "nodeTypeDefault": "rounded rectangle",
       "nodes": [
-        { "elementRef": "#/Systems/SYS-PIM", "position": {"x": 40, "y": 120}, "nodeType": "rounded rectangle", "size": {"w": 180, "h": 60} },
-        { "elementRef": "#/Systems/IF-PIM-PRODUCT", "position": {"x": 300, "y": 120}, "nodeType": "hexagon", "size": {"w": 180, "h": 60} },
-        { "elementRef": "#/Systems/SYS-SHOP-FE", "position": {"x": 560, "y": 40}, "nodeType": "rounded rectangle", "size": {"w": 180, "h": 60} },
-        { "elementRef": "#/Systems/SYS-SHOP-SEARCH", "position": {"x": 560, "y": 200}, "nodeType": "rounded rectangle", "size": {"w": 180, "h": 60} },
-        { "elementRef": "#/Systems/DS-PIM", "position": {"x": 40, "y": 280}, "nodeType": "cylinder", "size": {"w": 180, "h": 60} }
+        {
+          "elementRef": "#/Systems/SYS-PIM",
+          "position": {
+            "x": 40,
+            "y": 120
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/IF-PIM-PRODUCT",
+          "position": {
+            "x": 300,
+            "y": 120
+          },
+          "nodeType": "hexagon",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SHOP-FE",
+          "position": {
+            "x": 560,
+            "y": 40
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SHOP-SEARCH",
+          "position": {
+            "x": 560,
+            "y": 200
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-PIM",
+          "position": {
+            "x": 40,
+            "y": 280
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        }
       ],
       "edges": [
         {
           "elementRef": "#/DataFlows/DF-PIM-SHOP",
-          "startPoint": { "anchor": {"side": "E", "pos": 50}, "lineEndType": "none", "lineType": "solid" },
-          "endPoint": { "anchor": {"side": "W", "pos": 50}, "lineEndType": "filled triangle arrow" }
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 50
+            },
+            "lineEndType": "none",
+            "lineType": "solid"
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 50
+            },
+            "lineEndType": "filled triangle arrow"
+          }
         },
         {
           "elementRef": "#/DataFlows/DF-PIM-SEARCH",
-          "startPoint": { "anchor": {"side": "E", "pos": 50}, "lineEndType": "none", "lineType": "solid" },
-          "endPoint": { "anchor": {"side": "W", "pos": 50}, "lineEndType": "filled triangle arrow" }
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 50
+            },
+            "lineEndType": "none",
+            "lineType": "solid"
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 50
+            },
+            "lineEndType": "filled triangle arrow"
+          }
+        }
+      ]
+    },
+    {
+      "elementId": "DIA-2",
+      "name": "Gesamtlandschaft",
+      "diagramType": "System landscape model",
+      "scope": "all",
+      "nodes": [
+        {
+          "elementRef": "#/Categories/TopCat",
+          "position": {
+            "x": 40,
+            "y": 40
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 2093,
+            "h": 1576
+          }
+        },
+        {
+          "elementRef": "#/Categories/CATG0001",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 2065,
+            "h": 842
+          }
+        },
+        {
+          "elementRef": "#/Categories/CATG0003",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 1294,
+            "h": 796
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-BIZ",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 1034,
+            "h": 750
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-ERP",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 506,
+            "h": 620
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SAP",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 478,
+            "h": 506
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SAP-SD",
+          "position": {
+            "x": 18,
+            "y": 54
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 238,
+            "h": 434
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SAP-SD-ATP",
+          "position": {
+            "x": 14,
+            "y": 36
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 210,
+            "h": 110
+          }
+        },
+        {
+          "elementRef": "#/Systems/IF-SD-ATP",
+          "position": {
+            "x": 14,
+            "y": 36
+          },
+          "nodeType": "hexagon",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SAP-SD-PRICE",
+          "position": {
+            "x": 14,
+            "y": 170
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 208,
+            "h": 110
+          }
+        },
+        {
+          "elementRef": "#/Systems/IF-SD-PRICE",
+          "position": {
+            "x": 14,
+            "y": 36
+          },
+          "nodeType": "hexagon",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/IF-SD-ORDER",
+          "position": {
+            "x": 13,
+            "y": 360
+          },
+          "nodeType": "hexagon",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SAP-EWM",
+          "position": {
+            "x": 280,
+            "y": 54
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SAP-FI",
+          "position": {
+            "x": 280,
+            "y": 138
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SAP-MM",
+          "position": {
+            "x": 280,
+            "y": 222
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYST0008",
+          "position": {
+            "x": 14,
+            "y": 546
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-PRODUCT",
+          "position": {
+            "x": 544,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 468,
+            "h": 388
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-PIM",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 236,
+            "h": 342
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-PIM-SYND",
+          "position": {
+            "x": 14,
+            "y": 50
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 208,
+            "h": 194
+          }
+        },
+        {
+          "elementRef": "#/Systems/IF-PIM-BMECAT",
+          "position": {
+            "x": 14,
+            "y": 36
+          },
+          "nodeType": "hexagon",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/IF-PIM-PRODUCT",
+          "position": {
+            "x": 14,
+            "y": 120
+          },
+          "nodeType": "hexagon",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-PIM-ENRICH",
+          "position": {
+            "x": 14,
+            "y": 268
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SUPPLIER",
+          "position": {
+            "x": 274,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-DAM",
+          "position": {
+            "x": 274,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-PIM-DEV",
+          "position": {
+            "x": 274,
+            "y": 200
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-PDB-OLD",
+          "position": {
+            "x": 274,
+            "y": 284
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-SALES",
+          "position": {
+            "x": 544,
+            "y": 444
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 476,
+            "h": 248
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SHOP",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 448,
+            "h": 202
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SHOP-FE",
+          "position": {
+            "x": 18,
+            "y": 40
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 208,
+            "h": 124
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SHOP-CHECKOUT",
+          "position": {
+            "x": 14,
+            "y": 50
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SHOP-SEARCH",
+          "position": {
+            "x": 250,
+            "y": 40
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-SHOP-FE-TEST",
+          "position": {
+            "x": 250,
+            "y": 124
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-HR",
+          "position": {
+            "x": 14,
+            "y": 676
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-ANALYTICS",
+          "position": {
+            "x": 1072,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 208,
+            "h": 190
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-BI",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-DWH",
+          "position": {
+            "x": 14,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYST0001",
+          "position": {
+            "x": 1072,
+            "y": 246
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-INTEGRATION",
+          "position": {
+            "x": 1072,
+            "y": 330
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 208,
+            "h": 190
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-EDI",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-ESB",
+          "position": {
+            "x": 14,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CATG0002",
+          "position": {
+            "x": 1332,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 719,
+            "h": 534
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYST0007",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 208,
+            "h": 194
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYST0006",
+          "position": {
+            "x": 14,
+            "y": 36
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYST0005",
+          "position": {
+            "x": 14,
+            "y": 120
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-PARTNER",
+          "position": {
+            "x": 246,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 459,
+            "h": 190
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-PSP",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 227,
+            "h": 110
+          }
+        },
+        {
+          "elementRef": "#/Systems/IF-PSP-PAY",
+          "position": {
+            "x": 14,
+            "y": 36
+          },
+          "nodeType": "hexagon",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-GDSN",
+          "position": {
+            "x": 265,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-ZOLL",
+          "position": {
+            "x": 265,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-SAAS",
+          "position": {
+            "x": 246,
+            "y": 246
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 412,
+            "h": 274
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-CRM",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYS-IDP",
+          "position": {
+            "x": 218,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYST0009",
+          "position": {
+            "x": 14,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/SYST0010",
+          "position": {
+            "x": 218,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-DWH-DB",
+          "position": {
+            "x": 14,
+            "y": 200
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-INFRA",
+          "position": {
+            "x": 14,
+            "y": 898
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 1284,
+            "h": 664
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-DATA",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 616,
+            "h": 274
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-ABACUS",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-DAM",
+          "position": {
+            "x": 218,
+            "y": 32
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-DWH",
+          "position": {
+            "x": 422,
+            "y": 32
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-SUPPLIER",
+          "position": {
+            "x": 14,
+            "y": 116
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-MEDIA",
+          "position": {
+            "x": 218,
+            "y": 116
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-PIM",
+          "position": {
+            "x": 422,
+            "y": 116
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-PIM-DEV",
+          "position": {
+            "x": 14,
+            "y": 200
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-SEARCH",
+          "position": {
+            "x": 218,
+            "y": 200
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/DS-S4",
+          "position": {
+            "x": 422,
+            "y": 200
+          },
+          "nodeType": "cylinder",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-PLATFORM",
+          "position": {
+            "x": 654,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 616,
+            "h": 274
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-JAVA",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-JAVA-DEV",
+          "position": {
+            "x": 218,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-MSSQL",
+          "position": {
+            "x": 422,
+            "y": 32
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-SEARCH",
+          "position": {
+            "x": 14,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-PG",
+          "position": {
+            "x": 218,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-SAP-AS",
+          "position": {
+            "x": 422,
+            "y": 116
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-HANA",
+          "position": {
+            "x": 14,
+            "y": 200
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-WEB-TEST",
+          "position": {
+            "x": 218,
+            "y": 200
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/PLT-WEB",
+          "position": {
+            "x": 422,
+            "y": 200
+          },
+          "nodeType": "rectangle",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-HOST",
+          "position": {
+            "x": 14,
+            "y": 330
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 895,
+            "h": 320
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-DC",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 616,
+            "h": 274
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-APP01",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-APP02",
+          "position": {
+            "x": 218,
+            "y": 32
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-DB01",
+          "position": {
+            "x": 422,
+            "y": 32
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-DB02",
+          "position": {
+            "x": 14,
+            "y": 116
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-ESX01",
+          "position": {
+            "x": 218,
+            "y": 116
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-ESX02",
+          "position": {
+            "x": 422,
+            "y": 116
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-HANA01",
+          "position": {
+            "x": 14,
+            "y": 200
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-INT01",
+          "position": {
+            "x": 218,
+            "y": 200
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-SAPAPP01",
+          "position": {
+            "x": 422,
+            "y": 200
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Categories/CAT-CLOUD",
+          "position": {
+            "x": 654,
+            "y": 32
+          },
+          "nodeType": "rounded rectangle",
+          "size": {
+            "w": 227,
+            "h": 274
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-WEB01",
+          "position": {
+            "x": 14,
+            "y": 32
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-WEB02",
+          "position": {
+            "x": 14,
+            "y": 116
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
+        },
+        {
+          "elementRef": "#/Systems/HOST-WEB03",
+          "position": {
+            "x": 14,
+            "y": 200
+          },
+          "nodeType": "cube",
+          "size": {
+            "w": 180,
+            "h": 60
+          }
         }
       ]
     }

@@ -374,6 +374,10 @@
         {
           "derivationType": "defines",
           "sourceElement": ""
+        },
+        {
+          "derivationType": "defines",
+          "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
         }
       ]
     },
@@ -692,6 +696,7 @@
       "name": "Float",
       "category": "#/Categories/DOMCAT-01",
       "domainType": "Numeric",
+      "exact": false,
       "floatPrecision": "Double"
     },
     {

@@ -71,6 +71,7 @@
       "elementId": "D-MEAS",
       "name": "Weight kg",
       "domainType": "Numeric",
+      "exact": false,
       "floatPrecision": "Double",
       "minValue": 0,
       "unit": "kg"
