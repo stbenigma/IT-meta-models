@@ -1,0 +1,88 @@
+# Prüft JSON-Modelldateien mit metamodel-spec/validation/validate_semantics.py
+# (Schema + semantische Regeln: elementId, Verweise, Zirkel, Hierarchie-Zyklen, DataModel-Regeln).
+#
+# push / pull_request: geprüft werden die geänderten *.json-Dateien (Schemadateien werden vom Skript
+#   übersprungen). Wurden Schemas oder das Prüfskript geändert, werden zusätzlich alle Testdateien geprüft.
+# workflow_dispatch (Actions > "Validate JSON models" > Run workflow): frei wählbarer Pfad, rekursiv.
+name: Validate JSON models
+
+on:
+  push:
+    paths:
+      - "**.json"
+      - "metamodel-spec/validation/**"
+      - ".github/workflows/validate-json.yml"
+  pull_request:
+    paths:
+      - "**.json"
+      - "metamodel-spec/validation/**"
+      - ".github/workflows/validate-json.yml"
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "Datei oder Verzeichnis (rekursiv geprüft)"
+        default: "metamodel-spec/testfiles"
+        required: true
+      strict:
+        description: "Warnungen als Fehler werten"
+        type: boolean
+        default: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install jsonschema
+        run: pip install "jsonschema>=4.18"
+
+      - name: Dateien bestimmen
+        id: files
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          SHA: ${{ github.sha }}
+          INPUT_PATH: ${{ inputs.path }}
+        run: |
+          set -euo pipefail
+          : > targets.txt
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "$INPUT_PATH" > targets.txt
+          else
+            if [ "$EVENT" = "pull_request" ]; then base="$PR_BASE"; else base="$BEFORE"; fi
+            if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+               || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              base="$(git rev-list --max-parents=0 HEAD | tail -1)"
+            fi
+            changed="$(git diff --name-only --diff-filter=ACMR "$base" "$SHA")"
+            echo "$changed" | grep -E '\.json$' | grep -v '^metamodel-spec/json-schemas/' >> targets.txt || true
+            if echo "$changed" | grep -qE '^(metamodel-spec/json-schemas/|metamodel-spec/validation/)'; then
+              echo "metamodel-spec/testfiles" >> targets.txt
+            fi
+          fi
+          sort -u -o targets.txt targets.txt
+          echo "Zu prüfen:"; cat targets.txt
+          if [ -s targets.txt ]; then echo "any=true" >> "$GITHUB_OUTPUT"; else echo "any=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: validate_semantics.py
+        if: steps.files.outputs.any == 'true'
+        env:
+          STRICT: ${{ inputs.strict && '--strict' || '' }}
+        run: |
+          set -o pipefail
+          mapfile -t targets < targets.txt
+          python metamodel-spec/validation/validate_semantics.py -r -q $STRICT "${targets[@]}" | tee report.txt
+          {
+            echo '### validate_semantics.py'
+            echo '```'
+            cat report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

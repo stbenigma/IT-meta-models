@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "Diagram-schema.json",
+  "title": "Diagrams of any model",
+  "description": "Drawing data for an information model (InformationModel-schema.json). Lives next to Entities/Attributes/Relations as the top-level property \"Diagrams\". Each diagram references model elements by JSON pointer (\"#/Entities/E1\", optionally prefixed with a file name: \"verlag.json#/Entities/E1\"); it never repeats their content. Coordinates are canvas pixels, origin top-left, y downwards.",
+  "type": "object",
+  "patternProperties": {
+    "^\\$": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {
+      "properties": {
+        "diagramType": {
+          "description": "type of diagram, used for layout options",
+          "type": "string",
+          "enum": [
+            "Information model",
+            "System landscape model",
+            "Use case model"
+          ]
+        },
+        "scope": {
+          "description": "all: every entity of the model (new ones appear automatically). selection: only the entities in nodes; relationships to entities outside are not shown.",
+          "type": "string",
+          "enum": [
+            "all",
+            "selection"
+          ]
+        },
+        "view": {
+          "$ref": "#/$defs/View"
+        },
+        "nodeTypeDefault": {
+          "description": "default value for all node without a nodeType property",
+          "$ref": "#/$defs/NodeType"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          }
+        },
+        "additionalProps": {
+          "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
+          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        }
+      },
+      "required": [
+        "scope",
+        "nodes"
+      ]
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "Point": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "Size": {
+      "type": "object",
+      "properties": {
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    },
+    "View": {
+      "description": "What entity boxes show; box siz-s in this diagram were computed for it.",
+      "type": "object",
+      "properties": {
+        "attributes": {
+          "enum": [
+            "none",
+            "descriptive",
+            "mandatory",
+            "all"
+          ]
+        },
+        "examples": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NodeType": {
+          "description": "kind of node element to be drawn",
+          "type": "string",
+          "enum": [
+            "rectangle",
+            "rounded rectangle",
+            "square",
+            "circle",
+            "ellipse",
+            "oval",
+            "diamond",
+            "rhombus",
+            "parallelogram",
+            "trapezoid",
+            "hexagon",
+            "pentagon",
+            "triangle",
+            "cylinder",
+            "cloud",
+            "document",
+            "arrow",
+            "chevron",
+            "stadium",
+            "note",
+            "cube",
+            "star",
+            "cross"
+          ],
+          "examples": [
+            "rectangle",
+            "note",
+            "ellipse"
+          ]},
+    "Node": {
+      "description": "How one entity is drawn.",
+      "type": "object",
+      "properties": {
+        "elementRef": {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        "position": {
+          "description": "Top-left point of the box as drawn (absolute for top level boxes, relative to position of Supertype type for nested elements.",
+          "$ref": "#/$defs/Point"
+        },
+        "nodeType": {
+          "$ref": "#/$defs/NodeType"
+        },
+        "size": {
+          "description": "(automatically calcualated, rectangular enveloping Box width as drawn in this diagram's view.",
+          "$ref": "#/$defs/Size"
+        },
+        "setSize": {
+          "description": "Size set by the user; the box is never smaller than its content.",
+          "$ref": "#/$defs/Size"
+        },
+        "collapsed": {
+          "description": "Supertype drawn closed after opening, its subtypes hidden.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "elementRef"
+      ],
+      "additionalProperties": false
+    },
+    "Anchor": {
+      "description": "Docking point on the box border: side (N, E, S, W) and position along it in percent (left→right, top→bottom). auto = chosen by the editor, not by the user.",
+      "type": "object",
+      "properties": {
+        "side": {
+          "enum": [
+            "N",
+            "E",
+            "S",
+            "W"
+          ]
+        },
+        "pos": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "auto": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "side",
+        "pos"
+      ],
+      "additionalProperties": false
+    },
+    "LineType": {
+      "description": "",
+      "type": "string",
+      "enum": [
+        "solid",
+        "dashed",
+        "dotted"
+      ]
+    },
+    "LineEndType": {
+      "type": "string",
+      "enum": [
+        "none",
+        "round cap",
+        "square cap",
+        "filled triangle arrow",
+        "hollow triangle arrow",
+        "line arrow",
+        "tealth arrow",
+        "half arrow",
+        "reverse arrow",
+        "double arrow",
+        "chevron",
+        "filled diamond",
+        "hollow diamond",
+        "filled circle",
+        "hollow circle,",
+        "hollow square",
+        "filled square",
+        "bar",
+        "slash tick",
+        "architectural tick",
+        "crow's foot",
+        "crow's foot with bar",
+        "crow's foot with circle",
+        "hook",
+        "half-circle",
+        "lollipop",
+        "ball"
+      ]
+    },
+    "AttachPoint": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "description": "anchor at starting node",
+          "$ref": "#/$defs/Anchor"
+        },
+        "labelPos": {
+          "$ref": "#/$defs/Point",
+          "description": "Position of the fwd verb at starting or ending line part."
+        },
+        "lineEndType": {
+          "description": "form of line end at the attachPoint",
+          "$ref": "#/$defs/LineEndType"
+        },
+        "lineType": {
+          "description": "Line type from starting (fwd) or ending (bwd) end",
+          "$ref": "#/$defs/LineType"
+        }
+      },
+      "required": [
+        "anchor",
+        "lineEndType"
+      ]
+    },
+    "Edge": {
+      "description": "How one relationship is drawn. fwd/bwd correspond to the relationship's fwd/bwd ends.",
+      "type": "object",
+      "properties": {
+        "elementRef": {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        "startPoint": {
+          "$ref": "#/$defs/AttachPoint"
+        },
+        "endPoint": {
+          "description": "Attach point at target element. No lineType (it is taken from fwd or if there are route points from the last routepoint",
+          "$ref": "#/$defs/AttachPoint"
+        },
+        "route": {
+          "description": "bending points from start to end ",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "point": {
+                "description": "absolut position of bending point on diagram",
+                "$ref": "#/$defs/Point"
+              },
+              "lineType": {
+                "description": "lineType from bending point towards next bending point or endPoint",
+                "$ref": "#/$defs/LineType"
+              }
+            },
+            "required": [
+              "point",
+              "lineType"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "startPoint",
+        "endPoint",
+        "elementRef"
+      ],
+      "unevaluatedItems": false,
+      "additionalProperties": false
+    }
+  }
+}
