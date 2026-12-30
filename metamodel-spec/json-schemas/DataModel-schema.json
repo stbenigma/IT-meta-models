@@ -384,9 +384,6 @@
         }
       ],
       "properties": {
-        "name": {
-          "$ref": "GeneralStructures-schema.json#/$defs/TechnicalName"
-        },
         "parent": {
           "description": "the dataobject this attribute belongs to, or the Group domain whose part it is",
           "$ref": "#/$defs/GroupOrObjectRef"

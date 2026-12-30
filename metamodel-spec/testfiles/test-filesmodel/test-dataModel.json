@@ -1,4 +1,4 @@
-{
+{ "$id": "test-dataModel.json",
   "$schema": "../../json-schemas/DataModel-schema.json",
   "name": "Bestellwesen",
   "elementId": "DM-Bestellwesen",

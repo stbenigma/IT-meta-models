@@ -1,0 +1,399 @@
+{
+  "$id": "AstronomieObjekte-DataModel.json",
+  "$schema": "../../json-schemas/DataModel-schema.json",
+  "name": "Astronomie Objekte",
+  "elementId": "DM-AstronomieObjekte",
+  "description": "Physisches Datenmodell aus 'Astronomie Objekte SQLServer.sql'.",
+  "modelType": "DataModel",
+  "targetSystemType": "SQL Server",
+  "Categories": [
+    {
+      "elementId": "C-OBJ",
+      "name": "Objetdokumentation",
+      "categoryType": "DataObject"
+    },
+    {
+      "elementId": "C-RAUM",
+      "name": "Raum Aktivitäten",
+      "categoryType": "DataObject"
+    }
+  ],
+  "Domains": [
+    {
+      "elementId": "D-SMALLINT",
+      "name": "Smallint",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "minValue": -32768,
+      "maxValue": 32767
+    },
+    {
+      "elementId": "D-VARCHAR",
+      "name": "Varchar",
+      "domainType": "Text",
+      "description": "VARCHAR ohne Längenangabe (SQL Server: Länge 1)."
+    },
+    {
+      "elementId": "D-DEC-13-3",
+      "name": "Decimal 13,3",
+      "domainType": "Numeric",
+      "totalDigits": 13,
+      "fractDigits": 3
+    },
+    {
+      "elementId": "D-DEC-7-3",
+      "name": "Decimal 7,3",
+      "domainType": "Numeric",
+      "totalDigits": 7,
+      "fractDigits": 3
+    },
+    {
+      "elementId": "D-FLOAT53",
+      "name": "Float 53",
+      "domainType": "Numeric",
+      "exact": false,
+      "floatPrecision": "Double"
+    },
+    {
+      "elementId": "D-DATE",
+      "name": "Date",
+      "domainType": "Datetime",
+      "granularity": "DAY"
+    },
+    {
+      "elementId": "D-MISSIONSTYP",
+      "name": "Missionstyp",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "circumnavigation",
+          "sortOrder": 1
+        },
+        {
+          "value": "flyby",
+          "sortOrder": 2
+        },
+        {
+          "value": "landing",
+          "sortOrder": 3
+        }
+      ]
+    },
+    {
+      "elementId": "D-MISSIONSSTATUS",
+      "name": "Missionsstatus",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "awaited",
+          "sortOrder": 1
+        },
+        {
+          "value": "cancelled",
+          "sortOrder": 2
+        },
+        {
+          "value": "done",
+          "sortOrder": 3
+        },
+        {
+          "value": "ongoing",
+          "sortOrder": 4
+        }
+      ]
+    }
+  ],
+  "DataObjects": [
+    {
+      "elementId": "Missionen",
+      "name": "Missionen",
+      "category": "#/Categories/C-OBJ",
+      "technicalName": "Missionen",
+      "additionalProps": [
+        {
+          "sqlSchema": "Objetdokumentation",
+          "sqlTable": "Missionen"
+        }
+      ],
+      "keys": [
+        {
+          "name": "uq_Missionen_Name",
+          "keyAttributes": "#/DataAttributes/Missionen.Name"
+        }
+      ],
+      "notes": [
+        "Annahme: Das SQL-Skript definiert keinen Schlüssel. Ergänzt, weil das Metamodell je DataObject mindestens einen Schlüssel verlangt."
+      ],
+      "constraints": [
+        {
+          "name": "Check_Typ",
+          "constraintType": "Check",
+          "expression": "\"Typ\" IN ('circumnavigation','flyby','landing')"
+        }
+      ]
+    },
+    {
+      "elementId": "Mond_Datenblatt",
+      "name": "Mond Datenblatt",
+      "technicalName": "moondDatasheet",
+      "category": "#/Categories/C-OBJ",
+      "additionalProps": [
+        {
+          "sqlSchema": "Objetdokumentation",
+          "sqlTable": "Mond Datenblatt"
+        }
+      ],
+      "keys": [
+        {
+          "name": "uq_Mond_Datenblatt_Name",
+          "keyAttributes": "#/DataAttributes/Mond_Datenblatt.Name"
+        }
+      ],
+      "notes": [
+        "Annahme: Das SQL-Skript definiert keinen Schlüssel. Ergänzt, weil das Metamodell je DataObject mindestens einen Schlüssel verlangt."
+      ]
+    },
+    {
+      "elementId": "Planet",
+      "name": "Planet",
+      "category": "#/Categories/C-OBJ",
+      "technicalName": "Planet",
+      "additionalProps": [
+        {
+          "sqlSchema": "Objetdokumentation",
+          "sqlTable": "Planet"
+        }
+      ],
+      "keys": [
+        {
+          "name": "uq_Planet_Name",
+          "keyAttributes": "#/DataAttributes/Planet.Name"
+        }
+      ],
+      "notes": [
+        "Annahme: Das SQL-Skript definiert keinen Schlüssel. Ergänzt, weil das Metamodell je DataObject mindestens einen Schlüssel verlangt."
+      ]
+    },
+    {
+      "elementId": "Missionsdoku",
+      "name": "Missionsdoku",
+      "category": "#/Categories/C-RAUM",
+      "technicalName": "Missionsdoku",
+      "additionalProps": [
+        {
+          "sqlSchema": "Raum Aktivitäten",
+          "sqlTable": "Missionsdoku"
+        }
+      ],
+      "keys": [
+        {
+          "name": "uq_Missionsdoku_Name",
+          "keyAttributes": "#/DataAttributes/Missionsdoku.Name"
+        }
+      ],
+      "notes": [
+        "Annahme: Das SQL-Skript definiert keinen Schlüssel. Ergänzt, weil das Metamodell je DataObject mindestens einen Schlüssel verlangt."
+      ],
+      "constraints": [
+        {
+          "name": "Check_Status",
+          "constraintType": "Check",
+          "expression": "\"Status\" IN ('awaited','cancelled','done','ongoing')"
+        }
+      ]
+    },
+    {
+      "elementId": "Missionsziel",
+      "name": "Missionsziel",
+      "category": "#/Categories/C-RAUM",
+      "technicalName": "Missionsziel",
+      "additionalProps": [
+        {
+          "sqlSchema": "Raum Aktivitäten",
+          "sqlTable": "Missionsziel"
+        }
+      ],
+      "keys": [
+        {
+          "name": "uq_Missionsziel_Name",
+          "keyAttributes": "#/DataAttributes/Missionsziel.Name"
+        }
+      ],
+      "notes": [
+        "Annahme: Das SQL-Skript definiert keinen Schlüssel. Ergänzt, weil das Metamodell je DataObject mindestens einen Schlüssel verlangt."
+      ]
+    }
+  ],
+  "DataAttributes": [
+    {
+      "elementId": "Missionen.Jahr",
+      "name": "Jahr",
+      "technicalName": "Jahr",
+      "parent": "#/DataObjects/Missionen",
+      "domain": "#/Domains/D-SMALLINT",
+      "dataType": "SMALLINT",
+      "mandatory": false,
+      "displaySeq": 1
+    },
+    {
+      "elementId": "Missionen.Name",
+      "name": "Name",
+      "technicalName": "Name",
+      "parent": "#/DataObjects/Missionen",
+      "domain": "#/Domains/D-VARCHAR",
+      "dataType": "VARCHAR",
+      "mandatory": false,
+      "displaySeq": 2
+    },
+    {
+      "elementId": "Missionen.Typ",
+      "name": "Typ",
+      "technicalName": "Typ",
+      "parent": "#/DataObjects/Missionen",
+      "domain": "#/Domains/D-MISSIONSTYP",
+      "dataType": "VARCHAR",
+      "mandatory": false,
+      "displaySeq": 3
+    },
+    {
+      "elementId": "Mond_Datenblatt.Entfernung",
+      "name": "Entfernung",
+      "technicalName": "Entfernung",
+      "parent": "#/DataObjects/Mond_Datenblatt",
+      "domain": "#/Domains/D-DEC-13-3",
+      "dataType": "DECIMAL(13,3)",
+      "mandatory": false,
+      "displaySeq": 1
+    },
+    {
+      "elementId": "Mond_Datenblatt.Name",
+      "name": "Name",
+      "technicalName": "Name",
+      "parent": "#/DataObjects/Mond_Datenblatt",
+      "domain": "#/Domains/D-VARCHAR",
+      "dataType": "VARCHAR",
+      "mandatory": false,
+      "displaySeq": 2
+    },
+    {
+      "elementId": "Mond_Datenblatt.Umlaufdauer",
+      "name": "Umlaufdauer",
+      "technicalName": "Umlaufdauer",
+      "parent": "#/DataObjects/Mond_Datenblatt",
+      "domain": "#/Domains/D-FLOAT53",
+      "dataType": "FLOAT(53)",
+      "mandatory": false,
+      "displaySeq": 3
+    },
+    {
+      "elementId": "Planet.Name",
+      "name": "Planet-Name",
+      "technicalName": "planetName",
+      "parent": "#/DataObjects/Mond_Datenblatt",
+      "domain": "#/Domains/D-VARCHAR",
+      "dataType": "VARCHAR",
+      "mandatory": false,
+      "displaySeq": 10
+    },
+    {
+      "elementId": "Planet.Reihenfolge",
+      "name": "Planet Reihenfolge",
+      "technicalName": "planetSequence",
+      "parent": "#/DataObjects/Mond_Datenblatt",
+      "domain": "#/Domains/D-SMALLINT",
+      "dataType": "SMALLINT",
+      "mandatory": false,
+      "displaySeq": 11
+    },
+    {
+      "elementId": "Planet.Rotationsdauer",
+      "name": "Planet Rotationsdauer",
+      "technicalName": "planetRotationduration",
+      "parent": "#/DataObjects/Mond_Datenblatt",
+      "domain": "#/Domains/D-DEC-7-3",
+      "dataType": "DECIMAL(7,3)",
+      "mandatory": false,
+      "displaySeq": 12
+    },
+    {
+      "elementId": "Planet.Sonnenabstand",
+      "name": "Planet Sonnenabstand",
+      "technicalName": "planetSundistance",
+      "parent": "#/DataObjects/Mond_Datenblatt",
+      "domain": "#/Domains/D-FLOAT53",
+      "dataType": "FLOAT(53)",
+      "mandatory": false,
+      "displaySeq": 13
+    },
+    {
+      "elementId": "Missionsdoku.Name",
+      "name": "Name",
+      "technicalName": "Name",
+      "parent": "#/DataObjects/Missionsdoku",
+      "domain": "#/Domains/D-VARCHAR",
+      "dataType": "VARCHAR",
+      "mandatory": true,
+      "displaySeq": 1
+    },
+    {
+      "elementId": "Missionsdoku.Start",
+      "name": "Start",
+      "technicalName": "Start",
+      "parent": "#/DataObjects/Missionsdoku",
+      "domain": "#/Domains/D-DATE",
+      "dataType": "DATE",
+      "mandatory": false,
+      "displaySeq": 2
+    },
+    {
+      "elementId": "Missionsdoku.Status",
+      "name": "Status",
+      "technicalName": "Status",
+      "parent": "#/DataObjects/Missionsdoku",
+      "domain": "#/Domains/D-MISSIONSSTATUS",
+      "dataType": "VARCHAR",
+      "mandatory": true,
+      "displaySeq": 3
+    },
+    {
+      "elementId": "Missionsdoku.Unternehmen",
+      "name": "Unternehmen",
+      "technicalName": "Unternehmen",
+      "parent": "#/DataObjects/Missionsdoku",
+      "domain": "#/Domains/D-VARCHAR",
+      "dataType": "VARCHAR",
+      "mandatory": false,
+      "displaySeq": 4
+    },
+    {
+      "elementId": "Missionsziel.Jahr",
+      "name": "Jahr",
+      "technicalName": "Jahr",
+      "parent": "#/DataObjects/Missionsziel",
+      "domain": "#/Domains/D-SMALLINT",
+      "dataType": "SMALLINT",
+      "mandatory": false,
+      "displaySeq": 1
+    },
+    {
+      "elementId": "Missionsziel.Name",
+      "name": "Name",
+      "technicalName": "Name",
+      "parent": "#/DataObjects/Missionsziel",
+      "domain": "#/Domains/D-VARCHAR",
+      "dataType": "VARCHAR",
+      "mandatory": true,
+      "displaySeq": 2
+    },
+    {
+      "elementId": "Missionsziel.Zieltyp",
+      "name": "Zieltyp",
+      "technicalName": "Zieltyp",
+      "parent": "#/DataObjects/Missionsziel",
+      "domain": "#/Domains/D-VARCHAR",
+      "dataType": "VARCHAR",
+      "mandatory": true,
+      "displaySeq": 3
+    }
+  ]
+}
