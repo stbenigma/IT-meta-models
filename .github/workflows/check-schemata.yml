@@ -1,4 +1,5 @@
 name: Check JSON Schemata
+uses: actions/checkout@v6
 
 on:
   pull_request:
