@@ -8,11 +8,11 @@ name: Validate JSON models
 uses: actions/checkout@v6
 
 on:
-  push:
-    paths:
-      - "**.json"
-      - "metamodel-spec/validation/**"
-      - ".github/workflows/validate-json.yml"
+#  push:
+#    paths:
+#      - "**.json"
+#      - "metamodel-spec/validation/**"
+#      - ".github/workflows/validate-json.yml"
   pull_request:
     paths:
       - "**.json"
