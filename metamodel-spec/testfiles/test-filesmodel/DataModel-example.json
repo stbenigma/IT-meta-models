@@ -1,0 +1,416 @@
+{
+  "$schema": "../../json-schemas/DataModel-schema.json",
+  "name": "Bestellwesen",
+  "elementId": "DM-Bestellwesen",
+  "description": "Beispiel für die erweiterten Konzepte",
+  "version": "1.0",
+  "modelType": "DataModel",
+  "targetSystemType": "PostgreSQL",
+  "Categories": [
+    {
+      "elementId": "C1",
+      "name": "sales",
+      "categoryType": "DataObject"
+    },
+    {
+      "elementId": "C1-DOM",
+      "name": "sales",
+      "categoryType": "Domain"
+    }
+  ],
+  "Domains": [
+    {
+      "elementId": "D-ID",
+      "name": "Id",
+      "domainType": "Numeric",
+      "fractDigits": 0
+    },
+    {
+      "elementId": "D-TXT",
+      "name": "Text100",
+      "domainType": "Text",
+      "maxLength": 100
+    },
+    {
+      "elementId": "D-STATUS",
+      "name": "OrderStatus",
+      "domainType": "LOV",
+      "category": "#/Categories/C1-DOM",
+      "values": [
+        {
+          "value": "OPEN",
+          "displayValue": "offen",
+          "sortOrder": 1
+        },
+        {
+          "value": "DONE",
+          "displayValue": "erledigt",
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "elementId": "D-ADDR",
+      "name": "Address",
+      "domainType": "Group",
+      "key": "#/DataAttributes/D-ADDR.type"
+    },
+    {
+      "elementId": "D-COORD",
+      "name": "Coordinate",
+      "domainType": "Group"
+    },
+    {
+      "elementId": "D-NUM",
+      "name": "Decimal",
+      "domainType": "Numeric",
+      "totalDigits": 9,
+      "fractDigits": 6
+    },
+    {
+      "elementId": "D-MEAS",
+      "name": "Weight kg",
+      "domainType": "Numeric",
+      "exact": false,
+      "floatPrecision": "Double",
+      "minValue": 0,
+      "unit": "kg"
+    },
+    {
+      "elementId": "D-TS",
+      "name": "Instant",
+      "domainType": "Datetime",
+      "granularity": "MILLISECOND",
+      "timezone": "UTC"
+    },
+    {
+      "elementId": "D-DUR",
+      "name": "Duration minutes",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "maxValue": 43200,
+      "unit": {
+        "symbol": "min",
+        "description": "Minute",
+        "siUnit": "s"
+      }
+    },
+    {
+      "elementId": "D-UUID",
+      "name": "Uuid",
+      "domainType": "Text",
+      "syntaxRule": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "version": "7"
+    },
+    {
+      "elementId": "D-JSON",
+      "name": "OrderPayload",
+      "domainType": "Document",
+      "format": "JSON",
+      "schemaType": "JSON Schema",
+      "schemaRef": "schemas/order-payload.json"
+    },
+    {
+      "elementId": "D-EMAIL",
+      "name": "Email",
+      "domainType": "Text",
+      "maxLength": 60,
+      "syntaxRule": "^[^@\\s]+@[^@\\s]+$"
+    },
+    {
+      "elementId": "D-POSID",
+      "name": "PositiveId",
+      "domainType": "Numeric",
+      "minValue": 1
+    },
+    {
+      "elementId": "D-STATUS-FINAL",
+      "name": "FinalOrderStatus",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "DONE",
+          "displayValue": "erledigt",
+          "sortOrder": 1
+        }
+      ]
+    }
+  ],
+  "DataObjects": [
+    {
+      "elementId": "Party",
+      "name": "Party",
+      "category": "#/Categories/C1",
+      "keys": [
+        {
+          "name": "uq_party_id",
+          "keyAttributes": "#/DataAttributes/Party.id"
+        }
+      ],
+      "dataRelations": []
+    },
+    {
+      "elementId": "Customer",
+      "name": "Customer",
+      "dataRelations": [
+        {
+          "name": "is a",
+          "isA": true,
+          "refDataObject": "#/DataObjects/Party",
+          "inheritance": {
+            "disjoint": true,
+            "complete": true
+          }
+        }
+      ],
+      "keys": [
+        {
+          "name": "uq_customer_location",
+          "keyAttributes": "#/DataAttributes/Customer.location"
+        }
+      ]
+    },
+    {
+      "elementId": "Order",
+      "name": "Order",
+      "keys": [
+        {
+          "name": "uq_order_id",
+          "keyAttributes": "#/DataAttributes/Order.id"
+        },
+        {
+          "name": "uq_order_no",
+          "keyAttributes": [
+            "#/DataAttributes/Order.customerId",
+            "#/DataAttributes/Order.orderNo"
+          ]
+        },
+        {
+          "name": "uq_order_ext",
+          "keyAttributes": "#/DataAttributes/Order.externalId"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "ck_total",
+          "expression": "total >= 0"
+        }
+      ],
+      "dataRelations": [
+        {
+          "name": "placed by",
+          "inverseName": "places",
+          "roleName": "customer",
+          "refDataObject": "#/DataObjects/Party",
+          "relationType": "Association",
+          "cardinality": {
+            "source": {
+              "min": 0,
+              "max": "*"
+            },
+            "target": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          "fkAttributes": [
+            {
+              "fkAttribute": "customerId",
+              "refAttribute": "id"
+            }
+          ],
+          "onDelete": "Restrict",
+          "onUpdate": "Cascade",
+          "refKey": "uq_party_id"
+        }
+      ]
+    },
+    {
+      "elementId": "Employee",
+      "name": "Employee",
+      "keys": [
+        {
+          "name": "uq_employee_id",
+          "keyAttributes": "#/DataAttributes/Employee.id"
+        }
+      ]
+    }
+  ],
+  "DataAttributes": [
+    {
+      "elementId": "Order.id",
+      "name": "id",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-ID",
+      "mandatory": true,
+      "generated": {
+        "kind": "Identity"
+      }
+    },
+    {
+      "elementId": "Order.status",
+      "name": "status",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-STATUS",
+      "mandatory": true,
+      "defaultValue": "OPEN"
+    },
+    {
+      "elementId": "Order.total",
+      "name": "total",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-ID",
+      "generated": {
+        "kind": "Computed",
+        "expression": "sum(lines.amount)",
+        "stored": false
+      }
+    },
+    {
+      "elementId": "Order.shipTo",
+      "name": "shipTo",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-ADDR",
+      "multiValue": false
+    },
+    {
+      "elementId": "D-ADDR.street",
+      "name": "street",
+      "parent": "#/Domains/D-ADDR",
+      "domain": "#/Domains/D-TXT"
+    },
+    {
+      "elementId": "D-ADDR.type",
+      "name": "type",
+      "parent": "#/Domains/D-ADDR",
+      "domain": "#/Domains/D-TXT"
+    },
+    {
+      "elementId": "Customer.addresses",
+      "name": "addresses",
+      "parent": "#/DataObjects/Customer",
+      "domain": "#/Domains/D-ADDR",
+      "multiValue": true
+    },
+    {
+      "elementId": "Customer.location",
+      "name": "location",
+      "parent": "#/DataObjects/Customer",
+      "domain": "#/Domains/D-COORD"
+    },
+    {
+      "elementId": "D-COORD.x",
+      "name": "x",
+      "parent": "#/Domains/D-COORD",
+      "domain": "#/Domains/D-NUM",
+      "mandatory": true
+    },
+    {
+      "elementId": "D-COORD.y",
+      "name": "y",
+      "parent": "#/Domains/D-COORD",
+      "domain": "#/Domains/D-NUM",
+      "mandatory": true
+    },
+    {
+      "elementId": "Party.id",
+      "name": "id",
+      "parent": "#/DataObjects/Party",
+      "domain": "#/Domains/D-ID",
+      "mandatory": true
+    },
+    {
+      "elementId": "Order.customerId",
+      "name": "customerId",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-POSID",
+      "mandatory": true
+    },
+    {
+      "elementId": "Order.orderNo",
+      "name": "orderNo",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-TXT",
+      "mandatory": true
+    },
+    {
+      "elementId": "Order.weight",
+      "name": "weight",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-MEAS"
+    },
+    {
+      "elementId": "Order.createdAt",
+      "name": "createdAt",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-TS",
+      "mandatory": true
+    },
+    {
+      "elementId": "Order.processingTime",
+      "name": "processingTime",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-DUR"
+    },
+    {
+      "elementId": "Order.externalId",
+      "name": "externalId",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-UUID",
+      "mandatory": true
+    },
+    {
+      "elementId": "Order.payload",
+      "name": "payload",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-JSON"
+    },
+    {
+      "elementId": "Employee.id",
+      "name": "id",
+      "parent": "#/DataObjects/Employee",
+      "domain": "#/Domains/D-ID",
+      "mandatory": true,
+      "generated": {
+        "kind": "Identity"
+      }
+    },
+    {
+      "elementId": "Order.handledBy",
+      "name": "handledBy",
+      "parent": "#/DataObjects/Order",
+      "refDataObject": "#/DataObjects/Employee",
+      "description": "Objekt-Verweis, gleichwertig zu FK + Relation"
+    },
+    {
+      "elementId": "Order.watchers",
+      "name": "watchers",
+      "parent": "#/DataObjects/Order",
+      "refDataObject": "#/DataObjects/Employee",
+      "multiValue": true,
+      "description": "Liste von Objekt-Verweisen (n:m)"
+    },
+    {
+      "elementId": "Customer.email",
+      "name": "email",
+      "parent": "#/DataObjects/Customer",
+      "domain": "#/Domains/D-EMAIL"
+    },
+    {
+      "elementId": "Order.labels",
+      "name": "labels",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-TXT",
+      "multiValue": true,
+      "collectionType": "Set"
+    },
+    {
+      "elementId": "Order.steps",
+      "name": "steps",
+      "parent": "#/DataObjects/Order",
+      "domain": "#/Domains/D-TXT",
+      "multiValue": true,
+      "collectionType": "List"
+    }
+  ]
+}

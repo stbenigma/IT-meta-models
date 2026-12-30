@@ -1,0 +1,80 @@
+{
+  "$id": "Mappings-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "0.9",
+  "$defs": {
+    "Transformation": {
+      "description": "A transformation describes how data values from a source are transformed into data values in the target.\n\nThe target is always an entity or object and all target elements must be members / children of thie target element",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/WeekMetaProperties"
+        },
+        {
+          "properties": {
+            "elementId": {
+              "minLength": 1
+            }
+          },
+          "required": [
+            "elementId"
+          ]
+        },
+        {
+          "properties": {
+            "targetObject": {
+              "description": "target dataobject of the transformation. All taregetElements must be in this targetobject",
+              "allOf": [
+                {
+                  "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                },
+                {
+                  "pattern": ".*#/(DataObjects|Entities)/.*$"
+                }
+              ]
+            },
+            "targetElements": {
+              "description": "List of dataelements (!All in the targetObject filled by this transformation",
+              "$ref": "#/$defs/IdOrList"
+            },
+            "sourceElements": {
+              "description": "List of elements providing input to the transformation ",
+              "$ref": "#/$defs/IdOrList"
+            },
+            "is1to1": {
+              "description": "1:1 transformations do not require a rule. And can only be true for 1 sourceelement transformed into 1 targetelement",
+              "type": "boolean",
+              "default": false
+            },
+            "rule": {
+              "description": "formula, algorithm transformating source values into target values, mandatory for 'not is1to1'",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sourceElements",
+            "targetElements"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "IdOrList": {
+      "description": "a single reference or a list of references",
+      "oneOf": [
+        {
+          "description": "id of any element",
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "description": "a list of id's ",
+          "type": "array",
+          "items": {
+            "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          },
+          "minItems": 1
+        }
+      ]
+    }
+  }
+}

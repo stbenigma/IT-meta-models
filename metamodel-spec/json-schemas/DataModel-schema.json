@@ -1,0 +1,535 @@
+{
+  "$id": "DataModel-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data model",
+  "description": "DataObjects sind eigenständig gespeicherte Objekte mit Schlüssel(n) und Verbindungen zu anderen DataObjects. Werte mit Struktur ohne eigene Identität sind Group-Domains (Teilattribute verweisen mit parent auf die Domain). Ein Attribut hat als Wertebereich eine Domain oder ein DataObject (Objekt-Verweis, gleichwertig zu Fremdschlüssel-Attribut + Relation). Weitere Neuerungen: Schlüsselpflicht ohne Primary Key, Kardinalität/Rollen/referentielle Aktionen an Relationen, Vererbungsdetails, Defaults, generierte Attribute, Indizes, Check-Constraints, Zielsystem. Nicht mehr abwärtskompatibel zu 0.9: DataObjects ohne keys sind ungültig. Regeln über mehrere Elemente kann JSON Schema nicht prüfen; dafür gibt es validate_datamodel_semantics.py.",
+  "license": {
+    "name": "Apache 2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+  },
+  "version": "1.0",
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {  "type": "object",
+      "properties": {
+        "modelType": {
+          "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
+          "const": "DataModel"
+        },
+        "targetSystemType": {
+          "description": "Intended implementation technology; gives dataType, indexes, keys etc. their meaning. Free text, recommended values are listed in examples.",
+          "type": "string",
+          "examples": [
+            "PostgreSQL",
+            "SQLite",
+            "MySQL",
+            "MongoDB",
+            "JSON",
+            "Parquet",
+            "Neo4j",
+            "technology-neutral"
+          ]
+        },
+        "Categories": {
+          "description": "List of groups, grouping dataobjects, domains or other groups",
+          "type": "array",
+          "items": {
+            "$ref": "Category-schema.json"
+          }
+        },
+        "Domains": {
+          "description": "List of domains for this datamodel",
+          "type": "array",
+          "items": {
+            "$ref": "Domain-schema.json"
+          }
+        },
+        "DataObjects": {
+          "description": "List of dataobjects in this model",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataObject"
+          }
+        },
+        "DataAttributes": {
+          "description": "List of data attributes in this data model",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataAttribute"
+          }
+        },
+        "Transformations": {
+          "description": "List of transformations targeting dataobjects in this model",
+          "type": "array",
+          "items": {
+            "$ref": "Mappings-schema.json#/$defs/Transformation"
+          }
+        }
+      },
+        "required": [
+          "DataObjects",
+          "modelType"
+        ]
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "DataObjectRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/DataObjects/.*$"
+        }
+      ]
+    },
+    "DataObject": {
+      "description": "Independently stored object (table, collection, class, node, ...) with its own identity: it has attributes, at least one key (unless it inherits it via isA) and relations from/to other dataobjects.",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        }
+      ],
+      "type": "object",
+      "properties": {
+        "category": {
+          "description": "elementId of the category, categorizing this dataobject",
+          "$ref": "Category-schema.json#/$defs/CategoryRef"
+        },
+        "shortDescr": {
+          "description": "short description, e.g. as tooltip",
+          "type": "string"
+        },
+        "technicalName": {
+          "description": "object name as to be used in the implementation environment",
+          "$ref": "GeneralStructures-schema.json#/$defs/TechnicalName"
+        },
+        "shortName": {
+          "description": "Abbreviation of the object name, e.g. as prefix for columns or relations",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "dataRelations": {
+          "description": "List of relations (fk's, references, inheritance) starting at this dataObject",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataRelation"
+          }
+        },
+        "keys": {
+          "description": "List of keys. Every key is a candidate key (unique combination of values); there is no preferred/primary key. Required (min. 1) unless the object is a subtype (has an isA relation) inheriting the keys of its supertype.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Key"
+          }
+        },
+        "constraints": {
+          "description": "Further integrity rules of the object (e.g. check constraints across attributes)",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Constraint"
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "DataAttributeRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/DataAttributes/.*$"
+        }
+      ]
+    },
+    "AttributeOrList": {
+      "description": "Attribute reference(s): one name or a list of names (composite)",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DataAttributeRef"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataAttributeRef"
+          },
+          "minItems": 1
+        }
+      ]
+    },
+    "Key": {
+      "description": "Group of dataAttributes having a unique combination of values (candidate key). All keys of an object are equivalent. In a Group domain the key is unique within one list of groups of one owner.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "name of the key, to identify the failing rule e.g. in exceptions",
+          "type": "string"
+        },
+        "keyAttributes": {
+          "description": "one or list of attribute(1) which in combiation must be unique. Attributes must be in the databoject of the key or in a isA-parent (all way up) of it",
+          "$ref": "#/$defs/AttributeOrList"
+        }
+      },
+      "required": [
+        "keyAttributes"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Constraint": {
+      "description": "integrity rule of an object",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "constraintType": {
+          "type": "string",
+          "enum": [
+            "Check",
+            "Other"
+          ],
+          "default": "Check"
+        },
+        "expression": {
+          "description": "rule in the language of the targetSystem (e.g. SQL boolean expression)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expression"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Multiplicity": {
+      "description": "min..max number of objects; max '*' means unbounded",
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "const": "*"
+            }
+          ]
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ReferentialAction": {
+      "type": "string",
+      "enum": [
+        "NoAction",
+        "Restrict",
+        "Cascade",
+        "SetNull",
+        "SetDefault"
+      ]
+    },
+    "DataRelation": {
+      "description": "relation from one table(-row) / object(-instance) to another: foreign key, reference, embedding or inheritance",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "name describing the relationship (as a verb) to the other object",
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isA": {
+          "description": "The relationship designates a role / inheritance: the object inherits all dataAttributes of the referenced object (supertype). More than one isA relation = multiple inheritance.",
+          "type": "boolean"
+        },
+        "inheritance": {
+          "description": "Details of the generalization, only with isA = true. disjoint: an instance of the supertype can be at most one of the subtypes; complete: every instance of the supertype is one of the subtypes (the supertype is 'abstract': no instances of its own).",
+          "type": "object",
+          "properties": {
+            "disjoint": {
+              "type": "boolean"
+            },
+            "complete": {
+              "type": "boolean"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "relationType": {
+          "description": "Association (default), Aggregation (part can live alone) or Composition (part dies with the whole)",
+          "type": "string",
+          "enum": [
+            "Association",
+            "Aggregation",
+            "Composition"
+          ],
+          "default": "Association"
+        },
+        "cardinality": {
+          "description": "target: how many referenced objects belong to one referencing object; source: how many referencing objects belong to one referenced object. target.min = 0 means optional reference.",
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/Multiplicity"
+            },
+            "target": {
+              "$ref": "#/$defs/Multiplicity"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "roleName": {
+          "description": "role of the referenced object seen from this object",
+          "type": "string"
+        },
+        "inverseName": {
+          "description": "name of the relation read in the opposite direction",
+          "type": "string"
+        },
+        "onDelete": {
+          "$ref": "#/$defs/ReferentialAction"
+        },
+        "onUpdate": {
+          "$ref": "#/$defs/ReferentialAction"
+        },
+        "fkAttributes": {
+          "description": "pairs of foreign key attribute and referenced attribute",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ForeignKeyPair"
+          }
+        },
+        "refDataObject": {
+          "description": "the object at the other end of the relation",
+          "$ref": "#/$defs/DataObjectRef"
+        },
+        "tags": {
+          "$ref": "GeneralStructures-schema.json#/$defs/Tags"
+        },
+        "notes": {
+          "$ref": "GeneralStructures-schema.json#/$defs/Notes"
+        },
+        "additionalProps": {
+          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        },
+        "refKey": {
+          "description": "name of the key of the referenced object this relation points to (the fkAttributes then match the keyAttributes of that key in order). Alternative to naming refAttribute per pair; must match a Key.name of the referenced object (not checkable by JSON Schema).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "refDataObject"
+      ],
+      "if": {
+        "properties": {
+          "isA": {
+            "const": true
+          }
+        },
+        "required": [
+          "isA"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "inheritance"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "ForeignKeyPair": {
+      "type": "object",
+      "properties": {
+        "fkAttribute": {
+          "description": "foreign key attribute in the referencing dataobject",
+          "type": "string"
+        },
+        "refAttribute": {
+          "description": "referenced attribute in the referenced dataobject, defaults to fkAttribute name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fkAttribute"
+      ],
+      "unevaluatedProperties": false
+    },
+    "DataAttribute": {
+      "description": "property, column, field of an object. Bearer of a value (or list of values of the same type)",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        }
+      ],
+      "properties": {
+        "name": {
+          "$ref": "GeneralStructures-schema.json#/$defs/TechnicalName"
+        },
+        "parent": {
+          "description": "the dataobject this attribute belongs to, or the Group domain whose part it is",
+          "$ref": "#/$defs/GroupOrObjectRef"
+        },
+        "mandatory": {
+          "description": "true: value required (NOT NULL)",
+          "type": "boolean"
+        },
+        "multiValue": {
+          "description": "false: 1 value, true: several values (see collectionType)",
+          "type": "boolean"
+        },
+        "domain": {
+          "description": "Domain restricting the values (value range). Alternative: refDataObject.",
+          "$ref": "Domain-schema.json#/$defs/DomainRef"
+        },
+        "dataType": {
+          "description": "specific datatype in the targetSystem. Default: derived from the domain.",
+          "type": "string"
+        },
+        "defaultValue": {
+          "description": "value used when none is given",
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "generated": {
+          "description": "value is generated or computed by the system",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "Identity: auto-increment; Sequence: from a sequence; Uuid; Timestamp: set on insert/update; Computed: derived from expression",
+              "type": "string",
+              "enum": [
+                "Identity",
+                "Sequence",
+                "Uuid",
+                "Timestamp",
+                "Computed"
+              ]
+            },
+            "expression": {
+              "description": "calculation rule or sequence name, in the language of the targetSystem",
+              "type": "string"
+            },
+            "stored": {
+              "description": "Computed only: true = persisted, false = virtual, calculated on read",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "unevaluatedProperties": false
+        },
+        "technicalName": {
+          "description": "Name in the target data definition language, defaults to name; unique within the dataObject",
+          "$ref": "GeneralStructures-schema.json#/$defs/TechnicalName"
+        },
+        "displaySeq": {
+          "description": "sequence number to sort attributes for display in a dataobject",
+          "type": "integer"
+        },
+        "shortName": {
+          "description": "unique short name to be used for short references in text",
+          "type": "string",
+          "pattern": "^[a-zA-Z_$][a-zA-Z0-9_$]{0,14}$"
+        },
+        "toolTip": {
+          "description": "short text explaining the meaning for the user in the user interface",
+          "type": "string"
+        },
+        "refDataObject": {
+          "description": "Value range is a DataObject: the attribute holds a reference to an object (OO style, like an object-id). Equivalent to a foreign key attribute plus a DataRelation named like the attribute: multiValue=false -> to-one, multiValue=true -> list of references; mandatory -> reference required. For lifecycle (composition), cardinality or referential actions declare an explicit DataRelation instead. Do not declare the same reference both ways.",
+          "$ref": "#/$defs/DataObjectRef"
+        },
+        "refKey": {
+          "description": "only with refDataObject: name of the key of the referenced object the reference points to; required if that object has more than one key",
+          "type": "string"
+        },
+        "collectionType": {
+          "description": "only with multiValue=true: Set (default): no duplicates, order irrelevant; List: order is significant, duplicates allowed. A Map is a list/set of Group values (key part + value part).",
+          "type": "string",
+          "enum": [
+            "Set",
+            "List"
+          ],
+          "default": "Set"
+        }
+      },
+      "required": [
+        "parent"
+      ],
+      "unevaluatedProperties": false,
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "domain",
+              "refDataObject"
+            ]
+          },
+          {
+            "required": [
+              "refKey"
+            ],
+            "not": {
+              "required": [
+                "refDataObject"
+              ]
+            }
+          }
+        ]
+      },
+      "if": {
+        "properties": {
+          "multiValue": {
+            "const": true
+          }
+        },
+        "required": [
+          "multiValue"
+        ]
+      },
+      "else": {
+        "properties": {
+          "collectionType": false
+        }
+      }
+    },
+    "GroupOrObjectRef": {
+      "description": "a dataobject, or a Group domain",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/(DataObjects|Domains)/.*$"
+        }
+      ]
+    }
+  }
+}
