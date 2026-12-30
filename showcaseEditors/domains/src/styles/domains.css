@@ -1,0 +1,51 @@
+/* domains.css – Diagramm und Formulare des Domains-Editors (Grundlagen: common/styles). */
+:root {
+  --de-based: #5f5e5b;
+}
+
+/* Seitenleiste */
+.side-note { padding: 0 14px 10px; }
+.ent-item .tbar { width: 4px; height: 16px; flex: none; }
+.issue.foreign { cursor: default; }
+
+/* Kategorien */
+.d-cat-box { fill: #fff; stroke: var(--fyayc-ink); stroke-width: 1; }
+.d-cat-box.odd { fill: #f7f7f6; }
+.d-cat-bar { fill: var(--fyayc-border); }
+.d-cat:hover > .d-cat-box { stroke-width: 1.8; }
+.d-cat.sel > .d-cat-box { stroke: var(--fyayc-teal) !important; stroke-width: 3; }
+.d-cat-name { font-family: var(--font-sans); font-size: 13.5px; font-weight: 800; fill: var(--fyayc-ink); }
+
+/* Domänen */
+.d-dom-box { fill: #fff; stroke: var(--fyayc-ink); stroke-width: 1; }
+.d-dom:hover .d-dom-box { stroke-width: 1.6; }
+.d-dom.sel .d-dom-box { stroke: var(--fyayc-teal); stroke-width: 2.5; }
+.d-flag { font-family: var(--font-sans); font-size: 12px; font-weight: 800; }
+.d-flag.ext { fill: #3f5f8f; }
+.d-flag.bad { fill: #b85f00; }
+
+/* Kanten basedOn */
+.d-edge-based .d-edge-line { stroke: var(--de-based); opacity: .8; stroke-width: 1.4; }
+.d-ah-gen { fill: #fff; stroke: var(--de-based); stroke-width: 1.4; stroke-linejoin: round; }
+.ln-based::before { border-color: var(--de-based) !important; }
+
+/* Tooltip */
+.tip-inh { color: var(--fyayc-fg-muted); font-style: italic; }
+
+/* Inspector */
+.kind-dom { background: var(--fyayc-teal-tint); border-color: var(--fyayc-teal); }
+.kind-cat { border-color: var(--fyayc-ink); }
+.tf .fld { margin-bottom: 10px; }
+.lov-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr) 46px 28px; gap: 4px; padding: 3px 0; border-bottom: 1px solid var(--fyayc-surface-2); align-items: center; }
+.lov-row .inp { padding: 5px 6px; font-size: 12.5px; }
+.lov-head { font-size: 11px; font-weight: 700; border-bottom: 1px solid var(--fyayc-border); }
+.unit-obj { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid var(--fyayc-surface-2); padding-left: 8px; }
+.unit-obj .btn { align-self: flex-start; }
+.color-inp { width: 44px; height: 30px; border: 1px solid var(--fyayc-border); padding: 2px; background: #fff; cursor: pointer; }
+.inp-row .btn { flex: none; }
+
+/* Legende */
+.lg-types { display: flex; flex-wrap: wrap; gap: 4px 10px; padding-left: 52px; font-size: 11.5px; }
+.lg-type { display: inline-flex; align-items: center; gap: 4px; }
+.lg-type i { width: 4px; height: 12px; display: inline-block; }
+.lg-flag { font-weight: 800; color: #3f5f8f; font-size: 12px; text-align: center; }
