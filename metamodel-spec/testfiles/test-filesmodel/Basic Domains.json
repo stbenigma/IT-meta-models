@@ -1,0 +1,196 @@
+{
+  "$id": "Basic Domains.json",
+  "$schema": "../../json-schemas/InformationModel-schema.json",
+  "description": "Basic domains as a template for the domains in your environment",
+  "name": "Basic Domains",
+  "elementId": "Basic Domains",
+  "modelType": "InformationModel",
+  "Categories": [
+    {
+      "elementId": "DOMCAT-01",
+      "name": "Base domains",
+      "categoryType": "Domain",
+      "description": "Basic unspecified  domains",
+      "additionalProps": [
+        {
+          "color": "#3ccd68"
+        }
+      ]
+    },
+    {
+      "elementId": "DOMCAT-02",
+      "name": "Often used domains",
+      "categoryType": "Domain",
+      "parent": "#/Categories/DOMCAT-01",
+      "description": "Basic often used domains",
+      "additionalProps": [
+        {
+          "color": "#3ccd68"
+        }
+      ]
+    },
+    {
+      "elementId": "CAT-3",
+      "name": "Physical domains",
+      "categoryType": "Domain",
+      "parent": "#/Categories/DOMCAT-01",
+      "additionalProps": [
+        {
+          "color": "#94e2f5"
+        }
+      ]
+    }
+  ],
+  "Entities": [],
+  "Domains": [
+    {
+      "elementId": "DOMA-01-1",
+      "name": "Integer",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-03",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "examples": [
+        0,
+        -1,
+        1399861123
+      ]
+    },
+    {
+      "elementId": "DOMA-01-2",
+      "name": "PositiveInteger",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-01-1",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "minValue": 0,
+      "examples": [
+        0,
+        100
+      ]
+    },
+    {
+      "elementId": "DOMA-02",
+      "name": "Text",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Text"
+    },
+    {
+      "elementId": "DOMA-03",
+      "name": "Number",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Numeric"
+    },
+    {
+      "elementId": "DOMA-04",
+      "name": "Boolean",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Boolean"
+    },
+    {
+      "elementId": "DOMA-05",
+      "name": "Date",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Datetime",
+      "granularity": "DAY"
+    },
+    {
+      "elementId": "DOMA-06",
+      "name": "DateTime",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Datetime",
+      "granularity": "SECOND"
+    },
+    {
+      "elementId": "DOMA-07",
+      "name": "Binary",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Binary"
+    },
+    {
+      "elementId": "DOMA-08",
+      "name": "Float",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "Numeric",
+      "exact": false
+    },
+    {
+      "elementId": "DOMA-09",
+      "name": "Sprachen",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "de",
+          "displayValue": "deutsch",
+          "sortOrder": 1
+        },
+        {
+          "value": "en",
+          "displayValue": "englisch",
+          "sortOrder": 2
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-12",
+      "name": "UUID",
+      "category": "#/Categories/DOMCAT-01",
+      "domainType": "UUID"
+    },
+    {
+      "elementId": "DOM-14",
+      "name": "Length",
+      "category": "#/Categories/CAT-3",
+      "basedOn": "#/Domains/DOMA-03",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "unit": "m",
+      "examples": [
+        27,
+        0.001
+      ]
+    },
+    {
+      "elementId": "DOM-16",
+      "name": "Nonempty string",
+      "description": "String starting with at least one non-whitespace character",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-02",
+      "domainType": "Text",
+      "minLength": 1,
+      "syntaxRule": "^\\S[\\s\\S]*$"
+    },
+    {
+      "elementId": "DOM-17",
+      "name": "Name",
+      "description": "Ein Name für die Bezeichnung von etwas.\nBeschränkte Länge (150).\nEr darf alle druckbaren Zeichen enthalten plus Leerzeichen. Nicht aber Tabulatoren, Zeilenumbrüchen (oder andere nichtdruckbare Zeichen)",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOM-16",
+      "domainType": "Text",
+      "maxLength": 150,
+      "syntaxRule": "^\\S[\\S ]*$",
+      "examples": [
+        "a",
+        "Information Modell",
+        "$Ein-langer-name-mit_trennzeichen"
+      ]
+    },
+    {
+      "elementId": "DOM-15",
+      "name": "Single Float",
+      "category": "#/Categories/DOMCAT-02",
+      "basedOn": "#/Domains/DOMA-08",
+      "domainType": "Numeric",
+      "floatPrecision": "Single",
+      "exact": false
+    },
+    {
+      "elementId": "DOM-18",
+      "name": "Double Float",
+      "category": "#/Categories/DOMCAT-02",
+      "domainType": "Numeric",
+      "floatPrecision": "Double",
+      "exact": false
+    }
+  ]
+}

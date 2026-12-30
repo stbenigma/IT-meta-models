@@ -1,0 +1,2400 @@
+{
+  "$id": "AstronomieBeispiel.json",
+  "$schema": "../../json-schemas/InformationModel-schema.json",
+  "name": "AstronomieBeispiel",
+  "elementId": "AstronomieBeispiel",
+  "modelType": "InformationModel",
+  "Entities": [
+    {
+      "elementId": "E1",
+      "name": "Begleiter",
+      "shortDescr": "Irgend ein Himmelsobjekt, das uns bekannt ist und einen anderes Himmelsobjekt umkreist",
+      "description": "Himmelskörper, der in einer regelmässigen Umlaufbahn um einen anderen Himmelsköper kreist.\nMond um Planet, oder Zwergplanet\nPlanet, Zwergplanet um Sonne\nAsteroid, Komet um Sonne\nAsteroid um Asteroid"
+    },
+    {
+      "elementId": "E2",
+      "name": "Asteroid",
+      "description": "Asteroiden sind kleine, felsige Objekte, die die Sonne oder einen anderen Asteroiden umkreisen.\n\nSind nicht gross genug dass sie eine Runde Form (und meist auch eine Eigenrotation) haben\n\nAsteroiden können Monde haben. \nDiese Monde sind oft kleinere Asteroiden, die den größeren Asteroiden umkreisen. Solche Systeme werden als binäre Asteroiden bezeichnet, wenn ein Asteroid einen Mond hat, oder als ternäre Systeme, wenn ein Asteroid zwei Monde hat.\n\nIda und Dactyl:\nIda: Ein Asteroid im Asteroidengürtel zwischen Mars und Jupiter.\nDactyl: Der Mond von Ida, der 1993 von der Galileo-Sonde entdeckt wurde. Dactyl ist der erste bestätigte Mond eines Asteroiden.\n\nEugenia und Petit-Prince:\nEugenia: Ein großer Asteroid im Asteroidengürtel.\nPetit-Prince: Der größere der beiden Monde von Eugenia, der 1998 entdeckt wurde. Eugenia hat auch einen zweiten, kleineren Mond namens S/2004 (45) 1.\n\nSylvia und ihre Monde Romulus und Remus:\nSylvia: Ein großer Asteroid im Asteroidengürtel.\nRomulus und Remus: Zwei Monde, die Sylvia umkreisen. Romulus wurde 2001 und Remus 2005 entdeckt.\nDidymos und Dimorphos:",
+      "examples": [
+        "Ida",
+        "Eugenia",
+        "Sylvia",
+        "Didymos",
+        "Dactyl",
+        "Petit-Prince",
+        "Romulus",
+        "Remus"
+      ],
+      "category": "#/Categories/ECAT-4",
+      "sourceRefs": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "Quellen.json#/Sources/IAU-2006-B5"
+        },
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/JPL-SBDB"
+        }
+      ]
+    },
+    {
+      "elementId": "E3",
+      "name": "Komet",
+      "shortDescr": "Komet im Sonnensystem",
+      "description": "Ein Komet ist ein Himmelskörper, der hauptsächlich aus Eis, Staub und Gestein besteht. Er stammt meist aus den äußeren Bereichen unseres Sonnensystems, zum Beispiel der Oortschen Wolke oder dem Kuipergürtel.\n\n**Merkmale eines Kometen:**\n*Kern*: Der feste, zentrale Teil, meist nur einige Kilometer groß. Besteht aus Eis (Wasser, CO₂, Methan usw.) und Staub – man spricht oft von einem „schmutzigen Schneeball“.\n\n*Koma*: Wenn ein Komet sich der Sonne nähert, erwärmen sich die Eisteile, verdampfen, und bilden mit dem ausgestoßenen Staub eine leuchtende Hülle um den Kern.\n\n*Schweif*: Der Sonnenwind und die Strahlung drücken die Koma nach hinten, sodass ein Schweif entsteht, der immer von der Sonne weg zeigt. Es gibt oft zwei Schweife:\nStaubschweif (gebogen)\nIonenschweif (gerade, bläulich)",
+      "examples": [
+        "Halleyscher Komet",
+        "NEOWISE (2020)",
+        "67P/Churyumov-Gerasimenko"
+      ],
+      "category": "#/Categories/ECAT-4",
+      "sourceRefs": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "Quellen.json#/Sources/MPC-Comet-Designations"
+        },
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/JPL-SBDB"
+        }
+      ]
+    },
+    {
+      "elementId": "E4",
+      "name": "Mond",
+      "shortDescr": "Fester Himmelskörper der um einen Planeten kreist",
+      "examples": [
+        "(Erd-)Mond",
+        "Phobos",
+        "Deimos",
+        "Io",
+        "Europa",
+        "Ganymed",
+        "Triton",
+        "Charon"
+      ],
+      "category": "#/Categories/ECAT-3",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/Planet-Satellite-Discoverers"
+        },
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/JPL-Satellites"
+        }
+      ]
+    },
+    {
+      "elementId": "E5",
+      "name": "Planet",
+      "shortDescr": "Fester oder gasförmiger Himmelskörper der um einen Stern kreist",
+      "examples": [
+        "Jupiter",
+        "Mars",
+        "Neptun",
+        "LHS 1140 b",
+        "Proxima Centauri b",
+        "Kepler-186f"
+      ],
+      "category": "#/Categories/ECAT-3",
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "Quellen.json#/Sources/IAU-2006-B5"
+        },
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NASA-Planetary-Fact-Sheet"
+        }
+      ]
+    },
+    {
+      "elementId": "E6",
+      "name": "Stern",
+      "shortDescr": "Am Himmel sichtbarer, selbstleuchtender Gasball. (Stern, Sonne)",
+      "description": "Massereicher, selbstleuchtender Himmelskörper aus sehr heißem Gas und Plasma.\n\n\nHauptreihensterne: Sterne wie unsere Sonne, die Wasserstoff zu Helium fusionieren.\nRote Riesen: Sterne, die ihren Wasserstoffvorrat aufgebraucht haben und sich ausdehnen, während sie schwerere Elemente fusionieren.\nWeiße Zwerge: Die Überreste von Sternen mit geringer bis mittlerer Masse, die ihren Brennstoff aufgebraucht haben und langsam abkühlen.\nSupernovae: Massereiche Sterne, die am Ende ihres Lebens in einer gewaltigen Explosion sterben und dabei Neutronensterne oder Schwarze Löcher hinterlassen können.",
+      "synonyms": [
+        "astronomisches Objekt",
+        "Sonne"
+      ],
+      "examples": [
+        "Sonne",
+        "Polarstern",
+        "Ursae Minoris",
+        "LHS 1140",
+        "Proxima Centauri",
+        "Kepler-186"
+      ],
+      "category": "#/Categories/ECAT-3",
+      "sourceRefs": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "Quellen.json#/Sources/New-Cosmos"
+        },
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/SIMBAD"
+        }
+      ]
+    },
+    {
+      "elementId": "E7",
+      "name": "Raumfahrtmission",
+      "category": "#/Categories/ECAT-1",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NSSDCA-Master-Catalog"
+        }
+      ]
+    },
+    {
+      "elementId": "E8",
+      "name": "Bemannte Mission",
+      "category": "#/Categories/ECAT-1"
+    },
+    {
+      "elementId": "E9",
+      "name": "Zwergplanet",
+      "shortDescr": "Feste Himmelskörper, kleiner als Planeten",
+      "description": "Zwergplaneten sind kleiner als Planeten. Sie sind gross genug, dass sie eine Runde Form (und meist eine Eigenrotation) haben.\nAber nicht gross genug, dass sie ihre Sonnenumlaufbahn von anderen Objektren befreit haben.",
+      "examples": [
+        "Pluto",
+        "Eris",
+        "Haumea",
+        "Makemake"
+      ],
+      "category": "#/Categories/ECAT-3"
+    },
+    {
+      "elementId": "E10",
+      "name": "Mission Ziel",
+      "category": "#/Categories/ECAT-1"
+    },
+    {
+      "elementId": "E11",
+      "name": "Raumfahrt Unternehmen",
+      "category": "#/Categories/ECAT-1"
+    }
+  ],
+  "Attributes": [
+    {
+      "elementId": "A1",
+      "name": "Name",
+      "examples": [
+        "(Erd-)Mond",
+        "Phobos",
+        "Deimos",
+        "Io",
+        "Europa",
+        "Ganymed",
+        "Triton",
+        "LHS 1140 b",
+        "Proxima Centauri b",
+        "Kepler-186f"
+      ],
+      "parent": "#/Entities/E1",
+      "mandatory": true,
+      "displaySeq": 1,
+      "domain": "#/Domains/DOM-24",
+      "sourceRefs": [
+        {
+          "derivationType": "restricts",
+          "sourceElement": "Quellen.json#/Sources/Planetary-Nomenclature"
+        },
+        {
+          "derivationType": "restricts",
+          "sourceElement": "Quellen.json#/Sources/MPC-Designations"
+        }
+      ]
+    },
+    {
+      "elementId": "A2",
+      "name": "Durchmesser",
+      "shortDescr": "Durchmesser der Kugel eines grossen Objektes",
+      "description": "Der Durchmesser kann in 3 Werten angegeben werden. (Pol-, Äquator- und mittlerer Durchmesser)",
+      "examples": [
+        "6112 km"
+      ],
+      "parent": "#/Entities/E1",
+      "mandatory": true,
+      "displaySeq": 2,
+      "domain": "#/Domains/DOM-02",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NASA-Planetary-Fact-Sheet"
+        }
+      ]
+    },
+    {
+      "elementId": "A3",
+      "name": "Umlaufdauer",
+      "description": "Zeit die ein Begleiter braucht um das Mutterobjekt zu umkreisen. (Wert + Zeiteinheit)",
+      "examples": [
+        "1 Jahr",
+        "23 Tage",
+        "3.1 Stunden"
+      ],
+      "parent": "#/Entities/E1",
+      "mandatory": true,
+      "displaySeq": 4,
+      "domain": "#/Domains/DOM-06",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NASA-Planetary-Fact-Sheet"
+        }
+      ]
+    },
+    {
+      "elementId": "A4",
+      "name": "Entdeckungsjahr",
+      "description": "Jahr, in dem dieser Begleiter entdeckt wurde.",
+      "examples": [
+        "1752",
+        "512 vuz",
+        "2009"
+      ],
+      "parent": "#/Entities/E1",
+      "mandatory": true,
+      "displaySeq": 3,
+      "domain": "#/Domains/DOM-03",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/Planet-Satellite-Discoverers"
+        },
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/JPL-SBDB"
+        }
+      ]
+    },
+    {
+      "elementId": "A5",
+      "name": "Periapsis",
+      "shortDescr": "Der dem Mutterobjekt nächste Punkt der Umlaufbahn eines Begleiters",
+      "description": "Kleinster Abstand des Begleiters zu seinem Mutterobjekt auf der Umlaufbahn.\n\nBei einer Ellipse mit grosser Halbachse a und Exzentrizität e: a · (1 − e).\n\nFür besondere Umlaufbahnen gibt es Synonyme: Sonne Perihel, Erde: Perigäum",
+      "parent": "#/Entities/E1",
+      "mandatory": true,
+      "displaySeq": 6,
+      "domain": "#/Domains/DOM-05",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NASA-Planetary-Fact-Sheet"
+        }
+      ]
+    },
+    {
+      "elementId": "A6",
+      "name": "Apapsis",
+      "shortDescr": "Der vom Mutterobjekt entfernteste Punkt der Umlaufbahn eines Begleiters",
+      "description": "Grösster Abstand des Begleiters zu seinem Mutterobjekt auf der Umlaufbahn.\n\nBei einer Ellipse mit grosser Halbachse a und Exzentrizität e: a · (1 + e).\n\nStreng genommen gilt der Begriff nur für Umlaufbahnen um die Sonne, allgemein heisst der Punkt Apoapsis.",
+      "parent": "#/Entities/E1",
+      "mandatory": true,
+      "displaySeq": 7,
+      "domain": "#/Domains/DOM-05",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NASA-Planetary-Fact-Sheet"
+        }
+      ]
+    },
+    {
+      "elementId": "A7",
+      "name": "Mittlerer Abstand",
+      "description": "Mittlerer Abstand des Himmelskörpers vom Mutterobjekt. Wäre der Kreisradius, wenn die Umlaufbahn kreisförmig wäre.",
+      "examples": [
+        "1 AE",
+        "150Mio km",
+        "386000 km"
+      ],
+      "parent": "#/Entities/E1",
+      "mandatory": true,
+      "displaySeq": 5,
+      "domain": "#/Domains/DOM-05",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NASA-Planetary-Fact-Sheet"
+        }
+      ]
+    },
+    {
+      "elementId": "A8",
+      "name": "Oberflächentyp",
+      "shortDescr": "Zustandsform der Oberfläche",
+      "description": "Material, das die äusserste Schicht des Himmelsköpers bildet.",
+      "examples": [
+        "Feststoff",
+        "Gas",
+        "Eis"
+      ],
+      "parent": "#/Entities/E5",
+      "mandatory": true,
+      "domain": "#/Domains/DOM-30"
+    },
+    {
+      "elementId": "A9",
+      "name": "Rotationsdauer",
+      "shortDescr": "Dauer der Rotation um die eigene Achse",
+      "examples": [
+        "1 Tag",
+        ".123 Tag",
+        "245.5 Tag"
+      ],
+      "parent": "#/Entities/E5",
+      "mandatory": true,
+      "domain": "#/Domains/DOM-04",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/NASA-Planetary-Fact-Sheet"
+        }
+      ]
+    },
+    {
+      "elementId": "A10",
+      "name": "Bezeichnung",
+      "shortDescr": "Bezeichnung des Sterns im Katalog",
+      "description": "Bezeichnung gemäss Henry-Draper-Katalog (HD-Katalog)",
+      "examples": [
+        "HD 209458"
+      ],
+      "parent": "#/Entities/E6",
+      "mandatory": true,
+      "displaySeq": 1,
+      "domain": "#/Domains/DOM-24",
+      "sourceRefs": [
+        {
+          "derivationType": "supplements",
+          "sourceElement": "Quellen.json#/Sources/SIMBAD"
+        }
+      ]
+    },
+    {
+      "elementId": "A11",
+      "name": "Leuchtklasse",
+      "shortDescr": "Leuchtkraftklasse",
+      "description": "Die Leuchtkraftklasse eines Sterns ist durch Eigenschaften bestimmt, die von seiner Leuchtkraft abhängen; dies sind insbesondere die Breite und die Stärke (Höhe) der Spektrallinien. So haben Riesensterne eine geringere Schwerebeschleunigung in ihrer Photosphäre als Zwergsterne gleicher Temperatur, was eine geringere Druckverbreiterung der Linien bewirkt, wogegen die Spektralklasse Eigenschaften berücksichtigt, die primär von seiner Oberflächentemperatur abhängen.\n\nQuelle: https://de.wikipedia.org/wiki/Klassifizierung_der_Sterne#Leuchtkraftklassen_(Entwicklungszustand)",
+      "examples": [
+        "I",
+        "V",
+        "III",
+        "D"
+      ],
+      "parent": "#/Entities/E6",
+      "mandatory": true,
+      "displaySeq": 3,
+      "domain": "#/Domains/DOM-27"
+    },
+    {
+      "elementId": "A12",
+      "name": "Durchmesser",
+      "shortDescr": "Durchmesser eines Sterns",
+      "description": "Der Durchmesser kann in 3 Werten angegeben werden. (Pol-, Äquator- und mittlerer Durchmesser)",
+      "examples": [
+        "3000 km",
+        "15000 km",
+        "12412 - 12472 km"
+      ],
+      "parent": "#/Entities/E6",
+      "mandatory": true,
+      "displaySeq": 5,
+      "domain": "#/Domains/DOM-02"
+    },
+    {
+      "elementId": "A13",
+      "name": "Entdeckungsjahr",
+      "description": "Jahr, in dem dieser Stern entdeckt wurde.",
+      "examples": [
+        "1752",
+        "512 vuz",
+        "2009"
+      ],
+      "parent": "#/Entities/E6",
+      "mandatory": true,
+      "displaySeq": 6,
+      "domain": "#/Domains/DOM-03"
+    },
+    {
+      "elementId": "A16",
+      "name": "Crew",
+      "parent": "#/Entities/E8",
+      "mandatory": true,
+      "domain": "#/Domains/DOM-12"
+    },
+    {
+      "elementId": "A17",
+      "name": "Mittlerer Durchmesser",
+      "description": "Mittlerer Durchmesser einer idealen Kugel\nDer Durchmesser, den man bei nicht sehr genauen angaben oder einfachen astronomischen / pyhsikalischen Berechnungen verwendet",
+      "parent": "#/Domains/DOM-02",
+      "mandatory": true,
+      "displaySeq": 1,
+      "domain": "#/Domains/DOM-15"
+    },
+    {
+      "elementId": "A18",
+      "name": "Poldurchmesser",
+      "description": "Durchmesser entlang der Rotationsachse\nTypischerweise der kleinste Durchmesser.\nWegen der Rotation sind kugelförmige Himmelsköper am Äquator *ausgebeult*",
+      "parent": "#/Domains/DOM-02",
+      "mandatory": false,
+      "displaySeq": 2,
+      "domain": "#/Domains/DOM-15"
+    },
+    {
+      "elementId": "A19",
+      "name": "Äquatordurchmesser",
+      "description": "Durchmesser 90º zur Rotationsaches\nTypischerweise der längste Durchmesser.\nWegen der Rotation sind kugelförmige Himmelsköper am Äquator *ausgebeult*",
+      "parent": "#/Domains/DOM-02",
+      "mandatory": false,
+      "displaySeq": 3,
+      "domain": "#/Domains/DOM-15"
+    },
+    {
+      "elementId": "A20",
+      "name": "Dauer",
+      "description": "Anzahl Zeiteinheiten\nAnzahl der Einheiten, die im Schwesterfeld definiert ist",
+      "parent": "#/Domains/DOM-06",
+      "mandatory": true,
+      "displaySeq": 1,
+      "domain": "#/Domains/DOM-34"
+    },
+    {
+      "elementId": "A21",
+      "name": "Einheit",
+      "description": "Zeiteinheit\nZeiteinheit als Stunde, Tag oder Jahr",
+      "parent": "#/Domains/DOM-06",
+      "mandatory": true,
+      "displaySeq": 2,
+      "domain": "#/Domains/DOM-31"
+    },
+    {
+      "elementId": "A22",
+      "name": "Menge",
+      "description": "Anzahl der Einheiten",
+      "parent": "#/Domains/DOM-19",
+      "mandatory": true,
+      "displaySeq": 1,
+      "domain": "#/Domains/DOM-21"
+    },
+    {
+      "elementId": "A23",
+      "name": "Einheit",
+      "description": "Physikalische Einheit",
+      "parent": "#/Domains/DOM-19",
+      "mandatory": true,
+      "displaySeq": 2,
+      "domain": "#/Domains/DOM-33"
+    },
+    {
+      "elementId": "A24",
+      "name": "Wert",
+      "description": "der gemessene Wert (mit Einheit)",
+      "parent": "#/Domains/DOM-22",
+      "mandatory": true,
+      "displaySeq": 1,
+      "domain": "#/Domains/DOM-19"
+    },
+    {
+      "elementId": "A25",
+      "name": "Vertrauensintervall",
+      "description": "vermutete relative/r Abweichung / Fehlerbereich\nBereich (als Prozent des Messwertes) um den der gemessene Wert nach oben oder unten abweichen kann.",
+      "parent": "#/Domains/DOM-22",
+      "mandatory": false,
+      "displaySeq": 5,
+      "domain": "#/Domains/DOM-35"
+    },
+    {
+      "elementId": "A26",
+      "name": "Name",
+      "shortDescr": "Eigenname eines Sterns",
+      "description": "ca 500 Sterne haben eigene Namen, vergeben durch die Internationale Astronomische Union (IAU)",
+      "examples": [
+        "Alpha Centauri",
+        "Beta Orionis",
+        "Sol"
+      ],
+      "parent": "#/Entities/E6",
+      "mandatory": false,
+      "displaySeq": 2,
+      "domain": "#/Domains/DOM-24"
+    },
+    {
+      "elementId": "A27",
+      "name": "Entfernung",
+      "shortDescr": "Distanz eines Sterns von unserer Sonne",
+      "description": "Distanz in Lichtjahren",
+      "examples": [
+        "1.3 Mio LJ",
+        "365 lj"
+      ],
+      "parent": "#/Entities/E6",
+      "mandatory": false,
+      "displaySeq": 4,
+      "domain": "#/Domains/DOM-01"
+    },
+    {
+      "elementId": "A28",
+      "name": "Bezeichnung",
+      "description": "JUICE (ESA): Seit 2023 unterwegs, um speziell die Eismonde Ganymed und Kallisto zu untersuchen.",
+      "examples": [
+        "JUICE",
+        "Apollo-11"
+      ],
+      "parent": "#/Entities/E7",
+      "mandatory": true,
+      "displaySeq": 1,
+      "domain": "#/Domains/DOM-24"
+    },
+    {
+      "elementId": "A29",
+      "name": "Startdatum",
+      "examples": [
+        "14. April 2023",
+        "16. Juli 1969"
+      ],
+      "parent": "#/Entities/E7",
+      "mandatory": true,
+      "displaySeq": 2,
+      "domain": "#/Domains/DOM-08"
+    },
+    {
+      "elementId": "A30",
+      "name": "Endedatum",
+      "parent": "#/Entities/E7",
+      "mandatory": false,
+      "displaySeq": 3,
+      "domain": "#/Domains/DOM-08"
+    },
+    {
+      "elementId": "A31",
+      "name": "Status",
+      "parent": "#/Entities/E7",
+      "mandatory": true,
+      "domain": "#/Domains/DOM-28"
+    },
+    {
+      "elementId": "A32",
+      "name": "Oberflächentyp",
+      "shortDescr": "Zustandsform der Oberfläche",
+      "description": "Material, das die äusserste Schicht des Himmelsköpers bildet.",
+      "examples": [
+        "Feststoff",
+        "Gas",
+        "Eis"
+      ],
+      "parent": "#/Entities/E9",
+      "mandatory": false,
+      "domain": "#/Domains/DOM-30"
+    },
+    {
+      "elementId": "A33",
+      "name": "Besuchsjahr",
+      "parent": "#/Entities/E10",
+      "mandatory": false,
+      "domain": "#/Domains/DOM-03"
+    },
+    {
+      "elementId": "A34",
+      "name": "Missionstyp",
+      "parent": "#/Entities/E10",
+      "mandatory": true,
+      "domain": "#/Domains/DOM-29"
+    },
+    {
+      "elementId": "A35",
+      "name": "Status",
+      "parent": "#/Entities/E10",
+      "mandatory": false,
+      "domain": "#/Domains/DOM-28"
+    },
+    {
+      "elementId": "A36",
+      "name": "Name",
+      "examples": [
+        "ESA",
+        "NASA"
+      ],
+      "parent": "#/Entities/E11",
+      "mandatory": false,
+      "domain": "#/Domains/DOM-24"
+    }
+  ],
+  "Relations": [
+    {
+      "elementId": "R1",
+      "fwd": {
+        "entity": "#/Entities/E5",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "bwd": {
+        "entity": "#/Entities/E4",
+        "arcNumber": 1,
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "examples": [
+        "Triton umkreisst Neptun",
+        "Io umkreist Jupiter",
+        "Europa umkreist Jupiter",
+        "(Erd-)Mond umkreist Erde"
+      ]
+    },
+    {
+      "elementId": "R2",
+      "fwd": {
+        "entity": "#/Entities/E2",
+        "arcNumber": 1,
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E2",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "examples": [
+        "Remus umkreist Sylvia",
+        "Romulus umkreist Sylvia"
+      ]
+    },
+    {
+      "elementId": "R3",
+      "fwd": {
+        "entity": "#/Entities/E2",
+        "arcNumber": 1,
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "examples": [
+        "Ida umkreist Sonne",
+        "Eugenia umkreist Sonne"
+      ]
+    },
+    {
+      "elementId": "R4",
+      "fwd": {
+        "entity": "#/Entities/E5",
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "examples": [
+        "Erde umkreist Sonne",
+        "Jupiter umrkeist Sonne",
+        "LHS 1140 b umkreist LHS 1140",
+        "Proxima Centauri b umkreist Proxima Centauri"
+      ]
+    },
+    {
+      "elementId": "R5-1",
+      "fwd": {
+        "entity": "#/Entities/E2",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-2",
+      "fwd": {
+        "entity": "#/Entities/E3",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-3",
+      "fwd": {
+        "entity": "#/Entities/E4",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-4",
+      "fwd": {
+        "entity": "#/Entities/E5",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5-5",
+      "fwd": {
+        "entity": "#/Entities/E9",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "arcNumber": 1,
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R5",
+      "fwd": {
+        "entity": "#/Entities/E8",
+        "assocText": "ist",
+        "inherits": true,
+        "cardinality": "1",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E7",
+        "assocText": null,
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R7",
+      "examples": [
+        "Halleyscher Komet umkreist Sonne"
+      ],
+      "fwd": {
+        "entity": "#/Entities/E3",
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R8",
+      "examples": [
+        "Pluto umkreist Sonne"
+      ],
+      "fwd": {
+        "entity": "#/Entities/E9",
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R9",
+      "examples": [
+        "Charon umkreist Pluto"
+      ],
+      "fwd": {
+        "entity": "#/Entities/E9",
+        "assocText": "umkreist von",
+        "cardinality": "1",
+        "mandatory": false
+      },
+      "bwd": {
+        "entity": "#/Entities/E4",
+        "arcNumber": 1,
+        "assocText": "umkreist",
+        "cardinality": "M",
+        "mandatory": true
+      }
+    },
+    {
+      "elementId": "R10",
+      "fwd": {
+        "entity": "#/Entities/E10",
+        "arcNumber": 1,
+        "assocText": "ist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "dient als",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R11",
+      "fwd": {
+        "entity": "#/Entities/E10",
+        "arcNumber": 1,
+        "assocText": "ist",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E1",
+        "assocText": "dient als",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R12",
+      "fwd": {
+        "entity": "#/Entities/E10",
+        "assocText": "geplant für",
+        "cardinality": "M",
+        "mandatory": false
+      },
+      "bwd": {
+        "entity": "#/Entities/E7",
+        "assocText": "berücksichtigt in",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R13",
+      "fwd": {
+        "entity": "#/Entities/E7",
+        "assocText": "durchgeführt von",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E11",
+        "assocText": "führt durch",
+        "cardinality": "M",
+        "mandatory": false
+      }
+    }
+  ],
+  "Categories": [
+    {
+      "elementId": "DCAT-1",
+      "name": "Astronomische Wertebereiche",
+      "categoryType": "Domain",
+      "description": "Datentypen, die für ein astronomisches Modell verwendbar sind."
+    },
+    {
+      "elementId": "DCAT-2",
+      "name": "Standard Datatypen",
+      "categoryType": "Domain",
+      "description": "Datentypen die allgemeiner Art oder Standards  sind."
+    },
+    {
+      "elementId": "DCAT-3",
+      "name": "Basis Wertebereiche",
+      "categoryType": "Domain",
+      "description": "Basisdatentypen sind nur zu verwenden für Attribute, bei denen den Werte keine spezfiische semantische Bedeutung zukommt. \n\nSie legen nur fest, in welcher Kodierung (text, zahl, datum) Werte abgelegt werden. Sie geben keine Auskunft über eine spezfische fachliche Nutzung der Werte.",
+      "parent": "#/Categories/DCAT-2"
+    },
+    {
+      "elementId": "DCAT-4",
+      "name": "Physikalische Datentypen",
+      "categoryType": "Domain",
+      "description": "Datentypen für physikalische Attribute",
+      "parent": "#/Categories/DCAT-2"
+    },
+    {
+      "elementId": "DCAT-5",
+      "name": "Astronomische Referenzwerte",
+      "categoryType": "Domain",
+      "description": "Referenzwerte (List of values) für astonomische Attribute"
+    },
+    {
+      "elementId": "DCAT-6",
+      "name": "Standard Referenzwerte",
+      "categoryType": "Domain"
+    },
+    {
+      "elementId": "ECAT-1",
+      "name": "Raum Ereignisse",
+      "categoryType": "Entity",
+      "additionalProps": [
+        {
+          "color": "#e4a5a5"
+        }
+      ]
+    },
+    {
+      "elementId": "ECAT-2",
+      "name": "Sternsystem",
+      "categoryType": "Entity",
+      "description": "Ein Stern mit oder ohne ihn umkreisende Objekte\nGruppe der Himmelskörper die zu einem Sonnensystem gehören, die einander umkreisen.",
+      "additionalProps": [
+        {
+          "color": "#f1ff2e"
+        }
+      ]
+    },
+    {
+      "elementId": "ECAT-3",
+      "name": "Grosse Objekte",
+      "categoryType": "Entity",
+      "description": "Astronomische Objekte, die grösser sind als Asteroiden.\nGrosse Objekte haben eine Masse die wegen der Gravitation dazu führt, dass das Objekt kugelförmig wird und normalerweise um eine Achse rotiert.",
+      "parent": "#/Categories/ECAT-2",
+      "additionalProps": [
+        {
+          "color": "#cbd629"
+        }
+      ]
+    },
+    {
+      "elementId": "ECAT-4",
+      "name": "Kleine Objekte",
+      "categoryType": "Entity",
+      "description": "Kleine astronomische Objekte\nKleine Objekte haben eine Masse die nicht zu einer Kugelform führt.",
+      "parent": "#/Categories/ECAT-2",
+      "additionalProps": [
+        {
+          "color": "#2effcb"
+        }
+      ]
+    }
+  ],
+  "Domains": [
+    {
+      "elementId": "DOM-01",
+      "name": "Galaktische Entfernung",
+      "description": "Enfernung zischen Objekten in der Galaxis\nAbstand zwischen 2 Objekten im galaktischen Umfeld\n \nEinheit sind Lichtjahre. Ein LJ entspricht 63241 AE oder ≈ 9.46 Billionen km",
+      "category": "#/Categories/DCAT-1",
+      "domainType": "Numeric",
+      "minValue": 0.001,
+      "maxValue": 150000,
+      "totalDigits": 9,
+      "fractDigits": 3,
+      "unit": {
+        "symbol": "LJ",
+        "description": "Lichtjahr"
+      }
+    },
+    {
+      "elementId": "DOM-02",
+      "name": "Himmelskörper Durchmesser",
+      "description": "Durchmesser eines Himmelsköpers in km als Gruppenattribut mit (minimalem) Pol- und (maximalen) Äquatordurchmesser",
+      "category": "#/Categories/DCAT-1",
+      "domainType": "Group",
+      "examples": [
+        {
+          "Mittlerer Durchmesser": "12714",
+          "Poldurchmesser": "12730"
+        },
+        {
+          "Mittlerer Durchmesser": "123000"
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-03",
+      "name": "Jahrzahl",
+      "description": "Kalenderjahr\nBei Berechnungen mit Jahrzahlen (Anzahl Jahre zwischen 2 Jahrzahlen) ist zu berücksichtigen, dass es die Jahrzahl 0 nicht gibt",
+      "category": "#/Categories/DCAT-1",
+      "domainType": "Numeric",
+      "minValue": -5000,
+      "maxValue": 5000,
+      "totalDigits": 4,
+      "fractDigits": 0,
+      "examples": [
+        "-3480",
+        "1901",
+        "2021",
+        "2255"
+      ]
+    },
+    {
+      "elementId": "DOM-04",
+      "name": "Rotationsdauer",
+      "description": "Dauer in Tagen, die ein Himmelskörper für eine Umdrehung um die eigene Achse braucht.",
+      "category": "#/Categories/DCAT-1",
+      "domainType": "Numeric",
+      "totalDigits": 7,
+      "fractDigits": 3,
+      "unit": "d",
+      "examples": [
+        "1 Tag",
+        "0.246 Tag",
+        "243.5 Tag"
+      ]
+    },
+    {
+      "elementId": "DOM-05",
+      "name": "Sternsystem Entfernung",
+      "description": "Abstand innerhalb eines Sternensystems\nAbstand zwischen 2 Punkten oder Objekten innerhalb eines Sternensystems\n\nDie Einheit ist 1000km. \n\nDie Abstände sind in der Grössenordnung des Durchmessers eines Sternensystems. D.h. bis ca 200 Astronomsiche Einheiten (AE) (=30*10^9km)\n\nEine AE entspricht ca 150Mio Km (genau 149.597.870,7) (entspricht 8,317 Lichtminuten",
+      "category": "#/Categories/DCAT-1",
+      "domainType": "Numeric",
+      "minValue": 0.001,
+      "maxValue": 10000000,
+      "unit": {
+        "symbol": "10^3 km",
+        "siUnit": "km"
+      },
+      "examples": [
+        "150000",
+        "211.2",
+        "386.715"
+      ],
+      "sourceRefs": [
+        {
+          "derivationType": "defines",
+          "sourceElement": "Quellen.json#/Sources/IAU-2012-B2"
+        },
+        {
+          "derivationType": "explains",
+          "sourceElement": "Quellen.json#/Sources/astro-units"
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-06",
+      "name": "Umlaufdauer",
+      "description": "Zeit die ein Begleiter braucht um sein Mutterobjekt zu umkreisen.\nDauer die ein Begleiter braucht um sein Mutterobjekt zu umkreisen.\nGruppenattribut mit Wert und Einheit (Stunde, Tag, Jahr).",
+      "category": "#/Categories/DCAT-1",
+      "domainType": "Group",
+      "examples": [
+        "3 Tage",
+        "14.5 Stunden",
+        "127.21 Jahre"
+      ]
+    },
+    {
+      "elementId": "DOM-07",
+      "name": "Boolean",
+      "description": "wahr / falsch",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Boolean"
+    },
+    {
+      "elementId": "DOM-08",
+      "name": "Datum",
+      "description": "Kalendertag\nNegative Daten (vor unserer Zeit) werden mit VUZ markiert",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Datetime",
+      "granularity": "DAY",
+      "examples": [
+        "13.5.2015",
+        "1.1.502 VUZ"
+      ]
+    },
+    {
+      "elementId": "DOM-09",
+      "name": "Dezimalzahl",
+      "description": "Zahl mit Nachkommastellen",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Numeric",
+      "examples": [
+        "1.1",
+        "0.000009",
+        "1145598.8872",
+        "3.1 * 10^-25"
+      ]
+    },
+    {
+      "elementId": "DOM-10",
+      "name": "Integer",
+      "description": "Zahl ohne Nachkommastellen",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Numeric",
+      "fractDigits": 0,
+      "examples": [
+        "-101",
+        "-1",
+        "62",
+        "999'999"
+      ]
+    },
+    {
+      "elementId": "DOM-11",
+      "name": "String",
+      "description": "Zeichenfolge ohne Formatierung",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Text"
+    },
+    {
+      "elementId": "DOM-12",
+      "name": "Text",
+      "description": "Zeichenkette mit Formatierung (Zeilen, Schriftattribute etc).",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Text"
+    },
+    {
+      "elementId": "DOM-13",
+      "name": "Uhrzeit",
+      "description": "Zeit innerhalb des Tages\n00:00:00 - 23:59:59",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Datetime",
+      "granularity": "SECOND",
+      "examples": [
+        "0:15",
+        "13:22:57"
+      ]
+    },
+    {
+      "elementId": "DOM-14",
+      "name": "Zeitstempel",
+      "description": "Zeitpunkt auf die Milisekunde genau\nPunkt auf der Zeitachse auf die Milisekunde genau",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Datetime",
+      "granularity": "MILLISECOND",
+      "examples": [
+        "13.6.2001 23:03:55.000"
+      ]
+    },
+    {
+      "elementId": "DOM-15",
+      "name": "Distanz [km]",
+      "description": "Abstand zweier Punkte in Kilometer",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "totalDigits": 13,
+      "fractDigits": 3,
+      "unit": "km",
+      "examples": [
+        "803.44",
+        "0.001",
+        "23"
+      ]
+    },
+    {
+      "elementId": "DOM-16",
+      "name": "Distanz [m]",
+      "description": "Abstand zweier Punkte in Meter",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "totalDigits": 9,
+      "fractDigits": 3,
+      "unit": "m",
+      "examples": [
+        "803.44",
+        "0.001",
+        "23"
+      ]
+    },
+    {
+      "elementId": "DOM-17",
+      "name": "Distanz [mm]",
+      "description": "Abstand zweier Punkte in Millimeter",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "totalDigits": 9,
+      "fractDigits": 3,
+      "unit": "mm",
+      "examples": [
+        "803.44",
+        "0.001",
+        "23"
+      ]
+    },
+    {
+      "elementId": "DOM-18",
+      "name": "Distanz [nm]",
+      "description": "Abstand zweier Punkte in Nanometer\n1 Nanometer = 10^-9 Meter",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "totalDigits": 9,
+      "fractDigits": 3,
+      "unit": "nm",
+      "examples": [
+        "803.44",
+        "0.001",
+        "23"
+      ]
+    },
+    {
+      "elementId": "DOM-19",
+      "name": "Einheitsmenge",
+      "description": "Menge mit physikalischer Einheit\nMenge von Einheiten als Gruppenattribut mit Menge und (physikalischer) Einheit, in der diese Menge gemessen wurde.",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Group",
+      "examples": [
+        "23 kg",
+        "0.1 s",
+        "811 m"
+      ]
+    },
+    {
+      "elementId": "DOM-20",
+      "name": "Masse",
+      "description": "Masse in kg",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Numeric",
+      "minValue": 0,
+      "unit": "kg",
+      "examples": [
+        "0",
+        "0.0000000000012",
+        "943223.93"
+      ]
+    },
+    {
+      "elementId": "DOM-21",
+      "name": "Menge",
+      "description": "Anzahl oder Betrag als Dezimalzahl",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Numeric"
+    },
+    {
+      "elementId": "DOM-22",
+      "name": "Messwert",
+      "description": "Eine gemessene Grösse mit einem Vertrauensintervall\nGemessene oder erhobene Werte werden häufig mit einem Vertrauensintervall angegeben, das die maximale Abweichung nach oben oder unten in % angibt.",
+      "category": "#/Categories/DCAT-4",
+      "domainType": "Group",
+      "examples": [
+        "2kg ± 9.3%",
+        "10 Tage ± 1 Tag"
+      ]
+    },
+    {
+      "elementId": "DOM-23",
+      "name": "ISO Zeitpunkt",
+      "description": "ISO Datetime\nDie Universal Coordinate Time ist die Zeit am Nullmeridian in der Nähe von Greenwich, England. UTC ist ein Datumswert, der die ISO 8601-Grundform yyyymmddThhmmss+|-hhmm oder die erweiterte ISO 8601-Form yyyy-mm-ddThh:mm:ss+|-hh:mm verwendet.",
+      "category": "#/Categories/DCAT-2",
+      "domainType": "Datetime",
+      "granularity": "SECOND",
+      "timezone": "Offset",
+      "examples": [
+        "2021-04-22T08:13:44+03"
+      ]
+    },
+    {
+      "elementId": "DOM-24",
+      "name": "Name",
+      "description": "Nichtleere Zeichenfolge, benutzt um etwas zu benennen",
+      "category": "#/Categories/DCAT-2",
+      "domainType": "Text",
+      "minLength": 1,
+      "examples": [
+        "Mount Everest",
+        "Restaurant Bahnhof"
+      ]
+    },
+    {
+      "elementId": "DOM-25",
+      "name": "Prozent (dezimal)",
+      "description": "Prozentsatz mit Nachkommastellen\nProzentzahl,gerundet auf 3 Nachkommastellen",
+      "category": "#/Categories/DCAT-2",
+      "domainType": "Numeric",
+      "totalDigits": 7,
+      "fractDigits": 3,
+      "unit": "%",
+      "examples": [
+        "23.1",
+        "99.999",
+        "4.0"
+      ]
+    },
+    {
+      "elementId": "DOM-26",
+      "name": "Prozent (integer)",
+      "description": "Prozentzahl als ganze Zahl\nProzentzahl, auf ganze Zahl gerundet.",
+      "category": "#/Categories/DCAT-2",
+      "domainType": "Numeric",
+      "totalDigits": 4,
+      "fractDigits": 0,
+      "unit": "%",
+      "examples": [
+        "-15",
+        "0",
+        "1",
+        "95",
+        "250"
+      ]
+    },
+    {
+      "elementId": "DOM-27",
+      "name": "Leuchtklasse",
+      "description": "Leuchtkraftklassen (Helligkeitstypen) \nI\tÜberriesen\tBetelgeuse (M1I)\nII\tHelle Riesen\t\nIII\tRiesen\tAldebaran (K5III)\nIV\tUnterriesen\t\nV\tHauptreihe (normale Sterne)\tSonne (G2V)\nVI\tUnterzwerge\t\nD\tWeiße Zwerge\tSirius B",
+      "category": "#/Categories/DCAT-5",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "I",
+          "displayValue": "Überriese",
+          "description": "Unterteilung der Überriesen nach abnehmender Leuchtkraft Ia-0, Ia, Iab, Ib. Beispiel: Betelgeuse (M1I)",
+          "sortOrder": 1
+        },
+        {
+          "value": "II",
+          "displayValue": "Helle Riesen",
+          "sortOrder": 2
+        },
+        {
+          "value": "III",
+          "displayValue": "Riesen",
+          "description": "Aldebaran (K5III)",
+          "sortOrder": 3
+        },
+        {
+          "value": "IV",
+          "displayValue": "Unterriesen",
+          "sortOrder": 4
+        },
+        {
+          "value": "V",
+          "displayValue": "Hauptreihe",
+          "description": "normale Stern, Sonne (G2V)",
+          "sortOrder": 5
+        },
+        {
+          "value": "VI",
+          "displayValue": "Unterzwerge",
+          "sortOrder": 6
+        },
+        {
+          "value": "D",
+          "displayValue": "Weiße Zwerge",
+          "description": "Sirius B",
+          "sortOrder": 7
+        }
+      ],
+      "examples": [
+        "I",
+        "V",
+        "D"
+      ],
+      "sourceRefs": [
+        {
+          "derivationType": "explains",
+          "sourceElement": "Quellen.json#/Sources/MKK-Atlas"
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-28",
+      "name": "Mission Status",
+      "category": "#/Categories/DCAT-5",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "awaited",
+          "displayValue": "erwartet",
+          "sortOrder": 1
+        },
+        {
+          "value": "ongoing",
+          "displayValue": "laufend",
+          "sortOrder": 2
+        },
+        {
+          "value": "done",
+          "displayValue": "erfüllt",
+          "sortOrder": 3
+        },
+        {
+          "value": "cancelled",
+          "displayValue": "abgebrochen",
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-29",
+      "name": "Mission Typ",
+      "category": "#/Categories/DCAT-5",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "flyby",
+          "displayValue": "Vorbeiflug",
+          "sortOrder": 1
+        },
+        {
+          "value": "landing",
+          "displayValue": "Landung",
+          "sortOrder": 3
+        },
+        {
+          "value": "circumnavigation",
+          "displayValue": "Umrundung",
+          "sortOrder": 4
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-30",
+      "name": "Oberflächenbeschaffenheit",
+      "description": "Beschaffenheit der Oberläche eines Planeten.\nFest, Gas, Eis",
+      "category": "#/Categories/DCAT-5",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "Eis",
+          "displayValue": "Eis",
+          "description": "Wasser, Ammoniak und Methan in Form von Eis, keine feste Oberfläche."
+        },
+        {
+          "value": "Gestein",
+          "displayValue": "Gestein",
+          "description": "Gestein und Metallen, feste Oberfläche."
+        },
+        {
+          "value": "Gas",
+          "displayValue": "Gas",
+          "description": "Wasserstoff und Helium, keine feste Oberfläche."
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-31",
+      "name": "Zeitangabe",
+      "description": "Liste der Zeitangaben für Umlaufdauern \nStunde, Tag, Jahr",
+      "category": "#/Categories/DCAT-5",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "std",
+          "displayValue": "Stunde",
+          "sortOrder": 1
+        },
+        {
+          "value": "tag",
+          "displayValue": "Tag",
+          "sortOrder": 2
+        },
+        {
+          "value": "jahr",
+          "displayValue": "Jahr",
+          "sortOrder": 3
+        }
+      ],
+      "examples": [
+        "std",
+        "tag"
+      ]
+    },
+    {
+      "elementId": "DOM-32",
+      "name": "Kalender Einheiten",
+      "description": "Kalendarische und zeitliche Einheiten",
+      "category": "#/Categories/DCAT-6",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "ns",
+          "displayValue": "Nanosekunde",
+          "description": "10^-9 s",
+          "sortOrder": 1
+        },
+        {
+          "value": "ms",
+          "displayValue": "Millisekunde",
+          "description": "1/1000 s",
+          "sortOrder": 2
+        },
+        {
+          "value": "s",
+          "displayValue": "Sekunde",
+          "description": "Zeitdauer",
+          "sortOrder": 3
+        },
+        {
+          "value": "min",
+          "displayValue": "Minute",
+          "description": "60 Sekunden",
+          "sortOrder": 4
+        },
+        {
+          "value": "hour",
+          "displayValue": "Stunde",
+          "description": "60 * Minuten (3600 Sekunden)",
+          "sortOrder": 5
+        },
+        {
+          "value": "day",
+          "displayValue": "Tag",
+          "description": "24 Stunden (24*3600 = 86400 Sekunden)",
+          "sortOrder": 6
+        },
+        {
+          "value": "week",
+          "displayValue": "Woche",
+          "description": "7 Tage (604800 Sekunden)",
+          "sortOrder": 7
+        },
+        {
+          "value": "mon",
+          "displayValue": "Monat",
+          "description": "Kalendermonat mit 28-31 Tagen",
+          "sortOrder": 8
+        },
+        {
+          "value": "q",
+          "displayValue": "Quartal",
+          "description": "3 Monate",
+          "sortOrder": 9
+        },
+        {
+          "value": "sem",
+          "displayValue": "Semester",
+          "description": "2 Quartale, 6 Monate",
+          "sortOrder": 10
+        },
+        {
+          "value": "year",
+          "displayValue": "Jahr",
+          "description": "Kalenderjahr (365, 366 Tage)",
+          "sortOrder": 11
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-33",
+      "name": "Physikalische Einheit",
+      "description": "standardisierte (SI) physikalische Einheiten",
+      "category": "#/Categories/DCAT-6",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "mol",
+          "displayValue": "Mol",
+          "description": "Stoffmenge"
+        },
+        {
+          "value": "K",
+          "displayValue": "Kelvin",
+          "description": "Temperatur"
+        },
+        {
+          "value": "kg",
+          "displayValue": "Kilogramm",
+          "description": "Masse"
+        },
+        {
+          "value": "A",
+          "displayValue": "Ampere",
+          "description": "Elektrische Stromstärke"
+        },
+        {
+          "value": "t",
+          "displayValue": "Tonne",
+          "description": "1000 kg"
+        },
+        {
+          "value": "s",
+          "displayValue": "Sekunde",
+          "description": "Zeitdauer"
+        },
+        {
+          "value": "cd",
+          "displayValue": "Candela",
+          "description": "Lichtstärke"
+        },
+        {
+          "value": "m",
+          "displayValue": "Meter",
+          "description": "Länge, Distanz"
+        }
+      ]
+    },
+    {
+      "elementId": "DOM-34",
+      "name": "Umlaufdauer Dauer",
+      "description": "Einschränkung von «Dezimalzahl» für Umlaufdauer.Dauer",
+      "category": "#/Categories/DCAT-3",
+      "domainType": "Numeric",
+      "basedOn": "#/Domains/DOM-09",
+      "minValue": 1,
+      "totalDigits": 6,
+      "fractDigits": 2
+    },
+    {
+      "elementId": "DOM-35",
+      "name": "Messwert Vertrauensintervall",
+      "description": "Einschränkung von «Prozent (dezimal)» für Messwert.Vertrauensintervall",
+      "category": "#/Categories/DCAT-2",
+      "domainType": "Numeric",
+      "basedOn": "#/Domains/DOM-25",
+      "minValue": 0,
+      "totalDigits": 4,
+      "fractDigits": 2,
+      "unit": "%"
+    }
+  ],
+  "Diagrams": [
+    {
+      "elementId": "D1",
+      "name": "Gesamtmodell",
+      "diagramType": "Information model",
+      "scope": "all",
+      "view": {
+        "attributes": "all",
+        "examples": false
+      },
+      "nodes": [
+        {
+          "elementRef": "#/Entities/E1",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 37,
+            "y": -153
+          },
+          "size": {
+            "w": 198,
+            "h": 179
+          }
+        },
+        {
+          "elementRef": "#/Entities/E2",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 408,
+            "y": -168
+          },
+          "size": {
+            "w": 198,
+            "h": 42
+          }
+        },
+        {
+          "elementRef": "#/Entities/E3",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 408,
+            "y": -114
+          },
+          "size": {
+            "w": 198,
+            "h": 42
+          }
+        },
+        {
+          "elementRef": "#/Entities/E4",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 409,
+            "y": 108
+          },
+          "size": {
+            "w": 198,
+            "h": 42
+          }
+        },
+        {
+          "elementRef": "#/Entities/E5",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 784,
+            "y": 97
+          },
+          "size": {
+            "w": 198,
+            "h": 84
+          }
+        },
+        {
+          "elementRef": "#/Entities/E6",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 813,
+            "y": -166
+          },
+          "size": {
+            "w": 198,
+            "h": 160
+          }
+        },
+        {
+          "elementRef": "#/Entities/E7",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 43,
+            "y": 123
+          },
+          "size": {
+            "w": 198,
+            "h": 122
+          }
+        },
+        {
+          "elementRef": "#/Entities/E8",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 388,
+            "y": 185
+          },
+          "size": {
+            "w": 198,
+            "h": 65
+          }
+        },
+        {
+          "elementRef": "#/Entities/E9",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 407,
+            "y": -62
+          },
+          "size": {
+            "w": 198,
+            "h": 65
+          }
+        },
+        {
+          "elementRef": "#/Entities/E10",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 187,
+            "y": 377
+          },
+          "size": {
+            "w": 198,
+            "h": 103
+          }
+        },
+        {
+          "elementRef": "#/Entities/E11",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 385,
+            "y": 268
+          },
+          "size": {
+            "w": 202,
+            "h": 65
+          }
+        }
+      ],
+      "edges": [
+        {
+          "elementRef": "#/Relations/R1",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 40.9
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 763,
+              "y": 137
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 59.1
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 616,
+              "y": 146
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 627,
+                "y": 142
+              },
+              "lineType": "solid"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R2",
+          "startPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 87.4
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 561,
+              "y": -187
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 37.5
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 515,
+              "y": -189
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 581,
+                "y": -217
+              },
+              "lineType": "solid"
+            },
+            {
+              "point": {
+                "x": 482,
+                "y": -217
+              },
+              "lineType": "dashed"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R3",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 51.4,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 617,
+              "y": -132
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 13
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 793,
+              "y": -142
+            }
+          }
+        },
+        {
+          "elementRef": "#/Relations/R4",
+          "startPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 61
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 882,
+              "y": 78
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 46.6
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 944,
+              "y": 16
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 848,
+                "y": 41
+              },
+              "lineType": "solid"
+            },
+            {
+              "point": {
+                "x": 905,
+                "y": 41
+              },
+              "lineType": "dashed"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R5-1",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 46.8
+            },
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 361,
+              "y": -126
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 32.7,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed"
+          }
+        },
+        {
+          "elementRef": "#/Relations/R5-2",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 68.7,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 361,
+              "y": -76
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 45.6,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed"
+          }
+        },
+        {
+          "elementRef": "#/Relations/R5-3",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 55.9
+            },
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 313,
+              "y": 59
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 89.5,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed"
+          }
+        },
+        {
+          "elementRef": "#/Relations/R5-4",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 18.1,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 702,
+              "y": 87
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 65,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed"
+          }
+        },
+        {
+          "elementRef": "#/Relations/R5",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 49.1
+            },
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 346,
+              "y": 208
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 76.2
+            },
+            "lineEndType": "none",
+            "lineType": "dashed"
+          },
+          "route": [
+            {
+              "point": {
+                "x": 261,
+                "y": 165
+              },
+              "lineType": "dashed"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R5-5",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 36,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 365,
+              "y": -39
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 55.1,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed"
+          }
+        },
+        {
+          "elementRef": "#/Relations/R7",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 51.2,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 626,
+              "y": -100
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 46.6
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 799,
+              "y": -90
+            }
+          }
+        },
+        {
+          "elementRef": "#/Relations/R8",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 50.9,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 625,
+              "y": -36
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 86.4
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 796,
+              "y": -26
+            }
+          }
+        },
+        {
+          "elementRef": "#/Relations/R9",
+          "startPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 52.4
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 477,
+              "y": 24
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 49.9,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 529,
+              "y": 90
+            }
+          }
+        },
+        {
+          "elementRef": "#/Relations/R10",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 64.5
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 405,
+              "y": 438
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 88.1
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 1013,
+              "y": 31
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 990,
+                "y": 600
+              },
+              "lineType": "dashed"
+            },
+            {
+              "point": {
+                "x": 990,
+                "y": 6
+              },
+              "lineType": "solid"
+            },
+            {
+              "point": {
+                "x": 990,
+                "y": 6
+              },
+              "lineType": "solid"
+            },
+            {
+              "point": {
+                "x": 990,
+                "y": 58
+              },
+              "lineType": "dashed"
+            },
+            {
+              "point": {
+                "x": 987,
+                "y": 58
+              },
+              "lineType": "dashed"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R11",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 64.4
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 167,
+              "y": 436
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 22.4
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 109,
+              "y": 54
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 31,
+                "y": 578
+              },
+              "lineType": "solid"
+            },
+            {
+              "point": {
+                "x": 31,
+                "y": 77
+              },
+              "lineType": "dashed"
+            },
+            {
+              "point": {
+                "x": 136,
+                "y": 77
+              },
+              "lineType": "dashed"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R12",
+          "startPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 17.6
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 167,
+              "y": 386
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 24.9
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 136,
+              "y": 283
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 92,
+                "y": 552
+              },
+              "lineType": "dashed"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R13",
+          "startPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 80.3
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 154,
+              "y": 281
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 50,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 361,
+              "y": 302
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 202,
+                "y": 301
+              },
+              "lineType": "solid"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

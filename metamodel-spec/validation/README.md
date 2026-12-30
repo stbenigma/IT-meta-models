@@ -26,3 +26,20 @@ Options:
 positional arguments:
 -  json_file             Path to the JSON data file<br> 
 -  schema_file           Path to the JSON Schema file to validated against.
+
+## validate_semantics.py
+Prüft JSON-Modelldateien (eine Datei, mehrere Dateien oder Verzeichnisse) gegen ihr JSON-Schema (aus `$schema`)
+und gegen semantische Regeln: elementId eindeutig, Verweise `datei#/Liste/id` auflösbar, Zirkel (Warnung),
+Hierarchie-Zyklen über `parent`/`basedOn` u. a. (Fehler), doppelte Verweise, name eindeutig (bei Categories je
+`categoryType` und `parent`), `$id` = Dateiname, Importzyklen zwischen Dateien, DataModel-Regeln, Category-Typ (ein Element
+referenziert nur Categories mit passendem `categoryType`). Details im Kopf der Datei.
+
+Benötigt `pip install "jsonschema>=4.18"`.
+
+Usage:<br>
+python validate_semantics.py [verzeichnis|datei ...] [-r] [-s json-schemas] [--no-schema] [--exclude GLOB] [--strict] [-q]
+
+Kurzform aus dem Repo-Root (oder von überall): `./checksemantic [ziel ...]` (ohne Ziel: `metamodel-spec/testfiles`).
+
+Auf GitHub prüft der Workflow `.github/workflows/validate-json.yml` bei jedem Push/PR die geänderten JSON-Dateien;
+manuell startbar unter Actions > "Validate JSON models" > Run workflow (mit frei wählbarem Pfad).
