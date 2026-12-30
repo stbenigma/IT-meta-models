@@ -92,7 +92,12 @@
             "environment": {
               "description": "environment in the development process",
               "type": "string",
-              "examples": ["prod", "dev", "test", "qa"]
+              "examples": [
+                "prod",
+                "dev",
+                "test",
+                "qa"
+              ]
             },
             "variantOf": {
               "description": "the system is a variant of the referenced system. Meaning it shares many properties.\nAll properties present in the referenced system but missing in the variant are inherited from the referenced system. A property present in the variant replaces the inherited value completely (lists are not merged).\n\n**Never inherited**: `elementId`, `name`, `environment`, `variantOf`, `IPaddress`, `URL`, `systemRelations`. If one of these is missing in the variant, it is unknown or not set.\nDataFlows of the referenced system do not apply to the variant either.\n\n`variantOf` only goes one level deep and only applies to the same `systemType`.",
@@ -136,7 +141,7 @@
                             "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                           },
                           {
-                            "pattern": ".*#/(DataObjects|DataAttributes|Entities|Attributes|Relations|Categories).*$"
+                            "pattern": ".*#/(DataObjects|DataAttributes|Entities|Attributes|Relations|Categories)/.*$"
                           }
                         ]
                       }
@@ -422,11 +427,6 @@
                 }
               ]
             },
-            "bidirectional": {
-              "description": "only forward relation (false) or bidirectional (true). Default false",
-              "type": "boolean",
-              "default": false
-            },
             "protocol": {
               "description": "technology used to transfer the data. Only for point-to-point dataflows: if from or to is a system of type Interface, the protocol of the interface applies and this property must not be used.",
               "$ref": "#/$defs/Protocol"
@@ -440,7 +440,7 @@
                     "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                   },
                   {
-                    "pattern": ".*#/(DataObjects|DataAttributes|Entities|Attributes|Relations|Categories).*$"
+                    "pattern": ".*#/(DataObjects|DataAttributes|Entities|Attributes|Relations|Categories)/.*$"
                   }
                 ]
               }
@@ -454,21 +454,14 @@
                     "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
                   },
                   {
-                    "$ref": "Mappings-schema.json#/$defs/Transformation"
-                  }
-                ]
-              }
-            },
-            "bwdtransformations": {
-              "description": "List of transformations making up this dataflow in reverse direction.Only makes sens if bidirectional is true",
-              "type": "array",
-              "items": {
-                "anyOf": [
-                  {
-                    "$ref": "GeneralStructures-schema.json#/$defs/ModelReference"
-                  },
-                  {
-                    "$ref": "Mappings-schema.json#/$defs/Transformation"
+                    "allOf": [
+                      {
+                        "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                      },
+                      {
+                        "pattern": "^.*#/Transformations/.*$"
+                      }
+                    ]
                   }
                 ]
               }
@@ -487,15 +480,15 @@
       ]
     },
     "SystemRelation": {
+      "description": "logical (non data) relation from the system containing it (subject) to another system (`to`), can have an elementId",
+      "allOf": [         {
+          "$ref": "GeneralStructures-schema.json#/$defs/WeekMetaProperties"
+        }
+      ],
       "type": "object",
-      "description": "logical (non data) relation from the system containing it (subject) to another system (`to`)",
       "properties": {
-        "elementId": {
-          "description": "ID of the relation for reference purposes (optional), unique within the system containing it",
-          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties/properties/elementId"
-        },
         "relationType": {
-          "description": "To be read as: <this system> <relationType> <to>.\n\n**runsOn**: this system is executed on the system in `to`, e.g. application on platform, platform on host, virtual host on physical host.\n**uses**: this system needs a service of the system in `to` to work, without a data flow of business data (e.g. authentication, message broker).\n**replaces**: this system is the new one, the system in `to` is the old one being replaced.",
+          "description": "To be read as: <this system> <relationType> <to other system>.\n\n**runsOn**: this system is executed on the system in `to`, e.g. application on platform, platform on host, virtual host on physical host.\n**uses**: this system needs a service of the system in `to` to work, without a data flow of business data (e.g. authentication, message broker).\n**replaces**: this system is the new one, the system in `to` is the old one being replaced.",
           "type": "string",
           "enum": [
             "runsOn",
@@ -510,14 +503,6 @@
         "description": {
           "description": "text describing the purpose, reason of the relation",
           "type": "string"
-        },
-        "notes": {
-          "description": "list of additional remarks for this relation to be displayed on diagrams",
-          "$ref": "GeneralStructures-schema.json#/$defs/Notes"
-        },
-        "additionalProps": {
-          "description": "additional properties (aka user defined properties udp) are any properties of this relation added by the current modeller. They serve as an extension to the predefined properties.",
-          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
         }
       },
       "required": [

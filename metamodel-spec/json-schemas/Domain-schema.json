@@ -12,7 +12,7 @@
       "properties": {
         "technicalName": {
           "description": "unique technical name of the domain, as e.g. used in the database schema",
-          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          "$ref": "GeneralStructures-schema.json#/$defs/TechnicalName"
         },
         "domainType": {},
         "basedOn": {
@@ -26,22 +26,7 @@
         "examples": {
           "description": "some example values which are valid for this domain",
           "$ref": "GeneralStructures-schema.json#/$defs/Examples"
-        },
-        "minValue": {},
-        "maxValue": {},
-        "totalDigits": {},
-        "fractDigits": {},
-        "roundValue": {},
-        "unit": {},
-        "minLength": {},
-        "maxLength": {},
-        "syntaxRule": {},
-        "minDate": {},
-        "maxDate": {},
-        "granularity": {},
-        "contentType": {},
-        "binaryFileType": {},
-        "values": {}
+        }
       }
     },
     {
@@ -179,51 +164,76 @@
     "NumericDomain": {
       "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies).",
       "type": "object",
-      "properties": {
-        "domainType": {
-          "const": "Numeric"
-        },
-        "minValue": {
-          "description": "minimum numeric value",
-          "type": "number"
-        },
-        "maxValue": {
-          "description": "maximum numeric value",
-          "type": "number"
-        },
-        "totalDigits": {
-          "description": "maximum number of overall digits allowed to express the numeric value ",
-          "type": "integer"
-        },
-        "fractDigits": {
-          "description": "number of digits after the decimal point. Part of the totaldigits number",
-          "type": "integer"
-        },
-        "roundValue": {
-          "description": "value to round the numeric value to\n1 : to the next integer\n10: to the next tenfold of the value\n100: to the next hundredfold\n0.1: to the 1 tenth of the value\n0.05: to the five hundreth of the value",
-          "type": "number"
-        },
-        "unit": {
-          "description": "short name of the physical unit the numeric value expresses",
-          "oneOf": [
-            {
-              "type": "string"
+      "allOf": [
+        {
+          "properties": {
+            "domainType": {
+              "const": "Numeric"
             },
-            {
-              "$ref": "#/$defs/Unit"
+            "exact": {
+              "description": "value is an exact numeric value, deffined to all fractional digits, not floating point",
+              "type": "boolean",
+              "default": true
+            },
+            "minValue": {
+              "description": "minimum numeric value",
+              "type": "number"
+            },
+            "maxValue": {
+              "description": "maximum numeric value",
+              "type": "number"
+            },
+            "roundValue": {
+              "description": "value to round the numeric value to\n1 : to the next integer\n10: to the next tenfold of the value\n100: to the next hundredfold\n0.1: to the 1 tenth of the value\n0.05: to the five hundreth of the value",
+              "type": "number"
+            },
+            "unit": {
+              "description": "short name of the physical unit the numeric value expresses",
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Unit"
+                }
+              ]
             }
-          ]
+          }
         },
-        "floatPrecision": {
-          "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit), no floatPrecision -> exact (integer, decimal) number",
-          "type": "string",
-          "enum": [
-            "Single",
-            "Double"
-          ]
+        {
+          "if": {
+            "properties": {
+              "exact": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "totalDigits": {
+                "description": "maximum number of overall digits allowed to express the numeric value ",
+                "type": "integer"
+              },
+              "fractDigits": {
+                "description": "number of digits after the decimal point. Part of the totaldigits number",
+                "type": "integer"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "floatPrecision": {
+                "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit)",
+                "type": "string",
+                "enum": [
+                  "Single",
+                  "Double"
+                ]
+              }
+            }
+          }
         }
-      },
-      "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies)."
+      ]
     },
     "BinaryDomain": {
       "type": "object",

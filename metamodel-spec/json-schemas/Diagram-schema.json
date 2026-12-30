@@ -20,7 +20,6 @@
           "type": "string",
           "enum": [
             "Information model",
-            "Data model",
             "System landscape model",
             "Use case model"
           ]

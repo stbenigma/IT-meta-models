@@ -14,10 +14,14 @@
     },
     {
       "type": "object",
+      "description": "Here we define Information models and Artefact models as identical in structure. calculated in the former leads to a warning (canonical model does not have redundant attributes)\n in the latter not calcualted leads to a warning: artefact models are based on the canoncial model",
       "properties": {
         "modelType": {
           "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
-          "const": "InformationModel"
+          "enum": [
+            "InformationModel",
+            "ArtefactModel"
+          ]
         },
         "Entities": {
           "description": "List of Entities in this model",
@@ -179,30 +183,8 @@
               ]
             },
             "calculated": {
-              "description": "The attribute value is not original. It is calculated from other values",
-              "type": "object",
-              "properties": {
-                "description": {
-                  "description": "explanation, purpose of the formulae/rule"
-                },
-                "formulae": {
-                  "type": "string"
-                },
-                "elements": {
-                  "type": "array",
-                  "items": {
-                    "allOf": [
-                      {
-                        "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
-                      },
-                      {
-                        "type": "string",
-                        "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
-                      }
-                    ]
-                  }
-                }
-              }
+              "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+              "$ref": "#/$defs/Calculation"
             },
             "historicised": {
               "description": "Must a history be kept for the values of this attribute over time?\nThis implies that in the software / datsbase a mechanism must be built to keep many timestamped values for a single attribute.",
@@ -235,44 +217,41 @@
     "Relation": {
       "type": "object",
       "description": "semantical Relations between entities\n\ntelling what an instance on one side has to do with instance(s) on the other side.",
-      "properties": {
-        "elementId": {
-          "description": "unique ID of the Relation for reference purposes",
-          "type": "string"
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/WeekMetaProperties"
         },
-        "description": {
-          "description": "text describing the purpose, usage of the Relation",
-          "type": "string"
+        {
+          "properties": {
+            "elementId": {
+              "minLength": 1
+            }
+          },
+          "required": [
+            "elementId"
+          ]
         },
-        "fwd": {
-          "description": "forward: relationship end whrere we see relation starting. fwd/bwd arbitraray, i.e. carries no semantic. Both ends can point to the same entity, forming a recursive, self-referential relationship.\nThe relationtype influences the rules for the relationiship ends. See RelationEnd for details",
-          "$ref": "#/$defs/RelationEnd"
-        },
-        "bwd": {
-          "description": "backward: relationship end where we see relation ending. form/to are arbitraray. See RelationEnd for details",
-          "$ref": "#/$defs/RelationEnd"
-        },
-        "tags": {
-          "description": "list of markers for this element",
-          "$ref": "GeneralStructures-schema.json#/$defs/Tags"
-        },
-        "notes": {
-          "description": "list of additional remakrs for this element to be displayed on diagrams",
-          "$ref": "GeneralStructures-schema.json#/$defs/Notes"
-        },
-        "examples": {
-          "description": "list of example (names)  for this ",
-          "$ref": "GeneralStructures-schema.json#/$defs/Examples"
-        },
-        "additionalProps": {
-          "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
-          "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+        {
+          "properties": {
+            "fwd": {
+              "description": "forward: relationship end whrere we see relation starting. fwd/bwd arbitraray, i.e. carries no semantic. Both ends can point to the same entity, forming a recursive, self-referential relationship.\nThe relationtype influences the rules for the relationiship ends. See RelationEnd for details",
+              "$ref": "#/$defs/RelationEnd"
+            },
+            "bwd": {
+              "description": "backward: relationship end where we see relation ending. form/to are arbitraray. See RelationEnd for details",
+              "$ref": "#/$defs/RelationEnd"
+            },
+            "examples": {
+              "description": "list of example (names)  for this ",
+              "$ref": "GeneralStructures-schema.json#/$defs/Examples"
+            }
+          },
+          "required": [
+            "elementId",
+            "fwd",
+            "bwd"
+          ]
         }
-      },
-      "required": [
-        "elementId",
-        "fwd",
-        "bwd"
       ],
       "unevaluatedProperties": false,
       "examples": [
@@ -381,6 +360,7 @@
               }
             ]
           },
+          "minItems": 1,
           "examples": [
             [
               "#/Attributes/123",
@@ -392,7 +372,40 @@
           ]
         }
       },
+          "required": [
+        "elements"
+      ],
       "additionalProperties": false
+    },
+    "Calculation": {
+      "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "explanation, purpose of the formulae/rule"
+            },
+            "formulae": {
+              "type": "string"
+            },
+            "elements": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "AttributeRef": {
       "allOf": [

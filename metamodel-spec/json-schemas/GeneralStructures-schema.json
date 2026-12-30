@@ -13,11 +13,10 @@
         "SystemModel",
         "OrganisationModel",
         "SourceModel",
-        "ArtefactModel",
-        "=DataProductModel mit DataContracts, DataPorts"
+        "ArtefactModel"
       ]
     },
-    "MetaProperties": {
+    "WeekMetaProperties": {
       "type": "object",
       "description": "Properties used many of the objects \n\nalways allow $-properties like $id, $version ",
       "patternProperties": {
@@ -71,10 +70,27 @@
           "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
           "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
         }
-      },
-      "required": [
-        "name",
-        "elementId"
+      }
+    },
+    "MetaProperties": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/WeekMetaProperties"
+        },
+        {
+          "properties": {
+            "elementId": {
+              "minLength": 1
+            },
+            "name": {
+              "minLength": 1
+            }
+          },
+          "required": [
+            "elementId",
+            "name"
+          ]
+        }
       ]
     },
     "SourceRef": {

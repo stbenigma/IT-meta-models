@@ -2,25 +2,21 @@
   "$id": "DataModel-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Data model",
-  "description": "Erweiterung von DataModel-schema.json 0.9 in einer einzigen, selbständigen Datei (keine externen $refs). DataObjects sind eigenständig gespeicherte Objekte mit Schlüssel(n) und Verbindungen zu anderen DataObjects. Werte mit Struktur ohne eigene Identität sind Group-Domains (Teilattribute verweisen mit parent auf die Domain). Ein Attribut hat als Wertebereich eine Domain oder ein DataObject (Objekt-Verweis, gleichwertig zu Fremdschlüssel-Attribut + Relation). Weitere Neuerungen: Schlüsselpflicht ohne Primary Key, Kardinalität/Rollen/referentielle Aktionen an Relationen, Vererbungsdetails, Defaults, generierte Attribute, Indizes, Check-Constraints, Zielsystem. Nicht mehr abwärtskompatibel zu 0.9: DataObjects ohne keys sind ungültig. Regeln über mehrere Elemente kann JSON Schema nicht prüfen; dafür gibt es validate_datamodel_semantics.py.",
+  "description": "DataObjects sind eigenständig gespeicherte Objekte mit Schlüssel(n) und Verbindungen zu anderen DataObjects. Werte mit Struktur ohne eigene Identität sind Group-Domains (Teilattribute verweisen mit parent auf die Domain). Ein Attribut hat als Wertebereich eine Domain oder ein DataObject (Objekt-Verweis, gleichwertig zu Fremdschlüssel-Attribut + Relation). Weitere Neuerungen: Schlüsselpflicht ohne Primary Key, Kardinalität/Rollen/referentielle Aktionen an Relationen, Vererbungsdetails, Defaults, generierte Attribute, Indizes, Check-Constraints, Zielsystem. Nicht mehr abwärtskompatibel zu 0.9: DataObjects ohne keys sind ungültig. Regeln über mehrere Elemente kann JSON Schema nicht prüfen; dafür gibt es validate_datamodel_semantics.py.",
   "license": {
     "name": "Apache 2.0",
     "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
   },
   "version": "1.0",
-  "type": "object",
   "allOf": [
     {
       "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
     },
-    {
+    {  "type": "object",
       "properties": {
         "modelType": {
           "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
           "const": "DataModel"
-        },
-        "version": {
-          "type": "string"
         },
         "targetSystemType": {
           "description": "Intended implementation technology; gives dataType, indexes, keys etc. their meaning. Free text, recommended values are listed in examples.",
@@ -63,12 +59,19 @@
           "items": {
             "$ref": "#/$defs/DataAttribute"
           }
+        },
+        "Transformations": {
+          "description": "List of transformations targeting dataobjects in this model",
+          "type": "array",
+          "items": {
+            "$ref": "Mappings-schema.json#/$defs/Transformation"
+          }
         }
       },
-      "required": [
-        "DataObjects",
-        "modelType"
-      ]
+        "required": [
+          "DataObjects",
+          "modelType"
+        ]
     }
   ],
   "unevaluatedProperties": false,
@@ -85,12 +88,12 @@
     },
     "DataObject": {
       "description": "Independently stored object (table, collection, class, node, ...) with its own identity: it has attributes, at least one key (unless it inherits it via isA) and relations from/to other dataobjects.",
-      "type": "object",
       "allOf": [
         {
           "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
         }
       ],
+      "type": "object",
       "properties": {
         "category": {
           "description": "elementId of the category, categorizing this dataobject",
@@ -130,13 +133,6 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/Constraint"
-          }
-        },
-        "transformations": {
-          "description": "List of transformations having (elements of) this datamodel as target",
-          "type": "array",
-          "items": {
-            "$ref": "Mappings-schema.json#/$defs/Transformation"
           }
         }
       },
