@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.OE = window.OE || {};
 OE.build = {
- "date": "2026-12-30T14:31:12",
+ "date": "2026-12-30T20:28:40",
  "schemas": {
   "Organisation-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9"
@@ -952,8 +952,8 @@ OE.example = {
      "test-systems.json#/Systems/SYST0001",
      "test-systems.json#/Categories/TopCat",
      "test-systemdiagram.json",
-     "DataModelExtended-example.json#/DataObjects/Customer",
-     "DataModelExtended-example.json#/DataAttributes/*"
+     "test-dataModel.json#/DataObjects/Customer",
+     "test-dataModel.json#/DataAttributes/*"
     ],
     "access": [
      "c",
@@ -1003,8 +1003,8 @@ OE.example = {
      "test-systems.json#/Systems/SYST0001",
      "test-systems.json#/Categories/TopCat",
      "test-systemdiagram.json",
-     "DataModelExtended-example.json#/DataObjects/Customer",
-     "DataModelExtended-example.json#/DataAttributes/*"
+     "test-dataModel.json#/DataObjects/Customer",
+     "test-dataModel.json#/DataAttributes/*"
     ],
     "responsibilities": [
      "R",
@@ -1034,7 +1034,7 @@ OE.example = {
     ],
     "elements": [
      "testsources.json#/Sources/CH-ZG",
-     "DataModelExtended-example.json#/DataObjects/Order"
+     "test-dataModel.json#/DataObjects/Order"
     ],
     "responsibilities": [
      "R",

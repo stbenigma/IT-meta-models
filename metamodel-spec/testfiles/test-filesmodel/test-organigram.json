@@ -241,8 +241,8 @@
         "test-systems.json#/Systems/SYST0001",
         "test-systems.json#/Categories/TopCat",
         "test-systemdiagram.json",
-        "DataModelExtended-example.json#/DataObjects/Customer",
-        "DataModelExtended-example.json#/DataAttributes/*"
+        "test-dataModel.json#/DataObjects/Customer",
+        "test-dataModel.json#/DataAttributes/*"
       ],
       "access": [
         "c",
@@ -292,8 +292,8 @@
         "test-systems.json#/Systems/SYST0001",
         "test-systems.json#/Categories/TopCat",
         "test-systemdiagram.json",
-        "DataModelExtended-example.json#/DataObjects/Customer",
-        "DataModelExtended-example.json#/DataAttributes/*"
+        "test-dataModel.json#/DataObjects/Customer",
+        "test-dataModel.json#/DataAttributes/*"
       ],
       "responsibilities": [
         "R",
@@ -323,7 +323,7 @@
       ],
       "elements": [
         "testsources.json#/Sources/CH-ZG",
-        "DataModelExtended-example.json#/DataObjects/Order"
+        "test-dataModel.json#/DataObjects/Order"
       ],
       "responsibilities": [
         "R",

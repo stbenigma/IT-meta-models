@@ -412,5 +412,58 @@
       "multiValue": true,
       "collectionType": "List"
     }
+  ],
+  "Transformations": [
+    {
+      "elementId": "TF-Customer-email",
+      "name": "E-Mail aus Kunde übernehmen",
+      "description": "1:1 aus einem anderen Modell: eine Quelle, ein Ziel, keine Regel",
+      "targetObject": "#/DataObjects/Customer",
+      "targetElements": "#/DataAttributes/Customer.email",
+      "sourceElements": "Verlag-Beispiel-aus-dem-Whitepaper.json#/Attributes/A25",
+      "is1to1": true
+    },
+    {
+      "elementId": "TF-Order-payload",
+      "name": "Bestelldaten aus Payload lesen",
+      "description": "Eine Quelle, mehrere Ziele",
+      "targetObject": "#/DataObjects/Order",
+      "targetElements": [
+        "#/DataAttributes/Order.orderNo",
+        "#/DataAttributes/Order.externalId",
+        "#/DataAttributes/Order.createdAt"
+      ],
+      "sourceElements": "#/DataAttributes/Order.payload",
+      "is1to1": false,
+      "rule": "orderNo = payload->>'orderNo'; externalId = payload->>'externalId'; createdAt = (payload->>'createdAt')::timestamptz"
+    },
+    {
+      "elementId": "TF-Order-shipTo",
+      "name": "Lieferadresse bestimmen",
+      "description": "Mehrere Quellen aus verschiedenen Objekten, ein Ziel vom Typ Group",
+      "targetObject": "#/DataObjects/Order",
+      "targetElements": "#/DataAttributes/Order.shipTo",
+      "sourceElements": [
+        "#/DataAttributes/Order.customerId",
+        "#/DataAttributes/Party.id",
+        "#/DataAttributes/Customer.addresses",
+        "#/DataAttributes/D-ADDR.type"
+      ],
+      "rule": "Customer mit Party.id = Order.customerId suchen; aus Customer.addresses die Adresse mit type = 'SHIPPING' nehmen, sonst die mit type = 'MAIN', sonst leer"
+    },
+    {
+      "elementId": "TF-Order-processingTime",
+      "name": "Bearbeitungsdauer berechnen",
+      "description": "Mehrere Quellen aus dem Zielobjekt selbst, ein berechnetes Ziel; is1to1 weggelassen (Default false)",
+      "targetObject": "#/DataObjects/Order",
+      "targetElements": [
+        "#/DataAttributes/Order.processingTime"
+      ],
+      "sourceElements": [
+        "#/DataAttributes/Order.status",
+        "#/DataAttributes/Order.createdAt"
+      ],
+      "rule": "beim Wechsel von status auf 'DONE': processingTime = Minuten zwischen createdAt und dem Zeitpunkt des Wechsels; sonst leer"
+    }
   ]
 }

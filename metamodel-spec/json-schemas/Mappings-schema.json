@@ -52,9 +52,32 @@
             }
           },
           "required": [
+            "targetObject",
             "sourceElements",
             "targetElements"
-          ]
+          ],
+          "if": {
+            "properties": {
+              "is1to1": {
+                "const": true
+              }
+            },
+            "required": [
+              "is1to1"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sourceElements": {
+                "description": "is1to1: exactly one source, as single reference or list of one",
+                "maxItems": 1
+              },
+              "targetElements": {
+                "description": "is1to1: exactly one target, as single reference or list of one",
+                "maxItems": 1
+              }
+            }
+          }
         }
       ],
       "unevaluatedProperties": false

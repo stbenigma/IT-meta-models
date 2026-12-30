@@ -8,7 +8,7 @@ validate_semantics.py - prüft alle JSON-Dateien eines Verzeichnisses (oder eine
   -r             Include subdirectories
   -s DIR         Alternative directory for schemas if ‘$schema’ cannot be found relative to the file
                  (Default: ../json-schemas relative to this script, i.e. metamodel-spec/json-schemas)
-  --no-schema    Skip schema checking (checks 2–11 continue to run)
+  --no-schema    Skip schema checking (checks 2–13 continue to run)
   --exclude GLOB Exclude files/directories (pattern based on name or relative path); multiple exclusions permitted
   --strict       Warnings also result in exit code 1
   -q             Only errors and warnings, no ‘OK’ lines
@@ -63,6 +63,10 @@ Je Datei:
      geerbt      erbt sie über basedOn (mehrstufig, auch aus anderen Dateien) exact = false, ist das ein FEHLER. Das
                  Schema prüft basedOn nicht und wertet ein fehlendes exact wie true. Ein eigenes exact, das von der Basis
                  abweicht, wird nicht gemeldet. Siehe check_inherited_exact().
+13. Transfor-   Transformations: jedes targetElement muss zum targetObject gehören, sonst FEHLER. Dazu gehören seine
+     mationen    eigenen Attribute, die von Supertypen (isA bzw. inherits) geerbten und die Teilattribute von Group-Domains,
+                 die eines dieser Attribute verwendet. Ohne targetObject (Schemafehler) entfällt diese Prüfung. Fehlende oder leere rule
+                 bei einer Transformation ohne is1to1 = true ist eine WARNUNG. Siehe check_transformations().
 """
 import argparse, fnmatch, json, re, sys, unicodedata
 from pathlib import Path
@@ -75,7 +79,7 @@ sys.setrecursionlimit(10000)
 REF_RE = re.compile(r"^(?P<file>[^#\n]*)#(?P<path>(?:/[^/\n]+)+)$")
 # Eigenschaften, deren Text nie ein Verweis ist (Freitext, Muster, Schemaverweise)
 SKIP_KEYS = {"$schema", "$id", "$ref", "pattern", "description", "notes", "examples", "expression", "syntaxRule",
-             "defaultValue", "displayValue", "toolTip", "shortDescr", "default", "const"}
+             "defaultValue", "displayValue", "toolTip", "shortDescr", "default", "const", "rule"}
 # Eigenschaften, die eine Hierarchie ausdrücken (Zyklen = Fehler)
 HIERARCHY = {"parent", "parents", "parentId", "parentIds", "supertypeId", "supertypeIds", "basedOn", "runsOn"}
 # Verweise aus Schlüsseln: Teil der Identität eines Elements, kein Zirkel (keys[].elements, keys[].keyAttributes)
@@ -620,6 +624,76 @@ def check_inherited_exact(doc, docs):
     return err
 
 
+def find_element(doc, ref, docs):
+    """Verweis -> (Doc, Knoten, Element) oder None, wenn er kein einzelnes Element trifft (das meldet Prüfung 3)"""
+    if not isinstance(ref, str) or not REF_RE.match(ref):
+        return None
+    node, _ = resolve(doc, ref, docs)
+    if node is None:
+        return None
+    f = REF_RE.match(ref).group("file")
+    tdoc = docs.get(doc.path.parent / f) if f else doc
+    return tdoc, node, tdoc.coll[node[1]][node[2]]
+
+
+def dict_items(node, prop):
+    """alle Objekte der Liste node[prop]; leer, wenn die Eigenschaft fehlt oder keine Liste ist"""
+    v = node.get(prop)
+    return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+
+
+def object_scope(found, docs):
+    """Knoten, deren Attribute zu einem DataObject / einer Entity gehören: das Objekt selbst, seine Supertypen und die
+    Group-Domains, die ein Attribut dieser Knoten verwendet (jeweils mehrstufig). found = Ergebnis von find_element()"""
+    scope, todo = set(), [found]
+    while todo:
+        hit = todo.pop()
+        if hit is None or hit[1] in scope:
+            continue
+        d, node, elem = hit
+        scope.add(node)
+        for r in dict_items(elem, "dataRelations"):
+            if r.get("isA") is True:
+                todo.append(find_element(d, r.get("refDataObject"), docs))
+        for r in dict_items(d.data, "Relations"):
+            for this, other in (("fwd", "bwd"), ("bwd", "fwd")):
+                a, b = r.get(this), r.get(other)
+                if isinstance(a, dict) and isinstance(b, dict) and a.get("inherits") is True:
+                    sub = find_element(d, a.get("entity"), docs)
+                    if sub and sub[1] == node:
+                        todo.append(find_element(d, b.get("entity"), docs))
+        for a in dict_items(d.data, "DataAttributes") + dict_items(d.data, "Attributes"):
+            par = find_element(d, a.get("parent"), docs)
+            if par and par[1] == node:
+                dom = find_element(d, a.get("domain"), docs)
+                if dom and dom[2].get("domainType") == "Group":
+                    todo.append(dom)
+    return scope
+
+
+def check_transformations(doc, docs):
+    """Prüfung 13 -> (errors, warnings)"""
+    err, warn = [], []
+    for i, t in enumerate(dict_items(doc.data, "Transformations")):
+        tid = t.get("elementId", f"#{i}")
+        rule = t.get("rule")
+        if t.get("is1to1") is not True and not (isinstance(rule, str) and rule.strip()):
+            warn.append(f"Transformation {tid}: rule fehlt (nur bei is1to1 = true entbehrlich)")
+        target = find_element(doc, t.get("targetObject"), docs)
+        if target is None:
+            continue
+        scope = object_scope(target, docs)
+        refs = t.get("targetElements")
+        for ref in refs if isinstance(refs, list) else [refs]:
+            hit = find_element(doc, ref, docs)
+            if hit is None:
+                continue
+            par = find_element(hit[0], hit[2].get("parent"), docs)
+            if par is None or par[1] not in scope:
+                err.append(f"Transformation {tid}: targetElement '{ref}' gehört nicht zum targetObject '{t['targetObject']}'")
+    return err, warn
+
+
 def check_relation_verbs(m):
     """Prüfung 11 -> (errors, warnings): Verben (assocText) an Beziehungen eines InformationModels"""
     err, warn = [], []
@@ -847,6 +921,10 @@ def main(argv=None):
             r["warnings"] += vw
         # 12. totalDigits/fractDigits gegen geerbtes exact = false
         r["errors"] += check_inherited_exact(d, docs)
+        # 13. Transformationen
+        te, tw = check_transformations(d, docs)
+        r["errors"] += te
+        r["warnings"] += tw
     # 8. Importzyklen zwischen Dateien
     for f, text in import_cycles(scanned, docs):
         result[f]["warnings"].append(text)
