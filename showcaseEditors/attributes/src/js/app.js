@@ -99,7 +99,7 @@ AE.app = (function () {
     const chg = [`parent: ${from} → ${to}`].concat(plan.seq ? [`displaySeq: ${plan.seq.from} → ${plan.seq.to} (ans Ende von ${to})`] : []);
     const keep = plan.calcBy.map(t => `Berechnung von „${M.qualified(t)}“ verweist weiterhin auf ${nm}`)
       .concat(plan.calcFrom.map(t => `${nm} wird weiterhin aus „${M.qualified(t)}“ berechnet`))
-      .concat(plan.clash ? [`In ${to} gibt es bereits ein Attribut ${nm} (${plan.clash.id}) – danach doppelter Name (Warnung)`] : []);
+      .concat(plan.clash ? [`In ${to} gibt es bereits ein Attribut ${nm} (${plan.clash.id}) – danach doppelter Name (Fehler)`] : []);
     const risky = del.length || plan.clash;
     if (risky) {
       const ok = await confirmList(`${nm} von ${from} nach ${to} umhängen?`,

@@ -1857,13 +1857,14 @@
         "entity": "#/Entities/E3",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": false
       },
       "bwd": {
         "entity": "#/Entities/E1",
-        "assocText": null,
-        "cardinality": "M",
-        "mandatory": false
+        "assocText": "ist ein(e)",
+        "cardinality": "1",
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -1932,13 +1933,15 @@
         "entity": "#/Entities/E10",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E3",
-        "assocText": null,
-        "cardinality": "M",
-        "mandatory": false
+        "assocText": "ist ein(e)",
+        "cardinality": "1",
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -1992,13 +1995,15 @@
         "entity": "#/Entities/E10",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E4",
-        "assocText": null,
-        "cardinality": "M",
-        "mandatory": false
+        "assocText": "ist ein(e)",
+        "cardinality": "1",
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2022,13 +2027,15 @@
         "entity": "#/Entities/E10",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E5",
-        "assocText": null,
-        "cardinality": "M",
-        "mandatory": false
+        "assocText": "ist ein(e)",
+        "cardinality": "1",
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2262,13 +2269,15 @@
         "entity": "#/Entities/E11",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E24",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2277,13 +2286,15 @@
         "entity": "#/Entities/E11",
         "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E26",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2335,30 +2346,34 @@
       "elementId": "R47",
       "fwd": {
         "entity": "#/Entities/E46",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E45",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
       "elementId": "R48",
       "fwd": {
         "entity": "#/Entities/E46",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E42",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2380,90 +2395,102 @@
       "elementId": "R50",
       "fwd": {
         "entity": "#/Entities/E46",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E39",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
       "elementId": "R51",
       "fwd": {
         "entity": "#/Entities/E47",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E48",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
       "elementId": "R52",
       "fwd": {
         "entity": "#/Entities/E47",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E44",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
       "elementId": "R53",
       "fwd": {
         "entity": "#/Entities/E47",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E41",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
       "elementId": "R54",
       "fwd": {
         "entity": "#/Entities/E47",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E46",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
       "elementId": "R55",
       "fwd": {
         "entity": "#/Entities/E47",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "arcNumber": 1
       },
       "bwd": {
         "entity": "#/Entities/E43",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2542,9 +2569,10 @@
       },
       "bwd": {
         "entity": "#/Entities/E26",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2558,9 +2586,10 @@
       },
       "bwd": {
         "entity": "#/Entities/E36",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -2584,32 +2613,34 @@
       "elementId": "R65",
       "fwd": {
         "entity": "#/Entities/E12",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
         "mandatory": true,
         "arcNumber": 7
       },
       "bwd": {
         "entity": "#/Entities/E47",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
       "elementId": "R66",
       "fwd": {
         "entity": "#/Entities/E12",
-        "assocText": "is",
+        "assocText": "ist",
         "cardinality": "1",
         "mandatory": true,
         "arcNumber": 7
       },
       "bwd": {
         "entity": "#/Entities/E14",
-        "assocText": null,
+        "assocText": "ist ein(e)",
         "cardinality": "1",
-        "mandatory": true
+        "mandatory": true,
+        "inherits": true
       }
     },
     {
@@ -3642,6 +3673,7 @@
       "name": "Float",
       "category": "#/Categories/DOMCAT-01",
       "domainType": "Numeric",
+      "exact": false,
       "floatPrecision": "Double"
     },
     {

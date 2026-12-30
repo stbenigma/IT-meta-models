@@ -8,7 +8,10 @@
  *       externe Verweise: ohne Ordner Hinweis; mit Ordner Warnung, wenn Datei/Element fehlt
  *   (5) doppelte Verweise in sourceRefs                                   → Warnung
  *       noch „derivations“ (alter Name von sourceRefs)                     → Hinweis (Schema meldet den Fehler)
- *   (6) name je Liste und Elternteil eindeutig (Categories: je categoryType und Elternteil) → Warnung
+ *   (6) name je Liste und Elternteil eindeutig (Categories: je categoryType und Elternteil; Personen: name + firstName),
+ *       auch in Unterlisten ohne elementId (keys, dataRelations, constraints …) innerhalb ihres Elements;
+ *       verglichen ohne Gross/Klein und überzählige Leerzeichen; parent "eigeneDatei.json#/…" = "#/…";
+ *       nur innerhalb der Datei (eines Modells)                              → Fehler
  *   (7) $id entspricht dem Dateinamen                                     → Warnung
  *  (10) category (lokal) zeigt auf eine Category mit passendem categoryType (CATEGORY_TYPE_OF),
  *       parent einer Category auf eine Category gleichen categoryType       → Fehler
@@ -28,6 +31,11 @@ FY.checks = (function () {
     Sources: 'Source', Organisations: 'Organisation', Systems: 'System'
   };
   const categoryTypeOf = coll => CATEGORY_TYPE_OF[coll];
+  /** Vergleichsform eines Namens (wie norm_name in validate_semantics.py): NFC, ohne Gross/Klein, Leerzeichen zusammengefasst */
+  const normName = s => String(s).normalize('NFC').trim().split(/\s+/).join(' ').toLowerCase();
+  /** Eigenschaften, deren Inhalt keine Elemente sind (wie SKIP_KEYS in validate_semantics.py) */
+  const NAME_SKIP = new Set(['examples', 'description', 'notes', 'expression', 'syntaxRule', 'defaultValue', 'displayValue',
+    'toolTip', 'shortDescr', 'default', 'const', 'pattern']);
 
   function create(opts) {
     const M = opts.model;
@@ -100,14 +108,36 @@ FY.checks = (function () {
       const legacy = M.legacySourceRefs ? M.legacySourceRefs() : 0;
       if (legacy) add('hint', '#', `${legacy} Objekt(e) verwenden noch „${FY.docmodel.LEGACY_SOURCE_REFS}“ – heisst jetzt „${SR}“. Umbenennen: Menü → „derivations → sourceRefs umbenennen“`, '', 'Schema');
 
-      // (6) Namen eindeutig je Liste und Elternteil
+      // (6) Namen eindeutig je Liste und Elternteil (normalisiert), auch in Unterlisten ohne elementId
+      const parentKey = p => { if (typeof p !== 'string') return ''; const r = M.parseRef(p); return r && r.local ? r.key : p; };
+      const groupKey = o => [o.categoryType || '', parentKey(o.parent || o.parentId), normName(o.name),
+        typeof o.firstName === 'string' ? normName(o.firstName) : ''].join('\u0000');
+      const hasName = o => o && typeof o === 'object' && !Array.isArray(o) && typeof o.name === 'string' && o.name.trim() !== '';
       for (const coll of M.COLLS) {
         const groups = new Map();
         for (const e of M.list(coll)) {
-          if (typeof e.obj.name !== 'string') continue;
-          const g = (e.obj.parent || '') + '\u0000' + e.obj.name + '\u0000' + (e.obj.firstName || '') + '\u0000' + (e.obj.categoryType || '');
-          if (groups.has(g)) add('warn', e.key, `Name „${e.obj.name}“ doppelt (wie ${groups.get(g).id})`, `/${coll}/${e.pos}/name`);
+          if (!hasName(e.obj)) continue;
+          const g = groupKey(e.obj);
+          if (groups.has(g)) { const f = groups.get(g); add('error', e.key, `Name „${e.obj.name}“ doppelt (wie ${f.id || 'Eintrag ' + (f.pos + 1)}${f.obj.name !== e.obj.name ? ` „${f.obj.name}“` : ''})`, `/${coll}/${e.pos}/name`); }
           else groups.set(g, e);
+        }
+        // Unterlisten (keys, dataRelations, constraints …): Namen innerhalb des umgebenden Elements eindeutig
+        for (const e of M.list(coll)) {
+          const walk = (node, path) => {
+            if (Array.isArray(node)) {
+              const seen = new Map();
+              node.forEach((x, i) => {
+                if (!hasName(x)) return;
+                const g = groupKey(x);
+                if (seen.has(g)) add('error', e.key, `${M.label(e)}: Name „${x.name}“ doppelt in ${path[path.length - 1]} (Einträge ${seen.get(g) + 1} und ${i + 1})`, `/${coll}/${e.pos}/${path.join('/')}/${i}/name`);
+                else seen.set(g, i);
+              });
+              node.forEach((x, i) => walk(x, path.concat(i)));
+            } else if (node && typeof node === 'object') {
+              for (const k of Object.keys(node)) if (!NAME_SKIP.has(k)) walk(node[k], path.concat(k));
+            }
+          };
+          walk(e.obj, []);
         }
       }
 
@@ -167,5 +197,5 @@ FY.checks = (function () {
     return out;
   }
 
-  return { create, cycles, CATEGORY_TYPE_OF, categoryTypeOf };
+  return { create, cycles, CATEGORY_TYPE_OF, categoryTypeOf, normName };
 })();

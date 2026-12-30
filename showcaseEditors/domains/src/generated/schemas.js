@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.DE = window.DE || {};
 DE.build = {
- "date": "2026-12-20T15:56:33",
+ "date": "2026-12-30T14:07:05",
  "schemas": {
   "InformationModel-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -27,10 +27,14 @@ DE.schemas = {
    },
    {
     "type": "object",
+    "description": "Here we define Information models and Artefact models as identical in structure. calculated in the former leads to a warning (canonical model does not have redundant attributes)\n in the latter not calcualted leads to a warning: artefact models are based on the canoncial model",
     "properties": {
      "modelType": {
       "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
-      "const": "InformationModel"
+      "enum": [
+       "InformationModel",
+       "ArtefactModel"
+      ]
      },
      "Entities": {
       "description": "List of Entities in this model",
@@ -192,30 +196,8 @@ DE.schemas = {
         ]
        },
        "calculated": {
-        "description": "The attribute value is not original. It is calculated from other values",
-        "type": "object",
-        "properties": {
-         "description": {
-          "description": "explanation, purpose of the formulae/rule"
-         },
-         "formulae": {
-          "type": "string"
-         },
-         "elements": {
-          "type": "array",
-          "items": {
-           "allOf": [
-            {
-             "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
-            },
-            {
-             "type": "string",
-             "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
-            }
-           ]
-          }
-         }
-        }
+        "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+        "$ref": "#/$defs/Calculation"
        },
        "historicised": {
         "description": "Must a history be kept for the values of this attribute over time?\nThis implies that in the software / datsbase a mechanism must be built to keep many timestamped values for a single attribute.",
@@ -248,44 +230,41 @@ DE.schemas = {
    "Relation": {
     "type": "object",
     "description": "semantical Relations between entities\n\ntelling what an instance on one side has to do with instance(s) on the other side.",
-    "properties": {
-     "elementId": {
-      "description": "unique ID of the Relation for reference purposes",
-      "type": "string"
+    "allOf": [
+     {
+      "$ref": "GeneralStructures-schema.json#/$defs/WeekMetaProperties"
      },
-     "description": {
-      "description": "text describing the purpose, usage of the Relation",
-      "type": "string"
+     {
+      "properties": {
+       "elementId": {
+        "minLength": 1
+       }
+      },
+      "required": [
+       "elementId"
+      ]
      },
-     "fwd": {
-      "description": "forward: relationship end whrere we see relation starting. fwd/bwd arbitraray, i.e. carries no semantic. Both ends can point to the same entity, forming a recursive, self-referential relationship.\nThe relationtype influences the rules for the relationiship ends. See RelationEnd for details",
-      "$ref": "#/$defs/RelationEnd"
-     },
-     "bwd": {
-      "description": "backward: relationship end where we see relation ending. form/to are arbitraray. See RelationEnd for details",
-      "$ref": "#/$defs/RelationEnd"
-     },
-     "tags": {
-      "description": "list of markers for this element",
-      "$ref": "GeneralStructures-schema.json#/$defs/Tags"
-     },
-     "notes": {
-      "description": "list of additional remakrs for this element to be displayed on diagrams",
-      "$ref": "GeneralStructures-schema.json#/$defs/Notes"
-     },
-     "examples": {
-      "description": "list of example (names)  for this ",
-      "$ref": "GeneralStructures-schema.json#/$defs/Examples"
-     },
-     "additionalProps": {
-      "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
-      "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+     {
+      "properties": {
+       "fwd": {
+        "description": "forward: relationship end whrere we see relation starting. fwd/bwd arbitraray, i.e. carries no semantic. Both ends can point to the same entity, forming a recursive, self-referential relationship.\nThe relationtype influences the rules for the relationiship ends. See RelationEnd for details",
+        "$ref": "#/$defs/RelationEnd"
+       },
+       "bwd": {
+        "description": "backward: relationship end where we see relation ending. form/to are arbitraray. See RelationEnd for details",
+        "$ref": "#/$defs/RelationEnd"
+       },
+       "examples": {
+        "description": "list of example (names)  for this ",
+        "$ref": "GeneralStructures-schema.json#/$defs/Examples"
+       }
+      },
+      "required": [
+       "elementId",
+       "fwd",
+       "bwd"
+      ]
      }
-    },
-    "required": [
-     "elementId",
-     "fwd",
-     "bwd"
     ],
     "unevaluatedProperties": false,
     "examples": [
@@ -394,6 +373,7 @@ DE.schemas = {
         }
        ]
       },
+      "minItems": 1,
       "examples": [
        [
         "#/Attributes/123",
@@ -405,7 +385,40 @@ DE.schemas = {
       ]
      }
     },
+    "required": [
+     "elements"
+    ],
     "additionalProperties": false
+   },
+   "Calculation": {
+    "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "description": {
+        "description": "explanation, purpose of the formulae/rule"
+       },
+       "formulae": {
+        "type": "string"
+       },
+       "elements": {
+        "type": "array",
+        "items": {
+         "allOf": [
+          {
+           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          },
+          {
+           "type": "string",
+           "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
    },
    "AttributeRef": {
     "allOf": [
@@ -444,11 +457,10 @@ DE.schemas = {
      "SystemModel",
      "OrganisationModel",
      "SourceModel",
-     "ArtefactModel",
-     "=DataProductModel mit DataContracts, DataPorts"
+     "ArtefactModel"
     ]
    },
-   "MetaProperties": {
+   "WeekMetaProperties": {
     "type": "object",
     "description": "Properties used many of the objects \n\nalways allow $-properties like $id, $version ",
     "patternProperties": {
@@ -493,7 +505,7 @@ DE.schemas = {
      },
      "sourceRefs": {
       "type": "array",
-      "description": "List of semantic links to sources, explaining, defining, restricting this element",
+      "description": "List of semantic links to sources, explaining, defining, restricting this element. Not allowed on the elements of a source model (SourceModel).",
       "items": {
        "$ref": "#/$defs/SourceRef"
       }
@@ -502,10 +514,27 @@ DE.schemas = {
       "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
       "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
      }
-    },
-    "required": [
-     "name",
-     "elementId"
+    }
+   },
+   "MetaProperties": {
+    "allOf": [
+     {
+      "$ref": "#/$defs/WeekMetaProperties"
+     },
+     {
+      "properties": {
+       "elementId": {
+        "minLength": 1
+       },
+       "name": {
+        "minLength": 1
+       }
+      },
+      "required": [
+       "elementId",
+       "name"
+      ]
+     }
     ]
    },
    "SourceRef": {
@@ -768,7 +797,6 @@ DE.schemas = {
       "type": "string",
       "enum": [
        "Information model",
-       "Data model",
        "System landscape model",
        "Use case model"
       ]
@@ -1085,7 +1113,7 @@ DE.schemas = {
     "properties": {
      "technicalName": {
       "description": "unique technical name of the domain, as e.g. used in the database schema",
-      "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+      "$ref": "GeneralStructures-schema.json#/$defs/TechnicalName"
      },
      "domainType": {},
      "basedOn": {
@@ -1099,22 +1127,7 @@ DE.schemas = {
      "examples": {
       "description": "some example values which are valid for this domain",
       "$ref": "GeneralStructures-schema.json#/$defs/Examples"
-     },
-     "minValue": {},
-     "maxValue": {},
-     "totalDigits": {},
-     "fractDigits": {},
-     "roundValue": {},
-     "unit": {},
-     "minLength": {},
-     "maxLength": {},
-     "syntaxRule": {},
-     "minDate": {},
-     "maxDate": {},
-     "granularity": {},
-     "contentType": {},
-     "binaryFileType": {},
-     "values": {}
+     }
     }
    },
    {
@@ -1252,50 +1265,76 @@ DE.schemas = {
    "NumericDomain": {
     "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies).",
     "type": "object",
-    "properties": {
-     "domainType": {
-      "const": "Numeric"
-     },
-     "minValue": {
-      "description": "minimum numeric value",
-      "type": "number"
-     },
-     "maxValue": {
-      "description": "maximum numeric value",
-      "type": "number"
-     },
-     "totalDigits": {
-      "description": "maximum number of overall digits allowed to express the numeric value ",
-      "type": "integer"
-     },
-     "fractDigits": {
-      "description": "number of digits after the decimal point. Part of the totaldigits number",
-      "type": "integer"
-     },
-     "roundValue": {
-      "description": "value to round the numeric value to\n1 : to the next integer\n10: to the next tenfold of the value\n100: to the next hundredfold\n0.1: to the 1 tenth of the value\n0.05: to the five hundreth of the value",
-      "type": "number"
-     },
-     "unit": {
-      "description": "short name of the physical unit the numeric value expresses",
-      "oneOf": [
-       {
-        "type": "string"
+    "allOf": [
+     {
+      "properties": {
+       "domainType": {
+        "const": "Numeric"
        },
-       {
-        "$ref": "#/$defs/Unit"
+       "exact": {
+        "description": "value is an exact numeric value, deffined to all fractional digits, not floating point",
+        "type": "boolean",
+        "default": true
+       },
+       "minValue": {
+        "description": "minimum numeric value",
+        "type": "number"
+       },
+       "maxValue": {
+        "description": "maximum numeric value",
+        "type": "number"
+       },
+       "roundValue": {
+        "description": "value to round the numeric value to\n1 : to the next integer\n10: to the next tenfold of the value\n100: to the next hundredfold\n0.1: to the 1 tenth of the value\n0.05: to the five hundreth of the value",
+        "type": "number"
+       },
+       "unit": {
+        "description": "short name of the physical unit the numeric value expresses",
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "$ref": "#/$defs/Unit"
+         }
+        ]
        }
-      ]
+      }
      },
-     "floatPrecision": {
-      "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit), no floatPrecision -> exact (integer, decimal) number",
-      "type": "string",
-      "enum": [
-       "Single",
-       "Double"
-      ]
+     {
+      "if": {
+       "properties": {
+        "exact": {
+         "const": true
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "totalDigits": {
+         "description": "maximum number of overall digits allowed to express the numeric value ",
+         "type": "integer"
+        },
+        "fractDigits": {
+         "description": "number of digits after the decimal point. Part of the totaldigits number",
+         "type": "integer"
+        }
+       }
+      },
+      "else": {
+       "properties": {
+        "floatPrecision": {
+         "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit)",
+         "type": "string",
+         "enum": [
+          "Single",
+          "Double"
+         ]
+        }
+       }
+      }
      }
-    }
+    ]
    },
    "BinaryDomain": {
     "type": "object",
@@ -1531,7 +1570,7 @@ DE.example = {
     "name": "Often used domains",
     "categoryType": "Domain",
     "parent": "#/Categories/DOMCAT-01",
-    "description": "Basic unspecified  domains",
+    "description": "Basic often used domains",
     "additionalProps": [
      {
       "color": "#3ccd68"
@@ -1621,6 +1660,7 @@ DE.example = {
     "name": "Float",
     "category": "#/Categories/DOMCAT-01",
     "domainType": "Numeric",
+    "exact": false,
     "floatPrecision": "Double"
    },
    {

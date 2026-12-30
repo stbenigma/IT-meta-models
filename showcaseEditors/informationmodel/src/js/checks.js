@@ -4,8 +4,8 @@
  * Allgemein (common/js/checks.js): Schema (ganze Datei), eindeutige elementId, Verweise (lokal und – mit Ordner –
  * extern), doppelte sourceRefs, Namen je Liste und parent eindeutig, Kategorie-Typ, $id = Dateiname.
  * Modellierungsregeln (wie im bisherigen Editor, Whitepaper):
- *   Entitätsname doppelt (ohne Gross/klein)                                     → Fehler
- *   Attributname in einer Entität doppelt; Attribut ohne Name                    → Fehler
+ *   Entität ohne Name; Attribut ohne Name                                        → Fehler
+ *   (doppelte Entitäts- und Attributnamen meldet die allgemeine Regel (6) in common/js/checks.js)
  *   Beziehung ohne Verb (assocText) in beiden Leserichtungen                    → Fehler
  *   Beziehung mit nur einem Verb (eine Leserichtung ohne assocText)             → Warnung
  *   schwaches Verb (config.weakVerbs)                                            → Warnung
@@ -42,26 +42,12 @@ IM.checks = (function () {
       const P = (e, prop) => `/${e.coll}/${e.pos}` + (prop !== undefined ? '/' + prop : '');
       const ents = M.list('Entities');
 
-      // Namen der Entitäten
-      const names = new Map();
-      for (const x of ents) {
-        const n = (x.obj.name || '').trim().toLowerCase();
-        if (!n) { addR('error', x.key, 'Entität ohne Name', P(x, 'name'), 'noName:' + x.id); continue; }
-        if (!names.has(n)) names.set(n, []);
-        names.get(n).push(x);
-      }
-      for (const list of names.values()) if (list.length > 1) list.forEach(x => addR('error', x.key, `Der Name „${x.obj.name}“ ist mehrfach vergeben`, P(x, 'name'), 'dupEnt:' + x.id));
+      // Entitäten ohne Name (doppelte Namen: allgemeine Regel 6)
+      for (const x of ents) if (!(x.obj.name || '').trim()) addR('error', x.key, 'Entität ohne Name', P(x, 'name'), 'noName:' + x.id);
 
       for (const x of ents) {
         const en = M.short(x);
-        const an = new Map();
-        for (const a of x.attrs) {
-          const n = (a.obj.name || '').trim().toLowerCase();
-          if (!n) { addR('error', a.key, `${en}: Attribut ohne Name`, P(a, 'name'), 'attrNoName:' + a.id); continue; }
-          if (!an.has(n)) an.set(n, []);
-          an.get(n).push(a);
-        }
-        for (const list of an.values()) if (list.length > 1) addR('error', x.key, `${en}: Attributname „${list[0].obj.name}“ kommt ${list.length}× vor`, P(list[1], 'name'), 'dupAttr:' + x.id + ':' + list[0].obj.name.toLowerCase());
+        for (const a of x.attrs) if (!(a.obj.name || '').trim()) addR('error', a.key, `${en}: Attribut ohne Name`, P(a, 'name'), 'attrNoName:' + a.id);
         if (!(x.obj.description || '').trim()) addR('warn', x.key, `${en}: Beschreibung fehlt`, P(x), 'noDesc:' + x.id);
         const nr = M.plainRels(x).length;
         if (nr + x.subs.length + x.supers.length === 0) addR('warn', x.key, `${en}: „Lonely wolf“ – keine Beziehung zu anderen Entitäten`, P(x), 'lonely:' + x.id);

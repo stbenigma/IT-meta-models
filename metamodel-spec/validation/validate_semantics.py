@@ -37,10 +37,15 @@ Je Datei:
                  Schlüssel eine Beziehung zu einer anderen Entität enthält (identifizierende Beziehung), ist kein Zirkel.
   5. Doppelte    derselbe Verweis kommt in einer Liste mehrfach vor (z. B. zweimal dasselbe in sourceElements);
      Verweise    als gleich gelten auch verschieden geschriebene Verweise auf dasselbe Element. WARNUNG.
-  6. name        "name" ist in einer Liste von Elementen (mit elementId) eindeutig. Haben die Elemente eine
+  6. name        "name" ist in jeder Liste von Elementen eindeutig, auch in Listen ohne elementId (Keys,
+                 DataRelations, Constraints: eindeutig innerhalb ihres umgebenden Elements). Haben die Elemente eine
                  Eigenschaft "parent" oder "parentId", gilt die Eindeutigkeit je Elternteil (Attributnamen sind
-                 nur innerhalb ihres Objekts eindeutig). Haben die Elemente eine Eigenschaft "categoryType"
-                 (Categories), gilt die Eindeutigkeit je categoryType und Elternteil. WARNUNG.
+                 nur innerhalb ihres Objekts eindeutig); Verweise auf denselben Parent gelten als gleich, auch wenn
+                 einer den eigenen Dateinamen enthält. Haben die Elemente eine Eigenschaft "categoryType"
+                 (Categories), gilt die Eindeutigkeit je categoryType und Elternteil; bei Personen zählt name
+                 zusammen mit firstName. Verglichen wird ohne
+                 Gross-/Kleinschreibung und ohne Leerzeichen am Rand (mehrere Leerzeichen = eines). Geprüft wird nur
+                 innerhalb einer Datei (eines Modells), nie über Dateien hinweg. FEHLER.
   7. $id         "$id" (falls vorhanden) entspricht dem Dateinamen. WARNUNG.
   8. Import      Datei A verweist auf Datei B und B auf A (auch längere Ketten über mehrere Dateien). WARNUNG.
      zyklus
@@ -55,7 +60,7 @@ Je Datei:
                  = FEHLER, nur ein Verb (eine Leserichtung ohne assocText) = WARNUNG. Vererbungen (ein Ende mit
                  inherits) sind ausgenommen. Siehe check_relation_verbs().
 """
-import argparse, fnmatch, json, re, sys
+import argparse, fnmatch, json, re, sys, unicodedata
 from pathlib import Path
 from urllib.parse import urlparse
 from jsonschema import Draft202012Validator
@@ -119,7 +124,7 @@ class Doc:
         self.coll = {}       # Listenpfad "/Domains" -> {elementId: Element}  (erstes Element je ID)
         self.node_of = {}    # id(Element-dict) -> (dateiname, Listenpfad, elementId)
         self.dups = []       # (Listenpfad, elementId, Anzahl)
-        self.name_dups = []  # (Listenpfad, name, parent oder None, categoryType oder None, [elementIds])
+        self.name_dups = []  # (Listenpfad, [Namen], parent oder None, categoryType oder None, [elementIds])
         if isinstance(self.data, dict):
             self._index(self.data, "")
 
@@ -128,6 +133,7 @@ class Doc:
             for k, v in node.items():
                 self._index(v, f"{ptr}/{escape(k)}")
         elif isinstance(node, list):
+            self._names(node, ptr)
             items = [x for x in node if isinstance(x, dict) and is_identity(x.get("elementId"))]
             if items:
                 seen = {}
@@ -137,16 +143,42 @@ class Doc:
                     self.coll.setdefault(ptr, {}).setdefault(eid, x)
                     self.node_of[id(x)] = (self.label, ptr, eid)
                 self.dups += [(ptr, e, n) for e, n in seen.items() if n > 1]
-                by_name = {}
-                for x in items:
-                    nm = x.get("name")
-                    if isinstance(nm, str) and nm != "":
-                        par = next((x[k] for k in ("parent", "parentId") if isinstance(x.get(k), str)), None)
-                        ctype = x.get("categoryType") if isinstance(x.get("categoryType"), str) else None
-                        by_name.setdefault((ctype, par, nm), []).append(x["elementId"])
-                self.name_dups += [(ptr, nm, par, ctype, ids) for (ctype, par, nm), ids in by_name.items() if len(ids) > 1]
             for i, v in enumerate(node):
                 self._index(v, f"{ptr}/{i}")
+
+
+    def _names(self, node, ptr):
+        """Prüfung 6: name eindeutig in der Liste (je categoryType und Parent), normalisiert verglichen"""
+        if any(unescape(s) in SKIP_KEYS for s in ptr.split("/")[1:]):
+            return  # Beispiele, Freitext: keine Elemente
+        by_name = {}
+        for i, x in enumerate(node):
+            if not isinstance(x, dict):
+                continue
+            nm = x.get("name")
+            if not isinstance(nm, str) or not nm.strip():
+                continue
+            par = next((self._same_file_ref(x[k]) for k in ("parent", "parentId") if isinstance(x.get(k), str)), None)
+            ctype = x.get("categoryType") if isinstance(x.get("categoryType"), str) else None
+            fn = x.get("firstName") if isinstance(x.get("firstName"), str) else ""
+            ident = x["elementId"] if is_identity(x.get("elementId")) else f"[{i}]"
+            by_name.setdefault((ctype, par, norm_name(nm), norm_name(fn)), []).append((ident, f"{nm}, {fn}" if fn else nm))
+        self.name_dups += [(ptr, list(dict.fromkeys(n for _, n in v)), par, ctype, [i for i, _ in v])
+                           for (ctype, par, _, _), v in by_name.items() if len(v) > 1]
+
+    def _same_file_ref(self, ref):
+        """'eigeneDatei.json#/X/id' bzw. '<eigenes $id>#/X/id' -> '#/X/id' (gleicher Parent, anders geschrieben)"""
+        m = REF_RE.match(ref)
+        f = m.group("file") if m else ""
+        own_id = self.data.get("$id") if isinstance(self.data, dict) else None
+        if f and ((self.path.parent / f).resolve() == self.path or f == own_id):
+            return "#" + m.group("path")
+        return ref
+
+
+def norm_name(s):
+    """Vergleichsform eines Namens: Unicode-NFC, ohne Gross-/Kleinschreibung, Leerzeichen zusammengefasst"""
+    return " ".join(unicodedata.normalize("NFC", s).split()).casefold()
 
 
 def is_identity(v):
@@ -737,9 +769,10 @@ def main(argv=None):
                     same = rs[0] if len(set(rs)) == 1 else " / ".join(dict.fromkeys(rs))
                     r["warnings"].append(f"Verweis '{same}' {len(rs)}x in der Liste {ptr}")
         # 6. name eindeutig
-        for ptr, nm, par, ctype, ids in d.name_dups:
+        for ptr, nms, par, ctype, ids in d.name_dups:
             where = "".join([f" (categoryType {ctype})" if ctype else "", f" (parent {par})" if par else ""])
-            r["warnings"].append(f"name '{nm}' in '{ptr}'{where} {len(ids)}x vergeben (elementId: {', '.join(ids)})")
+            shown = " / ".join(f"'{n}'" for n in nms)
+            r["errors"].append(f"name {shown} in '{ptr}'{where} {len(ids)}x vergeben (elementId/Position: {', '.join(ids)})")
         # 7. $id = Dateiname
         did = d.data.get("$id")
         if isinstance(did, str) and urlparse(did).path.rsplit("/", 1)[-1] != d.path.name:

@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.SE = window.SE || {};
 SE.build = {
- "date": "2026-12-20T20:02:43",
+ "date": "2026-12-30T14:07:05",
  "schemas": {
   "Sources-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -188,11 +188,10 @@ SE.schemas = {
      "SystemModel",
      "OrganisationModel",
      "SourceModel",
-     "ArtefactModel",
-     "=DataProductModel mit DataContracts, DataPorts"
+     "ArtefactModel"
     ]
    },
-   "MetaProperties": {
+   "WeekMetaProperties": {
     "type": "object",
     "description": "Properties used many of the objects \n\nalways allow $-properties like $id, $version ",
     "patternProperties": {
@@ -246,10 +245,27 @@ SE.schemas = {
       "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
       "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
      }
-    },
-    "required": [
-     "name",
-     "elementId"
+    }
+   },
+   "MetaProperties": {
+    "allOf": [
+     {
+      "$ref": "#/$defs/WeekMetaProperties"
+     },
+     {
+      "properties": {
+       "elementId": {
+        "minLength": 1
+       },
+       "name": {
+        "minLength": 1
+       }
+      },
+      "required": [
+       "elementId",
+       "name"
+      ]
+     }
     ]
    },
    "SourceRef": {

@@ -8,7 +8,8 @@
  *   parent zeigt auf eine Domäne, die keine Gruppen-Domäne ist                                                  → Warnung
  *   Schlüssel (Entities.keys) enthält ein Attribut einer fremden Entität (nicht eigen, nicht geerbt)
  *     bzw. eine Beziehung, die nicht an der Entität hängt                                                       → Fehler
- *   Schlüssel enthält ein Element doppelt; Schlüssel ohne Elemente; Schlüsselname doppelt                       → Warnung
+ *   Schlüssel enthält ein Element doppelt; Schlüssel ohne Elemente                                              → Warnung
+ *   (doppelte Schlüsselnamen meldet die allgemeine Regel (6) in common/js/checks.js als Fehler)
  *   Schlüssel enthält ein mehrfaches (repeated) Attribut                                                        → Warnung
  *   calculated.elements verweist auf das Attribut selbst; Berechnung ohne formulae und description              → Warnung/Hinweis
  *   key einer Gruppen-Domäne zeigt auf ein Attribut, das kein Teil der Gruppe ist                              → Warnung
@@ -42,12 +43,10 @@ AE.checks = (function () {
 
       for (const x of M.list('Entities')) {
         const keys = Array.isArray(x.obj.keys) ? x.obj.keys : [];
-        const names = new Map();
         keys.forEach((k, ki) => {
           if (!k || typeof k !== 'object') return;
           const kp = P(x, 'keys/' + ki);
           const kn = k.name || `Schlüssel ${ki + 1}`;
-          if (typeof k.name === 'string') { if (names.has(k.name)) add('warn', x.key, `Schlüsselname „${k.name}“ doppelt in Entität „${M.short(x)}“`, kp + '/name'); else names.set(k.name, ki); }
           const els = Array.isArray(k.elements) ? k.elements : [];
           if (!els.length) add('warn', x.key, `Schlüssel „${kn}“ der Entität „${M.short(x)}“ hat keine Elemente`, kp);
           const seen = new Set();

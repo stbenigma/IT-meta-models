@@ -1,7 +1,7 @@
 /* GENERIERT von build.py – nicht von Hand ändern. */
 window.AE = window.AE || {};
 AE.build = {
- "date": "2026-12-20T20:19:56",
+ "date": "2026-12-30T14:07:05",
  "schemas": {
   "InformationModel-schema.json": "0.9",
   "GeneralStructures-schema.json": "0.9",
@@ -27,10 +27,14 @@ AE.schemas = {
    },
    {
     "type": "object",
+    "description": "Here we define Information models and Artefact models as identical in structure. calculated in the former leads to a warning (canonical model does not have redundant attributes)\n in the latter not calcualted leads to a warning: artefact models are based on the canoncial model",
     "properties": {
      "modelType": {
       "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
-      "const": "InformationModel"
+      "enum": [
+       "InformationModel",
+       "ArtefactModel"
+      ]
      },
      "Entities": {
       "description": "List of Entities in this model",
@@ -192,30 +196,8 @@ AE.schemas = {
         ]
        },
        "calculated": {
-        "description": "The attribute value is not original. It is calculated from other values",
-        "type": "object",
-        "properties": {
-         "description": {
-          "description": "explanation, purpose of the formulae/rule"
-         },
-         "formulae": {
-          "type": "string"
-         },
-         "elements": {
-          "type": "array",
-          "items": {
-           "allOf": [
-            {
-             "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
-            },
-            {
-             "type": "string",
-             "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
-            }
-           ]
-          }
-         }
-        }
+        "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+        "$ref": "#/$defs/Calculation"
        },
        "historicised": {
         "description": "Must a history be kept for the values of this attribute over time?\nThis implies that in the software / datsbase a mechanism must be built to keep many timestamped values for a single attribute.",
@@ -248,44 +230,41 @@ AE.schemas = {
    "Relation": {
     "type": "object",
     "description": "semantical Relations between entities\n\ntelling what an instance on one side has to do with instance(s) on the other side.",
-    "properties": {
-     "elementId": {
-      "description": "unique ID of the Relation for reference purposes",
-      "type": "string"
+    "allOf": [
+     {
+      "$ref": "GeneralStructures-schema.json#/$defs/WeekMetaProperties"
      },
-     "description": {
-      "description": "text describing the purpose, usage of the Relation",
-      "type": "string"
+     {
+      "properties": {
+       "elementId": {
+        "minLength": 1
+       }
+      },
+      "required": [
+       "elementId"
+      ]
      },
-     "fwd": {
-      "description": "forward: relationship end whrere we see relation starting. fwd/bwd arbitraray, i.e. carries no semantic. Both ends can point to the same entity, forming a recursive, self-referential relationship.\nThe relationtype influences the rules for the relationiship ends. See RelationEnd for details",
-      "$ref": "#/$defs/RelationEnd"
-     },
-     "bwd": {
-      "description": "backward: relationship end where we see relation ending. form/to are arbitraray. See RelationEnd for details",
-      "$ref": "#/$defs/RelationEnd"
-     },
-     "tags": {
-      "description": "list of markers for this element",
-      "$ref": "GeneralStructures-schema.json#/$defs/Tags"
-     },
-     "notes": {
-      "description": "list of additional remakrs for this element to be displayed on diagrams",
-      "$ref": "GeneralStructures-schema.json#/$defs/Notes"
-     },
-     "examples": {
-      "description": "list of example (names)  for this ",
-      "$ref": "GeneralStructures-schema.json#/$defs/Examples"
-     },
-     "additionalProps": {
-      "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
-      "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
+     {
+      "properties": {
+       "fwd": {
+        "description": "forward: relationship end whrere we see relation starting. fwd/bwd arbitraray, i.e. carries no semantic. Both ends can point to the same entity, forming a recursive, self-referential relationship.\nThe relationtype influences the rules for the relationiship ends. See RelationEnd for details",
+        "$ref": "#/$defs/RelationEnd"
+       },
+       "bwd": {
+        "description": "backward: relationship end where we see relation ending. form/to are arbitraray. See RelationEnd for details",
+        "$ref": "#/$defs/RelationEnd"
+       },
+       "examples": {
+        "description": "list of example (names)  for this ",
+        "$ref": "GeneralStructures-schema.json#/$defs/Examples"
+       }
+      },
+      "required": [
+       "elementId",
+       "fwd",
+       "bwd"
+      ]
      }
-    },
-    "required": [
-     "elementId",
-     "fwd",
-     "bwd"
     ],
     "unevaluatedProperties": false,
     "examples": [
@@ -394,6 +373,7 @@ AE.schemas = {
         }
        ]
       },
+      "minItems": 1,
       "examples": [
        [
         "#/Attributes/123",
@@ -405,7 +385,40 @@ AE.schemas = {
       ]
      }
     },
+    "required": [
+     "elements"
+    ],
     "additionalProperties": false
+   },
+   "Calculation": {
+    "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "description": {
+        "description": "explanation, purpose of the formulae/rule"
+       },
+       "formulae": {
+        "type": "string"
+       },
+       "elements": {
+        "type": "array",
+        "items": {
+         "allOf": [
+          {
+           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          },
+          {
+           "type": "string",
+           "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
+          }
+         ]
+        }
+       }
+      }
+     }
+    ]
    },
    "AttributeRef": {
     "allOf": [
@@ -444,11 +457,10 @@ AE.schemas = {
      "SystemModel",
      "OrganisationModel",
      "SourceModel",
-     "ArtefactModel",
-     "=DataProductModel mit DataContracts, DataPorts"
+     "ArtefactModel"
     ]
    },
-   "MetaProperties": {
+   "WeekMetaProperties": {
     "type": "object",
     "description": "Properties used many of the objects \n\nalways allow $-properties like $id, $version ",
     "patternProperties": {
@@ -502,10 +514,27 @@ AE.schemas = {
       "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
       "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
      }
-    },
-    "required": [
-     "name",
-     "elementId"
+    }
+   },
+   "MetaProperties": {
+    "allOf": [
+     {
+      "$ref": "#/$defs/WeekMetaProperties"
+     },
+     {
+      "properties": {
+       "elementId": {
+        "minLength": 1
+       },
+       "name": {
+        "minLength": 1
+       }
+      },
+      "required": [
+       "elementId",
+       "name"
+      ]
+     }
     ]
    },
    "SourceRef": {
@@ -768,7 +797,6 @@ AE.schemas = {
       "type": "string",
       "enum": [
        "Information model",
-       "Data model",
        "System landscape model",
        "Use case model"
       ]
@@ -1085,7 +1113,7 @@ AE.schemas = {
     "properties": {
      "technicalName": {
       "description": "unique technical name of the domain, as e.g. used in the database schema",
-      "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+      "$ref": "GeneralStructures-schema.json#/$defs/TechnicalName"
      },
      "domainType": {},
      "basedOn": {
@@ -1099,22 +1127,7 @@ AE.schemas = {
      "examples": {
       "description": "some example values which are valid for this domain",
       "$ref": "GeneralStructures-schema.json#/$defs/Examples"
-     },
-     "minValue": {},
-     "maxValue": {},
-     "totalDigits": {},
-     "fractDigits": {},
-     "roundValue": {},
-     "unit": {},
-     "minLength": {},
-     "maxLength": {},
-     "syntaxRule": {},
-     "minDate": {},
-     "maxDate": {},
-     "granularity": {},
-     "contentType": {},
-     "binaryFileType": {},
-     "values": {}
+     }
     }
    },
    {
@@ -1252,50 +1265,76 @@ AE.schemas = {
    "NumericDomain": {
     "description": "Number. exact=true (default): fixed point, e.g. money, counts (totalDigits/fractDigits apply). exact=false: floating point, approximate, e.g. measurements (floatPrecision applies).",
     "type": "object",
-    "properties": {
-     "domainType": {
-      "const": "Numeric"
-     },
-     "minValue": {
-      "description": "minimum numeric value",
-      "type": "number"
-     },
-     "maxValue": {
-      "description": "maximum numeric value",
-      "type": "number"
-     },
-     "totalDigits": {
-      "description": "maximum number of overall digits allowed to express the numeric value ",
-      "type": "integer"
-     },
-     "fractDigits": {
-      "description": "number of digits after the decimal point. Part of the totaldigits number",
-      "type": "integer"
-     },
-     "roundValue": {
-      "description": "value to round the numeric value to\n1 : to the next integer\n10: to the next tenfold of the value\n100: to the next hundredfold\n0.1: to the 1 tenth of the value\n0.05: to the five hundreth of the value",
-      "type": "number"
-     },
-     "unit": {
-      "description": "short name of the physical unit the numeric value expresses",
-      "oneOf": [
-       {
-        "type": "string"
+    "allOf": [
+     {
+      "properties": {
+       "domainType": {
+        "const": "Numeric"
        },
-       {
-        "$ref": "#/$defs/Unit"
+       "exact": {
+        "description": "value is an exact numeric value, deffined to all fractional digits, not floating point",
+        "type": "boolean",
+        "default": true
+       },
+       "minValue": {
+        "description": "minimum numeric value",
+        "type": "number"
+       },
+       "maxValue": {
+        "description": "maximum numeric value",
+        "type": "number"
+       },
+       "roundValue": {
+        "description": "value to round the numeric value to\n1 : to the next integer\n10: to the next tenfold of the value\n100: to the next hundredfold\n0.1: to the 1 tenth of the value\n0.05: to the five hundreth of the value",
+        "type": "number"
+       },
+       "unit": {
+        "description": "short name of the physical unit the numeric value expresses",
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "$ref": "#/$defs/Unit"
+         }
+        ]
        }
-      ]
+      }
      },
-     "floatPrecision": {
-      "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit), no floatPrecision -> exact (integer, decimal) number",
-      "type": "string",
-      "enum": [
-       "Single",
-       "Double"
-      ]
+     {
+      "if": {
+       "properties": {
+        "exact": {
+         "const": true
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "totalDigits": {
+         "description": "maximum number of overall digits allowed to express the numeric value ",
+         "type": "integer"
+        },
+        "fractDigits": {
+         "description": "number of digits after the decimal point. Part of the totaldigits number",
+         "type": "integer"
+        }
+       }
+      },
+      "else": {
+       "properties": {
+        "floatPrecision": {
+         "description": "only with exact=false: Single (about 7 digits, 32 bit) or Double (about 15 digits, 64 bit)",
+         "type": "string",
+         "enum": [
+          "Single",
+          "Double"
+         ]
+        }
+       }
+      }
      }
-    }
+    ]
    },
    "BinaryDomain": {
     "type": "object",
@@ -1508,7 +1547,7 @@ AE.schemas = {
 AE.example = {
  "fileName": "Verlag-Beispiel-aus-dem-Whitepaper.json",
  "data": {
-  "$id": "Verlag-Beispiel-aus-dem-Whitepaper-neue-Diagramme.json",
+  "$id": "Verlag-Beispiel-aus-dem-Whitepaper.json",
   "$schema": "../../json-schemas/InformationModel-schema.json",
   "description": "Miniwelt eines Buchverlags: wer Manuskripte schreibt und lektoriert, wie daraus Buch-Editionen und Auflagen entstehen und wer sie kauft. Prozesse, Darstellung und Datenbankanbindung gehören nicht dazu.",
   "name": "Verlag – Beispiel aus dem Whitepaper",
@@ -1883,6 +1922,10 @@ AE.example = {
      {
       "derivationType": "defines",
       "sourceElement": ""
+     },
+     {
+      "derivationType": "defines",
+      "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
      }
     ]
    },
@@ -1970,7 +2013,14 @@ AE.example = {
    {
     "elementId": "A30",
     "name": "Land",
-    "parent": "#/Entities/E4"
+    "parent": "#/Entities/E4",
+    "domain": "#/Domains/DOM-15",
+    "sourceRefs": [
+     {
+      "derivationType": "defines",
+      "sourceElement": "testsources.json#/Sources/ISO-3166-1"
+     }
+    ]
    },
    {
     "elementId": "A31",
@@ -2194,6 +2244,7 @@ AE.example = {
     "name": "Float",
     "category": "#/Categories/DOMCAT-01",
     "domainType": "Numeric",
+    "exact": false,
     "floatPrecision": "Double"
    },
    {
@@ -2255,6 +2306,30 @@ AE.example = {
      "a",
      "Information Modell",
      "$Ein-langer-name-mit_trennzeichen"
+    ]
+   },
+   {
+    "elementId": "DOM-15",
+    "name": "Land",
+    "domainType": "LOV",
+    "values": [
+     {
+      "value": "ch",
+      "displayValue": "Schweiz"
+     },
+     {
+      "value": "de",
+      "displayValue": "Deutschland"
+     },
+     {
+      "value": "gb",
+      "displayValue": "Grossbritannien"
+     }
+    ],
+    "examples": [
+     "de",
+     "fr",
+     "it"
     ]
    }
   ],
@@ -2490,7 +2565,7 @@ AE.example = {
        "lineType": "solid",
        "labelPos": {
         "x": 430,
-        "y": 501
+        "y": 500
        }
       },
       "route": [
@@ -2541,7 +2616,7 @@ AE.example = {
        "lineType": "dashed",
        "labelPos": {
         "x": 790,
-        "y": 506
+        "y": 505
        }
       },
       "route": [
@@ -2579,7 +2654,7 @@ AE.example = {
        "lineEndType": "crow's foot",
        "lineType": "solid",
        "labelPos": {
-        "x": 573,
+        "x": 574,
         "y": 743
        }
       },
@@ -2629,7 +2704,7 @@ AE.example = {
    },
    {
     "elementId": "D3",
-    "name": "Ausschnitt 1",
+    "name": "nur Buch",
     "scope": "selection",
     "view": {
      "attributes": "all",
@@ -2837,515 +2912,6 @@ AE.example = {
        "labelPos": {
         "x": 186,
         "y": 425
-       }
-      }
-     }
-    ]
-   },
-   {
-    "elementId": "D4",
-    "name": "Ausschnitt um Privatkunde",
-    "diagramType": "Information model",
-    "scope": "selection",
-    "view": {
-     "attributes": "all",
-     "examples": false
-    },
-    "nodes": [
-     {
-      "elementRef": "#/Entities/E8",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 23,
-       "y": 94
-      },
-      "size": {
-       "w": 198,
-       "h": 84
-      }
-     },
-     {
-      "elementRef": "#/Entities/E7",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 341,
-       "y": 767
-      },
-      "size": {
-       "w": 235,
-       "h": 192
-      }
-     }
-    ]
-   },
-   {
-    "elementId": "D5",
-    "name": "Ausschnitt um Autor",
-    "diagramType": "Information model",
-    "scope": "selection",
-    "view": {
-     "attributes": "all",
-     "examples": false
-    },
-    "nodes": [
-     {
-      "elementRef": "#/Entities/E1",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 60,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E2",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 460,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E4",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": -76,
-       "y": 416
-      },
-      "size": {
-       "w": 198,
-       "h": 141
-      }
-     }
-    ],
-    "edges": [
-     {
-      "elementRef": "#/Relations/R1",
-      "startPoint": {
-       "anchor": {
-        "side": "E",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 278,
-        "y": 113
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "W",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 440,
-        "y": 137
-       }
-      }
-     },
-     {
-      "elementRef": "#/Relations/R7",
-      "startPoint": {
-       "anchor": {
-        "side": "S",
-        "pos": 38.5,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 139,
-        "y": 213
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "N",
-        "pos": 63.2,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 46,
-        "y": 394
-       }
-      }
-     }
-    ]
-   },
-   {
-    "elementId": "D6",
-    "name": "Ausschnitt um Autor",
-    "diagramType": "Information model",
-    "scope": "selection",
-    "view": {
-     "attributes": "all",
-     "examples": false
-    },
-    "nodes": [
-     {
-      "elementRef": "#/Entities/E1",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 60,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E2",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 460,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E4",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": -76,
-       "y": 416
-      },
-      "size": {
-       "w": 198,
-       "h": 141
-      }
-     }
-    ],
-    "edges": [
-     {
-      "elementRef": "#/Relations/R1",
-      "startPoint": {
-       "anchor": {
-        "side": "E",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 278,
-        "y": 113
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "W",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 440,
-        "y": 137
-       }
-      }
-     },
-     {
-      "elementRef": "#/Relations/R7",
-      "startPoint": {
-       "anchor": {
-        "side": "S",
-        "pos": 38.5,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 139,
-        "y": 213
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "N",
-        "pos": 63.2,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 46,
-        "y": 394
-       }
-      }
-     }
-    ]
-   },
-   {
-    "elementId": "D7",
-    "name": "Ausschnitt um Autor",
-    "diagramType": "Information model",
-    "scope": "selection",
-    "view": {
-     "attributes": "all",
-     "examples": false
-    },
-    "nodes": [
-     {
-      "elementRef": "#/Entities/E1",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 60,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E2",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 460,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E4",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": -76,
-       "y": 416
-      },
-      "size": {
-       "w": 198,
-       "h": 141
-      }
-     }
-    ],
-    "edges": [
-     {
-      "elementRef": "#/Relations/R1",
-      "startPoint": {
-       "anchor": {
-        "side": "E",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 278,
-        "y": 113
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "W",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 440,
-        "y": 137
-       }
-      }
-     },
-     {
-      "elementRef": "#/Relations/R7",
-      "startPoint": {
-       "anchor": {
-        "side": "S",
-        "pos": 38.5,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 139,
-        "y": 213
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "N",
-        "pos": 63.2,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 46,
-        "y": 394
-       }
-      }
-     }
-    ]
-   },
-   {
-    "elementId": "D8",
-    "name": "Ausschnitt um Manuskript",
-    "diagramType": "Information model",
-    "scope": "selection",
-    "view": {
-     "attributes": "all",
-     "examples": false
-    },
-    "nodes": [
-     {
-      "elementRef": "#/Entities/E2",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 460,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E1",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 60,
-       "y": 60
-      },
-      "size": {
-       "w": 198,
-       "h": 122
-      }
-     },
-     {
-      "elementRef": "#/Entities/E3",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 60,
-       "y": 252
-      },
-      "size": {
-       "w": 198,
-       "h": 84
-      }
-     },
-     {
-      "elementRef": "#/Entities/E5",
-      "nodeType": "rounded rectangle",
-      "position": {
-       "x": 338,
-       "y": 252
-      },
-      "size": {
-       "w": 198,
-       "h": 179
-      }
-     }
-    ],
-    "edges": [
-     {
-      "elementRef": "#/Relations/R1",
-      "startPoint": {
-       "anchor": {
-        "side": "E",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 278,
-        "y": 113
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "W",
-        "pos": 50,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 440,
-        "y": 137
-       }
-      }
-     },
-     {
-      "elementRef": "#/Relations/R2",
-      "startPoint": {
-       "anchor": {
-        "side": "N",
-        "pos": 99,
-        "auto": true
-       },
-       "lineEndType": "none",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 274,
-        "y": 236
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "W",
-        "pos": 85.1,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 442,
-        "y": 188
-       }
-      }
-     },
-     {
-      "elementRef": "#/Relations/R3",
-      "startPoint": {
-       "anchor": {
-        "side": "N",
-        "pos": 75,
-        "auto": true
-       },
-       "lineEndType": "crow's foot",
-       "lineType": "solid",
-       "labelPos": {
-        "x": 506,
-        "y": 231
-       }
-      },
-      "endPoint": {
-       "anchor": {
-        "side": "S",
-        "pos": 33,
-        "auto": true
-       },
-       "lineEndType": "none",
-       "lineType": "dashed",
-       "labelPos": {
-        "x": 506,
-        "y": 212
        }
       }
      }
