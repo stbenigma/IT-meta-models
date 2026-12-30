@@ -5,6 +5,7 @@
 #   übersprungen). Wurden Schemas oder das Prüfskript geändert, werden zusätzlich alle Testdateien geprüft.
 # workflow_dispatch (Actions > "Validate JSON models" > Run workflow): frei wählbarer Pfad, rekursiv.
 name: Validate JSON models
+uses: actions/checkout@v6
 
 on:
   push:
