@@ -1,27 +1,10 @@
-{
+ {
   "$id": "Quellen.json",
   "$schema": "../../json-schemas/Sources-schema.json",
   "name": "Beispielquellen",
   "elementId": "SRC001",
   "modelType": "SourceModel",
   "Categories": [
-    {
-      "elementId": "Regulatorien",
-      "name": "Regulatorien",
-      "categoryType": "Source"
-    },
-    {
-      "elementId": "Gesetze",
-      "name": "Gesetze",
-      "categoryType": "Source",
-      "parent": "#/Categories/Regulatorien"
-    },
-    {
-      "elementId": "Verordnungen",
-      "name": "Verordnungen",
-      "categoryType": "Source",
-      "parent": "#/Categories/Regulatorien"
-    },
     {
       "elementId": "Standards",
       "name": "Standards",
@@ -38,17 +21,36 @@
       "categoryType": "Source",
       "description": "International Organization for Standardization, is an independent, non-governmental, international standard development organization composed of representatives from the national standards organizations of member countries",
       "parent": "#/Categories/Standards"
+    },
+    {
+      "elementId": "IAU",
+      "name": "IAU",
+      "categoryType": "Source",
+      "description": "Beschlüsse und Nomenklatur der International Astronomical Union",
+      "parent": "#/Categories/Standards"
+    },
+    {
+      "elementId": "Databases",
+      "name": "Databases",
+      "categoryType": "Source",
+      "description": "Astronomische Kataloge und Datenbanken",
+      "parent": "#/Categories/Knowledge"
+    },
+    {
+      "elementId": "Literature",
+      "name": "Literature",
+      "categoryType": "Source",
+      "description": "Fachbücher und Lehrwerke",
+      "parent": "#/Categories/Knowledge"
+    },
+    {
+      "elementId": "Publishers",
+      "name": "Publishers",
+      "categoryType": "Organisation",
+      "description": "Herausgeber der Quellen"
     }
   ],
   "Sources": [
-    {
-      "elementId": "ISO-639:2023",
-      "name": "ISO language codes (ISO-639)",
-      "version": "Edition 2, 2023",
-      "description": "Code for individual languages and language groups",
-      "category": "#/Categories/ISO",
-      "externalReference": "https://www.iso.org/standard/74575.html"
-    },
     {
       "elementId": "Wikipedia",
       "name": "Wikipedia",
@@ -56,26 +58,172 @@
       "externalReference": "https://www.wikipedia.org"
     },
     {
-      "elementId": "wiki-ISO-languages",
-      "name": "Wikipedia ISO Languages",
-      "parent": "#/Sources/Wikipedia",
-      "externalReference": "https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes"
-    },
-    {
-      "elementId": "EU-Reach",
-      "name": "Regulation (EC) No 1907/2006",
-      "version": "2006",
-      "category": "#/Categories/Verordnungen",
-      "description":"Regulation (EC) No 1907/2006 of the European Parliament and of the Council of 18 December 2006 concerning the Registration, Evaluation, Authorisation and Restriction of Chemicals (REACH), establishing a European Chemicals Agency, amending Directive 1999/45/EC and repealing Council Regulation (EEC) No 793/93 and Commission Regulation (EC) No 1488/94 as well as Council Directive 76/769/EEC and Commission Directives 91/155/EEC, 93/67/EEC, 93/105/EC and 2000/21/EC (Text with EEA relevance)",
-      "externalReference": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02006R1907-20241218"
-    },
-    {
       "elementId": "astro-units",
       "name": "Astronomische Einheiten",
       "category": "#/Categories/Standards",
       "description":"The astronomical system of units, formerly called the IAU (1976) System of Astronomical Constants, is a system of measurement developed for use in astronomy. It was adopted by the International Astronomical Union (IAU) in 1976 via Resolution No. 1, and has been significantly updated in 1994 and 2009.",
       "externalReference": "https://en.wikipedia.org/wiki/Astronomical_system_of_units"
+    },
+    {
+      "elementId": "IAU-2006-B5",
+      "name": "IAU Resolution B5 (2006): Definition of a Planet in the Solar System",
+      "version": "2006",
+      "description": "Definiert Planet, Zwergplanet und Kleinkörper des Sonnensystems.",
+      "category": "#/Categories/IAU",
+      "organisation": "#/Organisations/ORG-IAU",
+      "externalReference": "https://iauarchive.eso.org/static/resolutions/Resolution_GA26-5-6.pdf"
+    },
+    {
+      "elementId": "IAU-2012-B2",
+      "name": "IAU Resolution B2 (2012): Re-definition of the astronomical unit of length",
+      "version": "2012",
+      "description": "Legt die Astronomische Einheit (au) auf exakt 149 597 870 700 m fest; relevant für Perihel, Aphel und mittleren Abstand.",
+      "category": "#/Categories/IAU",
+      "organisation": "#/Organisations/ORG-IAU",
+      "externalReference": "https://iauarchive.eso.org/static/resolutions/IAU2012_English.pdf"
+    },
+    {
+      "elementId": "Planetary-Nomenclature",
+      "name": "Gazetteer of Planetary Nomenclature",
+      "description": "Verzeichnis der von der IAU genehmigten Namen von Planeten, Monden und Oberflächenmerkmalen, geführt vom USGS.",
+      "category": "#/Categories/IAU",
+      "organisation": "#/Organisations/ORG-USGS",
+      "externalReference": "https://planetarynames.wr.usgs.gov"
+    },
+    {
+      "elementId": "Planet-Satellite-Discoverers",
+      "name": "Planet and Satellite Names and Discoverers",
+      "description": "Tabelle der Planeten und Monde mit Entdeckungsdatum, Entdeckungsort und Entdecker.",
+      "parent": "#/Sources/Planetary-Nomenclature",
+      "organisation": "#/Organisations/ORG-USGS",
+      "externalReference": "https://planetarynames.wr.usgs.gov/Page/PLANETS"
+    },
+    {
+      "elementId": "MPC-Designations",
+      "name": "MPC Designations",
+      "description": "Bezeichnungssysteme für Kleinplaneten und Kometen.",
+      "category": "#/Categories/IAU",
+      "organisation": "#/Organisations/ORG-MPC",
+      "externalReference": "https://docs.minorplanetcenter.net/mpc-ops-docs/designations/"
+    },
+    {
+      "elementId": "MPC-Comet-Designations",
+      "name": "Cometary Designation System",
+      "version": "1994",
+      "description": "IAU-Beschluss von 1994 zur Bezeichnung und Benennung von Kometen, z. B. 1P/Halley.",
+      "parent": "#/Sources/MPC-Designations",
+      "organisation": "#/Organisations/ORG-MPC",
+      "externalReference": "https://docs.minorplanetcenter.net/mpc-ops-docs/designations/cometary-designation-system/"
+    },
+    {
+      "elementId": "NASA-Planetary-Fact-Sheet",
+      "name": "Planetary Fact Sheet (Metric)",
+      "description": "Vergleichstabelle der Planeten: Durchmesser, Rotationsdauer, Umlaufdauer, Perihel, Aphel, Abstand zur Sonne u. a.",
+      "category": "#/Categories/Databases",
+      "organisation": "#/Organisations/ORG-NSSDCA",
+      "externalReference": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html"
+    },
+    {
+      "elementId": "NSSDCA-Master-Catalog",
+      "name": "NSSDCA Master Catalog: Spacecraft Query",
+      "description": "Katalog vergangener, laufender und geplanter Raumfahrtmissionen der NASA und anderer Betreiber.",
+      "category": "#/Categories/Databases",
+      "organisation": "#/Organisations/ORG-NSSDCA",
+      "externalReference": "https://nssdc.gsfc.nasa.gov/nmc/SpacecraftQuery.jsp"
+    },
+    {
+      "elementId": "JPL-SSD",
+      "name": "JPL Solar System Dynamics",
+      "description": "Bahndaten und physikalische Parameter der Körper des Sonnensystems.",
+      "category": "#/Categories/Databases",
+      "organisation": "#/Organisations/ORG-JPL",
+      "externalReference": "https://ssd.jpl.nasa.gov"
+    },
+    {
+      "elementId": "JPL-SBDB",
+      "name": "Small-Body Database Lookup",
+      "description": "Bahnelemente, physikalische Parameter und Entdeckungsumstände von Asteroiden und Kometen.",
+      "parent": "#/Sources/JPL-SSD",
+      "organisation": "#/Organisations/ORG-JPL",
+      "externalReference": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html"
+    },
+    {
+      "elementId": "JPL-Satellites",
+      "name": "Planetary Satellite Physical Parameters",
+      "description": "Mittlerer Radius, Dichte und GM der Monde.",
+      "parent": "#/Sources/JPL-SSD",
+      "organisation": "#/Organisations/ORG-JPL",
+      "externalReference": "https://ssd.jpl.nasa.gov/sats/phys_par"
+    },
+    {
+      "elementId": "SIMBAD",
+      "name": "SIMBAD Astronomical Database",
+      "description": "Grunddaten, Bezeichnungen, Messwerte und Bibliografie zu Objekten ausserhalb des Sonnensystems, insbesondere Sternen.",
+      "category": "#/Categories/Databases",
+      "organisation": "#/Organisations/ORG-CDS",
+      "externalReference": "https://simbad.cds.unistra.fr/simbad/"
+    },
+    {
+      "elementId": "MKK-Atlas",
+      "name": "An Atlas of Stellar Spectra, with an Outline of Spectral Classification",
+      "version": "1943",
+      "description": "W. W. Morgan, P. C. Keenan, E. Kellman; University of Chicago Press, 1943. Ursprung der Leuchtkraftklassen der Sterne.",
+      "category": "#/Categories/Literature",
+      "externalReference": "https://ned.ipac.caltech.edu/level5/ASS_Atlas/MK_contents.html"
+    },
+    {
+      "elementId": "New-Cosmos",
+      "name": "The New Cosmos: An Introduction to Astronomy and Astrophysics",
+      "version": "5th edition",
+      "description": "A. Unsöld, B. Baschek; Springer, 5. Auflage. Lehrbuch, englische Ausgabe von «Der neue Kosmos».",
+      "category": "#/Categories/Literature",
+      "externalReference": "https://doi.org/10.1007/978-3-662-04356-1"
     }
-
+  ],
+  "Organisations": [
+    {
+      "elementId": "ORG-IAU",
+      "name": "International Astronomical Union (IAU)",
+      "category": "#/Categories/Publishers",
+      "webpage": "https://www.iau.org"
+    },
+    {
+      "elementId": "ORG-MPC",
+      "name": "Minor Planet Center (MPC)",
+      "description": "Arbeitet im Auftrag der IAU, betrieben am Smithsonian Astrophysical Observatory.",
+      "parent": "#/Organisations/ORG-IAU",
+      "webpage": "https://www.minorplanetcenter.net"
+    },
+    {
+      "elementId": "ORG-NASA",
+      "name": "NASA",
+      "description": "National Aeronautics and Space Administration",
+      "category": "#/Categories/Publishers",
+      "webpage": "https://www.nasa.gov"
+    },
+    {
+      "elementId": "ORG-JPL",
+      "name": "Jet Propulsion Laboratory (JPL)",
+      "parent": "#/Organisations/ORG-NASA",
+      "webpage": "https://www.jpl.nasa.gov"
+    },
+    {
+      "elementId": "ORG-NSSDCA",
+      "name": "NASA Space Science Data Coordinated Archive (NSSDCA)",
+      "parent": "#/Organisations/ORG-NASA",
+      "webpage": "https://nssdc.gsfc.nasa.gov"
+    },
+    {
+      "elementId": "ORG-USGS",
+      "name": "USGS Astrogeology Science Center",
+      "category": "#/Categories/Publishers",
+      "webpage": "https://www.usgs.gov/centers/astrogeology-science-center"
+    },
+    {
+      "elementId": "ORG-CDS",
+      "name": "Centre de Données astronomiques de Strasbourg (CDS)",
+      "category": "#/Categories/Publishers",
+      "webpage": "https://cds.unistra.fr"
+    }
   ]
 }
