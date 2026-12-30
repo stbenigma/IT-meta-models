@@ -1,0 +1,431 @@
+{
+  "$id": "InformationModel-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Informationmodel",
+  "license": {
+    "name": "Apache 2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+  },
+  "version": "0.9",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {
+      "type": "object",
+      "description": "Here we define Information models and Artefact models as identical in structure. calculated in the former leads to a warning (canonical model does not have redundant attributes)\n in the latter not calcualted leads to a warning: artefact models are based on the canoncial model",
+      "properties": {
+        "modelType": {
+          "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
+          "enum": [
+            "InformationModel",
+            "ArtefactModel"
+          ]
+        },
+        "Entities": {
+          "description": "List of Entities in this model",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Entity"
+          }
+        },
+        "Categories": {
+          "description": "List of groups, grouping entities or other groups",
+          "type": "array",
+          "items": {
+            "$ref": "Category-schema.json"
+          }
+        },
+        "Attributes": {
+          "description": "List of attributes in this model",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Attribute"
+          }
+        },
+        "Relations": {
+          "description": "List of IM relations in this model",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relation"
+          }
+        },
+        "Domains": {
+          "description": "List of domains defined for this model",
+          "type": "array",
+          "items": {
+            "$ref": "Domain-schema.json"
+          }
+        },
+        "Diagrams": {
+          "description": "List of diagrams defined for this model",
+          "type": "array",
+          "items": {
+            "$ref": "Diagram-schema.json"
+          }
+        }
+      },
+      "required": [
+        "Entities",
+        "modelType"
+      ]
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "Entity": {
+      "description": "Designates something that exists, a being, a tangible or abstract object with properties and relationships.\nThing of interest in the considered environment / mini-world.\nIt is an IT-system- and technology-independent and consolidated description of the structure and meaning of the thing of interest.\nAn entity  consist of individual parts (attributes, subentities, etc.).\nAn entity name is unique in the considered environment and the definition of the entity (attributes, description, rules, relationships,...) is the only valid definition expressed with this name.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "category": {
+              "description": "elementId of the category, categorizing this entity",
+              "$ref": "Category-schema.json#/$defs/CategoryRef"
+            },
+            "shortDescr": {
+              "description": "short description of element, to be used e.g. as tooltip",
+              "type": "string"
+            },
+            "synonyms": {
+              "description": "List of synonym names for this thing beeing used in old systems or out of habit. Not unique.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "examples": {
+              "description": "list of example (names)  for this ",
+              "$ref": "GeneralStructures-schema.json#/$defs/Examples"
+            },
+            "keys": {
+              "description": "List of keys containing information to identify on instance of this entity.\nA key consist of one or several attributes and relationships, whose values in combination are unequivocal, no matter how many instances there are. There may be any number of keys for one entity.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Key"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "Attribute": {
+      "description": "carrier of a value. Property of an Entity.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "shortDescr": {
+              "description": "Short text to be displayed as help to understand the purpose of this attribute in user interfaces.",
+              "type": "string"
+            },
+            "mandatory": {
+              "description": "Must this attribute always have a value? ",
+              "type": "boolean"
+            },
+            "parent": {
+              "description": "ID of the parent, this attribute is a property of: Entity or Domain ",
+              "allOf": [
+                {
+                  "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                },
+                {
+                  "oneOf": [
+                    {
+                      "pattern": "^.*#/Entities/.*$"
+                    },
+                    {
+                      "pattern": "^.*#/Domains/.*$"
+                    }
+                  ]
+                }
+              ]
+            },
+            "displaySeq": {
+              "description": "sequence number used to sort the attributes for display in an entity.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "domain": {
+              "description": "Reference to the domain, restricting the range of values for this attribute",
+              "allOf": [
+                {
+                  "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                },
+                {
+                  "pattern": "^.*#/Domains/.*$"
+                }
+              ]
+            },
+            "descriptive": {
+              "description": "The attribute is an important property to understand the meaning of the entity. Key attributes are ususally descriptive.",
+              "type": "boolean"
+            },
+            "defaultValue": {
+              "description": "Value to be set, if a data entry is created and this attribute is not given an explicit value",
+              "type": [
+                "string",
+                "number",
+                "array",
+                "object",
+                "boolean"
+              ]
+            },
+            "calculated": {
+              "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+              "$ref": "#/$defs/Calculation"
+            },
+            "historicised": {
+              "description": "Must a history be kept for the values of this attribute over time?\nThis implies that in the software / datsbase a mechanism must be built to keep many timestamped values for a single attribute.",
+              "type": "boolean"
+            },
+            "translated": {
+              "description": "This attribute value is multilingual i.e. can exist in several languages. How many and what languages is to be decided on a project/application level.\nMultilingual values of unique attributes must be unique in every language.\nThis falg implies that in the software / datsbase a mechanism must be built to keep many values (one for every language) for a single attribute.",
+              "type": "boolean"
+            },
+            "repeated": {
+              "description": "This attribute can have more than one value.\nThe sequence of the values is random and must not bear any semantic (otherwise the 1NF is violated)",
+              "type": "boolean"
+            },
+            "encrypted": {
+              "description": "The value for this attribute has to be encrypted in every storage environment",
+              "type": "boolean"
+            },
+            "examples": {
+              "description": "list of example (names)  for this ",
+              "$ref": "GeneralStructures-schema.json#/$defs/Examples"
+            }
+          },
+          "required": [
+            "parent"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "Relation": {
+      "type": "object",
+      "description": "semantical Relations between entities\n\ntelling what an instance on one side has to do with instance(s) on the other side.",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/WeekMetaProperties"
+        },
+        {
+          "properties": {
+            "elementId": {
+              "minLength": 1
+            }
+          },
+          "required": [
+            "elementId"
+          ]
+        },
+        {
+          "properties": {
+            "fwd": {
+              "description": "forward: relationship end whrere we see relation starting. fwd/bwd arbitraray, i.e. carries no semantic. Both ends can point to the same entity, forming a recursive, self-referential relationship.\nThe relationtype influences the rules for the relationiship ends. See RelationEnd for details",
+              "$ref": "#/$defs/RelationEnd"
+            },
+            "bwd": {
+              "description": "backward: relationship end where we see relation ending. form/to are arbitraray. See RelationEnd for details",
+              "$ref": "#/$defs/RelationEnd"
+            },
+            "examples": {
+              "description": "list of example (names)  for this ",
+              "$ref": "GeneralStructures-schema.json#/$defs/Examples"
+            }
+          },
+          "required": [
+            "elementId",
+            "fwd",
+            "bwd"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        "One employee works for one company - One company employs many employees",
+        "Employee is a Person - Person can be an Employee"
+      ]
+    },
+    "RelationEnd": {
+      "description": "one side of a relation starting or ending a relationship.\n\nRelation End has entity it ",
+      "type": "object",
+      "properties": {
+        "entity": {
+          "description": "ID of the entity, this relationshipend is attached to.",
+          "$ref": "#/$defs/EntityRef"
+        },
+        "arcNumber": {
+          "description": "relationship attached to this relation end is in exclusiv-or group\n\nexclusive relationship ends are grouped in a arc. All relationship ending in an arc must be attached to the same entity. An entity has at a given time only one of the relationships out of the grouped relationships.\nAre there several groups, an entity can have a relationship out of every group.\nIn a group all relationshipends must be mandataory or all must be optional. This means, an entity must or can have exactly one of the relationships",
+          "type": "integer"
+        },
+        "inboxArc": {
+          "description": "Indicator marking main subtype group. Usually displayed as entity-in-entity boxes. requires inherits and 1:1 relationships",
+          "type": "boolean"
+        },
+        "assocText": {
+          "description": "Verb (with or without a preposition), expressing, what this entity has to do with the entity on the other end.\nThis association expresses the meaning (semantic) of the relation from this entity to the other.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "bought",
+            "consists of",
+            "leads to"
+          ]
+        },
+        "cardinality": {
+          "description": "how many instances of the entity at the other end can be connected with one instace of this entitiy. Any number (M) or at most 1 (1)",
+          "type": "string",
+          "enum": [
+            "1",
+            "M"
+          ]
+        },
+        "mandatory": {
+          "description": "Is a relationship to the other entity mandatory, meaning there is at least one relationship from the instance of this entity to an instance of the other one",
+          "type": "boolean"
+        },
+        "inherits": {
+          "description": "this end of the relationships inherits all attributes, keys and relationships from the other end",
+          "type": "boolean"
+        },
+        "historicised": {
+          "description": "is the relationship temporal. Meaning, we have to keep track of all older relationhips from this entity to the other one.\nHas to be resolved with a list of foreign keys or a extra  (intersection) table",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entity",
+        "cardinality",
+        "mandatory"
+      ],
+      "if": {
+        "properties": {
+          "inherits": {
+            "const": true
+          }
+        },
+        "required": [
+          "inherits"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cardinality": {
+            "const": "1"
+          },
+          "mandatory": {
+            "const": true
+          }
+        }
+      },
+      "examples": [
+        "Adress (ENTI0001) lies in exactly 1 Zip code area (ENTI007) - Zip code area contains optionally many Adresses"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Key": {
+      "description": "combination of attributes and (functional or 1:1) relationships whose combined values are unique over all instances of an entity",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "name, identifying the key within the entity",
+          "type": "string",
+          "minLength": 1
+        },
+        "elements": {
+          "description": "List id's of key elements ( attribute  or relationships)",
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+              },
+              {
+                "pattern": "#/(Relations|Attributes)/[^/]+$"
+              }
+            ]
+          },
+          "minItems": 1,
+          "examples": [
+            [
+              "#/Attributes/123",
+              "#/Relations/RELA1"
+            ],
+            [
+              "#/Attributes/ATTR1"
+            ]
+          ]
+        }
+      },
+          "required": [
+        "elements"
+      ],
+      "additionalProperties": false
+    },
+    "Calculation": {
+      "description": "The attribute value is not original. It is calculated from other values,\nexception in Informatino model, normal in ArtefactModel",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "explanation, purpose of the formulae/rule"
+            },
+            "formulae": {
+              "type": "string"
+            },
+            "elements": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AttributeRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/Attributes/.*$"
+        }
+      ]
+    },
+    "EntityRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/Entities/.*$"
+        }
+      ]
+    }
+  }
+}

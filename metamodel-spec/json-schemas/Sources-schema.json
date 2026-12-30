@@ -1,0 +1,164 @@
+{
+  "$id": "Sources-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "0.9",
+  "type": "object",
+  "description": "List of external Sources, relevant for this environment.",
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "modelType": {
+          "allOf": [
+            {
+              "$ref": "GeneralStructures-schema.json#/$defs/ModelType"
+            },
+            {
+              "const": "SourceModel"
+            }
+          ]
+        },
+        "Categories": {
+          "description": "Cagegories to group sources",
+          "type": "array",
+          "items": {
+            "$ref": "Category-schema.json",
+            "properties": {
+              "sourceRefs": false
+            }
+          }
+        },
+        "Sources": {
+          "description": "List of external documentation elements, relevant for our environment ",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Source"
+          }
+        },
+        "Organisations": {
+          "description": "List of external organsiations providing standards, laws, etc.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Organisation"
+          }
+        },
+        "sourceRefs": false
+      },
+      "required": [
+        "Sources",
+        "modelType"
+      ]
+    }
+  ],
+  "unevaluatedProperties": false,
+  "examples": [
+    "SAP-systems",
+    "Accounting",
+    "external databases"
+  ],
+  "$defs": {
+    "Source": {
+      "description": "external Source, relevant for this environment.",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "externalReference": {
+              "description": "uri (link to any kind of storage) identifying the source document, webpage...",
+              "$ref": "GeneralStructures-schema.json#/$defs/URI"
+            },
+            "category": {
+              "description": "elementId of a category this source is grouped in",
+              "$ref": "Category-schema.json#/$defs/CategoryRef"
+            },
+            "organisation": {
+              "description": "elementId of the organisation, responsible for this source",
+              "$ref": "#/$defs/OrganisationRef"
+            },
+            "parent": {
+              "description": "elementId of a parent source, e.g. for chapters",
+              "$ref": "#/$defs/SourceRef"
+            },
+            "sourceRefs": false
+          },
+          "not": {
+            "required": [
+              "category",
+              "parent"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        "ISO-4681",
+        "CH-ZGB-P113",
+        "Company UIX guidelines"
+      ]
+    },
+    "Organisation": {
+      "description": "external organisation, relevant for this environment.",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "webpage": {
+              "description": "uri (link to electronical entry point for organisation) ",
+              "$ref": "GeneralStructures-schema.json#/$defs/URI"
+            },
+            "category": {
+              "description": "elementId of a category this organisation is grouped in",
+              "$ref": "Category-schema.json#/$defs/CategoryRef"
+            },
+            "parent": {
+              "description": "elementId of a parent organisation",
+              "$ref": "#/$defs/OrganisationRef"
+            },
+            "sourceRefs": false
+          },
+          "not": {
+            "required": [
+              "category",
+              "parent"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        "ISO",
+        "Swiss Customs",
+        "GS1"
+      ]
+    },
+    "SourceRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/Sources/.*$"
+        }
+      ]
+    },
+    "OrganisationRef": {
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+        },
+        {
+          "pattern": "^.*#/Organisations/.*$"
+        }
+      ]
+    }
+  }
+}

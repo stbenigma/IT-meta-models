@@ -13,11 +13,10 @@
         "SystemModel",
         "OrganisationModel",
         "SourceModel",
-        "ArtefactModel",
-        "=DataProductModel mit DataContracts, DataPorts"
+        "ArtefactModel"
       ]
     },
-    "MetaProperties": {
+    "WeekMetaProperties": {
       "type": "object",
       "description": "Properties used many of the objects \n\nalways allow $-properties like $id, $version ",
       "patternProperties": {
@@ -60,34 +59,56 @@
             "published"
           ]
         },
-        "derivations": {
+        "sourceRefs": {
           "type": "array",
-          "description": "List of semantic links to sources, explaining, defining, restricting this element",
+          "description": "List of semantic links to sources, explaining, defining, restricting this element. Not allowed on the elements of a source model (SourceModel).",
           "items": {
-            "$ref": "#/$defs/Derivation"
+            "$ref": "#/$defs/SourceRef"
           }
         },
         "additionalProps": {
           "description": "additional properties (aka user defined properties udp) are  any properties of an this element  added by the current modeller. They serve as an extension to the predfefined element properties.",
           "$ref": "GeneralStructures-schema.json#/$defs/AdditionalProperties"
         }
-      },
-      "required": [
-        "name",
-        "elementId"
+      }
+    },
+    "MetaProperties": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/WeekMetaProperties"
+        },
+        {
+          "properties": {
+            "elementId": {
+              "minLength": 1
+            },
+            "name": {
+              "minLength": 1
+            }
+          },
+          "required": [
+            "elementId",
+            "name"
+          ]
+        }
       ]
     },
-    "Derivation": {
+    "SourceRef": {
       "type": "object",
       "description": "Links one element of any model to another in semantic terms. The source provides information for a more complete understanding of the meaning or purpose of the target.\n\nThis is model information. It concerns information for understanding elements, not data values carried by the elements . (See the Transformations for other mappings).\n\nSince derivation is part of the meta model, it is possible between all model elements.",
       "properties": {
         "derivationType": {
           "description": "Kind of information the source provides for the target",
           "type": "string",
-          "examples": [
+          "enum": [
             "defines",
             "restricts",
-            "explains"
+            "explains",
+            "supplements"
+          ],
+          "examples": [
+            "defines",
+            "restricts"
           ]
         },
         "sourceElement": {

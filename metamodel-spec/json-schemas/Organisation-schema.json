@@ -1,0 +1,431 @@
+{
+  "$id": "Organisation-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "0.9",
+  "type": "object",
+  "description": "Structure of an organisation (oranisational units, posts, roles, persons, rights, responsibilites)",
+  "allOf": [
+    {
+      "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "modelType": {
+          "$ref": "GeneralStructures-schema.json#/$defs/ModelType",
+          "const": "OrganisationModel"
+        },
+        "OrgUnits": {
+          "description": "list of organisation units building the hierarchical structure of this organisation",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OrgUnit"
+          }
+        },
+        "Posts": {
+          "description": "list of posts (jobdescriptions) needed to fullfill the organisatinos goals hold by persons",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Post"
+          }
+        },
+        "Roles": {
+          "description": "list of roles (admissions, access) to govern access to any elements",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Role"
+          }
+        },
+        "Persons": {
+          "description": "list of (real) persons taking over roles or posts",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Person"
+          }
+        },
+        "Rights": {
+          "type": "array",
+          "description": "mapping of rights to roles",
+          "items": {
+            "$ref": "#/$defs/RightRule"
+          }
+        },
+        "Responsibilities": {
+          "type": "array",
+          "description": "mapping of responsibilities (RACI+) on elements to orgUnits, posts and persons",
+          "items": {
+            "$ref": "#/$defs/ResponsibilityRule"
+          }
+        }
+      },
+      "required": [
+        "modelType"
+      ]
+    }
+  ],
+  "unevaluatedProperties": false,
+  "examples": [
+    "foryouandyourcustomers",
+    "BASF",
+    "My Company"
+  ],
+  "$defs": {
+    "OrgUnit": {
+      "type": "object",
+      "description": "Organisational unit of this company/project, Mono hierachical organized. A Org Unit can have 1 parent.",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "parent": {
+              "description": "elementId of parent orgUnit",
+              "allOf": [
+                {
+                  "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                },
+                {
+                  "pattern": "^.*#/OrgUnits/.*$"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "elementId": "OU-FIN",
+          "name": "Finance"
+        },
+        {
+          "elementId": "OU-FIN-HIR",
+          "name": "Hiring",
+          "parent": "#/OrgUnits/OU-FIN"
+        }
+      ]
+    },
+    "Post": {
+      "type": "object",
+      "description": "Post, job, position to fullfil some tasks in the company\nhierachically organized, a post ran report to a (parent-)post",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "description": "communication channels, parent and assigned roles",
+          "properties": {
+            "eMail": {
+              "description": "email address used to contact this person",
+              "type": "string",
+              "pattern": "^[^@]+@.+$"
+            },
+            "phone": {
+              "description": "telefon number to contact person for business issues",
+              "type": "string",
+              "minLength": 8
+            },
+            "reportsTo": {
+              "description": "Post a holder of this post is reporting to",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                    },
+                    {
+                      "pattern": "^.*#/Posts/.*$"
+                    }
+                  ]
+                }
+              ]
+            },
+            "hasRoles": {
+              "description": "List of roles, assigned to this post and inherited by all persons holding this post",
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "pattern": "^.*#/Roles/.*$"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "elementId": "ceo",
+          "name": "Chief executive officer",
+          "hasRoles": [
+            "#/Roles/allReadAccess"
+          ]
+        },
+        {
+          "elementId": "cfo",
+          "name": "Chief financial officer",
+          "reportsTo": "#/Posts/ceo",
+          "hasRoles": [
+            "#/Roles/allFinanceRoles"
+          ]
+        }
+      ]
+    },
+    "Role": {
+      "type": "object",
+      "description": "named role granted access rights for elements in the organisation.\n Roles can be assigned acces rights like c(reate), u(pdate), e(execure) an element",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "hasRoles": {
+              "description": "specifying roles assigned to me, and therefore inherited by me: List of roles combined in this role.\nWhoever holds me, holds all of my children and grandchildren ",
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "pattern": "^.*#/Roles/.*$"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "elementId": "FIN-BA-X-RW",
+          "name": "read-write access to bank accounts on bank X",
+          "hasRoles": [
+            "#/Roles/FIN-READALL"
+          ]
+        }
+      ]
+    },
+    "Person": {
+      "type": "object",
+      "description": "living person with name and firstname and contact information",
+      "allOf": [
+        {
+          "$ref": "GeneralStructures-schema.json#/$defs/MetaProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "firstName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "alias": {
+              "description": "short name, nickname to be used in document to reference author, contributor, addressee",
+              "type": "string",
+              "minLength": 1
+            },
+            "eMail": {
+              "description": "email address used to contact this person",
+              "type": "string",
+              "pattern": "^[^@]+@.+$"
+            },
+            "phone": {
+              "description": "telefon number to contact person for business issues",
+              "type": "string",
+              "minLength": 8
+            },
+            "worksIn": {
+              "description": "List of orgUnits this person works for",
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "pattern": "^.*#/OrgUnits/.*$"
+                  }
+                ]
+              }
+            },
+            "fillsPosts": {
+              "description": "List of posts (jobs) this person works in",
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "pattern": "^.*#/Posts/.*$"
+                  }
+                ]
+              }
+            },
+            "hasRoles": {
+              "description": "List of roles, directly assigned to this person",
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+                  },
+                  {
+                    "pattern": "^.*#/Roles/.*$"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false,
+      "examples": [
+        {
+          "elementId": "EMP00003",
+          "name": "Doe",
+          "firstName": "John",
+          "worksIn": [
+            "#/OrgUnits/OU1"
+          ],
+          "fillsPosts": [
+            "#/Posts/cfo"
+          ],
+          "hasRoles": [
+            "#/Roles/ReadAll"
+          ]
+        }
+      ]
+    },
+    "RightRule": {
+      "type": "object",
+      "description": "defines a rule to give access rights to elements, Rights can only be assigned to roles.\n a right for a single person has to be defined over a a role for this person.",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+              },
+              {
+                "pattern": "^.*#/Roles/.*$"
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "access": {
+          "type": "array",
+          "description": "kind of data access granted to a role",
+          "items": {
+            "type": "string",
+            "description": "c(reate), r(read), u(pdate), d(elete), a(dmin), e(xecute)",
+            "enum": [
+              "c",
+              "r",
+              "u",
+              "d",
+              "a",
+              "e"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "roles",
+        "elements",
+        "access"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ResponsibilityRule": {
+      "type": "object",
+      "description": "RACI+ definition for dutys and rights on elements\nCan be given to OrgUnits, Posts and Persons",
+      "properties": {
+        "actors": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+              },
+              {
+                "oneOf": [
+                  {
+                    "pattern": "^.*#/OrgUnits/.*$"
+                  },
+                  {
+                    "pattern": "^.*#/Posts/.*$"
+                  },
+                  {
+                    "pattern": "^.*#/Persons/.*$"
+                  }
+                ]
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "responsibilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "R(esponsible), A(ccountable), C(onsulted), I(nformed), V(erifyer), S(upporter)",
+            "enum": [
+              "R",
+              "A",
+              "C",
+              "I",
+              "V",
+              "S"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "actors",
+        "elements",
+        "responsibilities"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

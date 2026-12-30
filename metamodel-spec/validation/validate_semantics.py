@@ -2,9 +2,23 @@
 """
 validate_semantics.py - prüft alle JSON-Dateien eines Verzeichnisses (oder eine einzelne Datei).
 
+  python validate_semantics.py [directory|file ...] [-r] [-s json-schemas] [--no-schema]
+                                          [--exclude GLOB ...] [--strict] [-q]
+  directory|file  one or more targets (default: current directory); but only the specified ones are reported
+  -r             Include subdirectories
+  -s DIR         Alternative directory for schemas if ‘$schema’ cannot be found relative to the file
+                 (Default: ../json-schemas relative to this script, i.e. metamodel-spec/json-schemas)
+  --no-schema    Skip schema checking (checks 2–11 continue to run)
+  --exclude GLOB Exclude files/directories (pattern based on name or relative path); multiple exclusions permitted
+  --strict       Warnings also result in exit code 1
+  -q             Only errors and warnings, no ‘OK’ lines
+Exit code: 0 = no errors, 1 = errors (including warnings if --strict is used), 2 = invocation/directory problem.
+
 Je Datei:
   1. Schema      Struktur gegen das Schema aus "$schema" (relativ zur Datei; Ersatz: gleichnamige Datei in
-                 --schema-dir). Schemadateien (mit "$schema": "https://...") werden übersprungen.
+                 --schema-dir). Schemadateien (mit "$schema": "https://...") werden übersprungen. Folgefehler
+                 von unevaluatedProperties (korrekte Eigenschaften gelten als "unexpected", weil daneben oder darunter
+                 etwas anderes fehlerhaft ist) werden unterdrückt; sie erscheinen wieder, wenn der Rest stimmt.
   2. elementId   in jeder Liste von Elementen (Typ, z. B. /Domains, /Categories) eindeutig.
                  (Eine Eigenschaft elementId, deren Wert selbst ein Verweis ist, z. B. in Diagrammen, zählt nicht
                  als Identifikator.)
@@ -17,31 +31,40 @@ Je Datei:
                  Kontext des ganzen Modells auflösen und melden hier Fehler; dafür gibt es --exclude.
   4. Zirkel      Verweise zwischen Elementen, die im Kreis laufen (A -> B -> A, auch längere), werden als
                  WARNUNG ausgegeben (Selbstverweise nicht). Kreise über reine Hierarchie-Eigenschaften
-                 (parent, parents, parentId, supertypeId, ...) sind dagegen FEHLER; Hierarchie-Eigenschaften zählen
-                 bei den Warnungen nicht mit (Enthaltensein ist kein Zirkel: Objekt -> Schlüssel -> Attribut -> parent).
+                 (parent, parents, parentId, supertypeId, basedOn, runsOn, ...) sind dagegen FEHLER; Hierarchie-Eigenschaften
+                 zählen bei den Warnungen nicht mit (Enthaltensein ist kein Zirkel: Objekt -> Schlüssel -> Attribut ->
+                 parent). Ebenso nicht Verweise aus Schlüsseln (keys[].elements / keyAttributes): eine Entität, deren
+                 Schlüssel eine Beziehung zu einer anderen Entität enthält (identifizierende Beziehung), ist kein Zirkel.
   5. Doppelte    derselbe Verweis kommt in einer Liste mehrfach vor (z. B. zweimal dasselbe in sourceElements);
      Verweise    als gleich gelten auch verschieden geschriebene Verweise auf dasselbe Element. WARNUNG.
-  6. name        "name" ist in einer Liste von Elementen (mit elementId) eindeutig. Haben die Elemente eine
+  6. name        "name" ist in jeder Liste von Elementen eindeutig, auch in Listen ohne elementId (Keys,
+                 DataRelations, Constraints: eindeutig innerhalb ihres umgebenden Elements). Haben die Elemente eine
                  Eigenschaft "parent" oder "parentId", gilt die Eindeutigkeit je Elternteil (Attributnamen sind
-                 nur innerhalb ihres Objekts eindeutig). WARNUNG.
+                 nur innerhalb ihres Objekts eindeutig); Verweise auf denselben Parent gelten als gleich, auch wenn
+                 einer den eigenen Dateinamen enthält. Haben die Elemente eine Eigenschaft "categoryType"
+                 (Categories), gilt die Eindeutigkeit je categoryType und Elternteil; bei Personen zählt name
+                 zusammen mit firstName. Verglichen wird ohne
+                 Gross-/Kleinschreibung und ohne Leerzeichen am Rand (mehrere Leerzeichen = eines). Geprüft wird nur
+                 innerhalb einer Datei (eines Modells), nie über Dateien hinweg. FEHLER.
   7. $id         "$id" (falls vorhanden) entspricht dem Dateinamen. WARNUNG.
   8. Import      Datei A verweist auf Datei B und B auf A (auch längere Ketten über mehrere Dateien). WARNUNG.
      zyklus
   9. DataModel   zusätzliche Regeln für Dateien mit DataModel-schema.json (Schlüssel, Fremdschlüssel, refKey,
                  Group-Domains, Objekt-Verweise, isA), siehe check_datamodel().
-
-Aufruf:
-  python validate_semantics.py [verzeichnis|datei] [-r] [-s json-schemas] [--no-schema]
-                                          [--exclude GLOB ...] [--strict] [-q]
-  -r             Unterverzeichnisse einbeziehen
-  -s DIR         Quelle-Verzeichnis für Schemas (Default: json-schemas neben diesem Skript)
-  --no-schema    Schema-Prüfung überspringen (Prüfungen 2-9 laufen weiter)
-  --exclude GLOB Dateien/Verzeichnisse ausschließen (Muster auf Name oder relativen Pfad), mehrfach möglich
-  --strict       Warnungen führen ebenfalls zu Exit-Code 1
-  -q             nur Fehler und Warnungen, keine OK-Zeilen
-Exit-Code: 0 = keine Fehler, 1 = Fehler (bei --strict auch Warnungen), 2 = Aufruf-/Verzeichnisproblem.
+ 10. Category-   ein Element darf nur Categories seines Typs referenzieren (categoryType, auch dateiübergreifend):
+     Typ         Entities.category -> Entity, Domains.category -> Domain, DataObjects.category -> DataObject,
+                 Sources.category -> Source, Organisations.category -> Organisation, Systems.category und
+                 DataFlows.from/to -> System; Categories.parent -> gleicher categoryType wie die Unterkategorie.
+                 Abweichung = FEHLER, fehlender categoryType am Ziel = WARNUNG. Siehe CATEGORY_TYPE_OF.
+11. Verben     InformationModel (Relations mit fwd/bwd): Beziehung ohne Verb (assocText) in beiden Leserichtungen
+                 = FEHLER, nur ein Verb (eine Leserichtung ohne assocText) = WARNUNG. Vererbungen (ein Ende mit
+                 inherits) sind ausgenommen. Siehe check_relation_verbs().
+12. exact       Numeric-Domänen: setzt eine Domäne totalDigits oder fractDigits, ohne selbst "exact" anzugeben, und
+     geerbt      erbt sie über basedOn (mehrstufig, auch aus anderen Dateien) exact = false, ist das ein FEHLER. Das
+                 Schema prüft basedOn nicht und wertet ein fehlendes exact wie true. Ein eigenes exact, das von der Basis
+                 abweicht, wird nicht gemeldet. Siehe check_inherited_exact().
 """
-import argparse, fnmatch, json, re, sys
+import argparse, fnmatch, json, re, sys, unicodedata
 from pathlib import Path
 from urllib.parse import urlparse
 from jsonschema import Draft202012Validator
@@ -54,8 +77,24 @@ REF_RE = re.compile(r"^(?P<file>[^#\n]*)#(?P<path>(?:/[^/\n]+)+)$")
 SKIP_KEYS = {"$schema", "$id", "$ref", "pattern", "description", "notes", "examples", "expression", "syntaxRule",
              "defaultValue", "displayValue", "toolTip", "shortDescr", "default", "const"}
 # Eigenschaften, die eine Hierarchie ausdrücken (Zyklen = Fehler)
-HIERARCHY = {"parent", "parents", "parentId", "parentIds", "supertypeId", "supertypeIds"}
+HIERARCHY = {"parent", "parents", "parentId", "parentIds", "supertypeId", "supertypeIds", "basedOn", "runsOn"}
+# Verweise aus Schlüsseln: Teil der Identität eines Elements, kein Zirkel (keys[].elements, keys[].keyAttributes)
+KEY_REF_RE = re.compile(r"/keys/\d+/(elements|keyAttributes)(/\d+)?$")
+KEY_LABEL = "keys"
 DEFAULT_EXCLUDES = [".git", "node_modules", "__pycache__"]
+# Prüfung 10: (Liste des verweisenden Elements, Eigenschaft) -> erwarteter categoryType der referenzierten Category.
+# None = derselbe categoryType wie das verweisende Element (Unterkategorie -> Oberkategorie).
+CATEGORY_TYPE_OF = {
+    ("Entities", "category"): "Entity",
+    ("Domains", "category"): "Domain",
+    ("DataObjects", "category"): "DataObject",
+    ("Sources", "category"): "Source",
+    ("Organisations", "category"): "Organisation",
+    ("Systems", "category"): "System",
+    ("DataFlows", "from"): "System",
+    ("DataFlows", "to"): "System",
+    ("Categories", "parent"): None,
+}
 
 
 def unescape(seg):
@@ -89,7 +128,7 @@ class Doc:
         self.coll = {}       # Listenpfad "/Domains" -> {elementId: Element}  (erstes Element je ID)
         self.node_of = {}    # id(Element-dict) -> (dateiname, Listenpfad, elementId)
         self.dups = []       # (Listenpfad, elementId, Anzahl)
-        self.name_dups = []  # (Listenpfad, name, parent oder None, [elementIds])
+        self.name_dups = []  # (Listenpfad, [Namen], parent oder None, categoryType oder None, [elementIds])
         if isinstance(self.data, dict):
             self._index(self.data, "")
 
@@ -98,6 +137,7 @@ class Doc:
             for k, v in node.items():
                 self._index(v, f"{ptr}/{escape(k)}")
         elif isinstance(node, list):
+            self._names(node, ptr)
             items = [x for x in node if isinstance(x, dict) and is_identity(x.get("elementId"))]
             if items:
                 seen = {}
@@ -107,15 +147,42 @@ class Doc:
                     self.coll.setdefault(ptr, {}).setdefault(eid, x)
                     self.node_of[id(x)] = (self.label, ptr, eid)
                 self.dups += [(ptr, e, n) for e, n in seen.items() if n > 1]
-                by_name = {}
-                for x in items:
-                    nm = x.get("name")
-                    if isinstance(nm, str) and nm != "":
-                        par = next((x[k] for k in ("parent", "parentId") if isinstance(x.get(k), str)), None)
-                        by_name.setdefault((par, nm), []).append(x["elementId"])
-                self.name_dups += [(ptr, nm, par, ids) for (par, nm), ids in by_name.items() if len(ids) > 1]
             for i, v in enumerate(node):
                 self._index(v, f"{ptr}/{i}")
+
+
+    def _names(self, node, ptr):
+        """Prüfung 6: name eindeutig in der Liste (je categoryType und Parent), normalisiert verglichen"""
+        if any(unescape(s) in SKIP_KEYS for s in ptr.split("/")[1:]):
+            return  # Beispiele, Freitext: keine Elemente
+        by_name = {}
+        for i, x in enumerate(node):
+            if not isinstance(x, dict):
+                continue
+            nm = x.get("name")
+            if not isinstance(nm, str) or not nm.strip():
+                continue
+            par = next((self._same_file_ref(x[k]) for k in ("parent", "parentId") if isinstance(x.get(k), str)), None)
+            ctype = x.get("categoryType") if isinstance(x.get("categoryType"), str) else None
+            fn = x.get("firstName") if isinstance(x.get("firstName"), str) else ""
+            ident = x["elementId"] if is_identity(x.get("elementId")) else f"[{i}]"
+            by_name.setdefault((ctype, par, norm_name(nm), norm_name(fn)), []).append((ident, f"{nm}, {fn}" if fn else nm))
+        self.name_dups += [(ptr, list(dict.fromkeys(n for _, n in v)), par, ctype, [i for i, _ in v])
+                           for (ctype, par, _, _), v in by_name.items() if len(v) > 1]
+
+    def _same_file_ref(self, ref):
+        """'eigeneDatei.json#/X/id' bzw. '<eigenes $id>#/X/id' -> '#/X/id' (gleicher Parent, anders geschrieben)"""
+        m = REF_RE.match(ref)
+        f = m.group("file") if m else ""
+        own_id = self.data.get("$id") if isinstance(self.data, dict) else None
+        if f and ((self.path.parent / f).resolve() == self.path or f == own_id):
+            return "#" + m.group("path")
+        return ref
+
+
+def norm_name(s):
+    """Vergleichsform eines Namens: Unicode-NFC, ohne Gross-/Kleinschreibung, Leerzeichen zusammengefasst"""
+    return " ".join(unicodedata.normalize("NFC", s).split()).casefold()
 
 
 def is_identity(v):
@@ -198,6 +265,34 @@ def resolve(doc, ref, docs):
     return (target.label, walked, eid), None
 
 
+def last_seg(listptr):
+    """'/Diagrams/0/nodes' -> 'nodes'"""
+    return unescape(listptr.rsplit("/", 1)[-1])
+
+
+def check_category_type(doc, owner, label, ref, ptr, target, docs):
+    """Prüfung 10 -> (None, None) | ("errors"|"warnings", Text). owner/target = (dateiname, Listenpfad, elementId)"""
+    if last_seg(target[1]) != "Categories":
+        return None, None
+    key = (last_seg(owner[1]), label)
+    if key not in CATEGORY_TYPE_OF:
+        return None, None
+    fpart = REF_RE.match(ref).group("file")
+    tdoc = docs.get(doc.path.parent / fpart) if fpart else doc
+    got = tdoc.coll.get(target[1], {}).get(target[2], {}).get("categoryType")
+    expected = CATEGORY_TYPE_OF[key]
+    if expected is None:  # parent einer Category: gleicher Typ wie die Unterkategorie
+        expected = doc.coll.get(owner[1], {}).get(owner[2], {}).get("categoryType")
+        if not isinstance(expected, str):
+            return None, None  # fehlender categoryType der Unterkategorie wird bei ihrem eigenen Verweis/Schema gemeldet
+    if not isinstance(got, str):
+        return "warnings", f"Verweis '{ref}' in {ptr}: Kategorie '{target[2]}' hat keinen categoryType (erwartet '{expected}')"
+    if got != expected:
+        return "errors", (f"Verweis '{ref}' in {ptr}: Kategorie '{target[2]}' hat categoryType '{got}', "
+                          f"'{key[0]}.{key[1]}' verlangt '{expected}'")
+    return None, None
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Zirkel
 # ---------------------------------------------------------------------------------------------------------
@@ -270,7 +365,7 @@ def cycle_findings(edges_by_file):
             for a, label, b in edges:
                 if kind == "hier" and label not in labels:
                     continue
-                if kind == "warn" and label in HIERARCHY:
+                if kind == "warn" and (label in HIERARCHY or label == KEY_LABEL):
                     continue  # Hierarchie/Enthaltensein ist kein Zirkel (Zyklen darin meldet der Fehler-Durchlauf)
                 graph.setdefault(a, {}).setdefault(b, set()).add(label)
                 graph.setdefault(b, {})
@@ -477,6 +572,80 @@ def check_datamodel(m):
     return err
 
 
+def domain_of(doc, ref, docs):
+    """Verweis auf eine Domäne -> (Doc, Domänen-Objekt) oder (None, None)"""
+    if not isinstance(ref, str):
+        return None, None
+    m = REF_RE.match(ref)
+    if not m:
+        return None, None
+    target = docs.get(doc.path.parent / m.group("file")) if m.group("file") else doc
+    if target.error or not isinstance(target.data, dict):
+        return None, None
+    *props, eid = [unescape(x) for x in m.group("path").split("/")[1:]]
+    obj = target.coll.get("/" + "/".join(escape(x) for x in props), {}).get(eid)
+    return (target, obj) if isinstance(obj, dict) else (None, None)
+
+
+def inherited_value(doc, dom, prop, docs):
+    """Wert von prop entlang basedOn (ohne die Domäne selbst), zyklenfest -> (Wert, Doc, Domäne) oder None"""
+    seen = {id(dom)}
+    cur_doc, cur = doc, dom
+    while True:
+        cur_doc, cur = domain_of(cur_doc, cur.get("basedOn"), docs)
+        if cur is None or id(cur) in seen:
+            return None
+        seen.add(id(cur))
+        if prop in cur:
+            return cur[prop], cur_doc, cur
+
+
+def check_inherited_exact(doc, docs):
+    """Prüfung 12 -> Fehlerliste"""
+    err = []
+    doms = doc.data.get("Domains") if isinstance(doc.data, dict) else None
+    for i, dm in enumerate(doms if isinstance(doms, list) else []):
+        if not isinstance(dm, dict) or dm.get("domainType") != "Numeric" or "exact" in dm:
+            continue
+        digits = [p for p in ("totalDigits", "fractDigits") if p in dm]
+        if not digits or "basedOn" not in dm:
+            continue
+        inh = inherited_value(doc, dm, "exact", docs)
+        if inh and inh[0] is False:
+            _, bdoc, base = inh
+            where = "" if bdoc is doc else f" in {bdoc.path.name}"
+            err.append(f"Domäne {dm.get('elementId', i)}: {', '.join(digits)} gesetzt, erbt aber exact = false von "
+                       f"{base.get('elementId')}{where} (exact hier nicht angegeben; das Schema prüft basedOn nicht) – "
+                       f"{', '.join(digits)} entfernen oder exact in dieser Domäne angeben")
+    return err
+
+
+def check_relation_verbs(m):
+    """Prüfung 11 -> (errors, warnings): Verben (assocText) an Beziehungen eines InformationModels"""
+    err, warn = [], []
+    names = {e.get("elementId"): e.get("name") or e.get("elementId") for e in m.get("Entities", []) if isinstance(e, dict)}
+    def ent(end):
+        i = local_id(end.get("entity"), "Entities")
+        return names.get(i, i) if i is not None else str(end.get("entity", "?"))
+    for i, r in enumerate(m.get("Relations", [])):
+        if not isinstance(r, dict):
+            continue
+        fwd, bwd = r.get("fwd"), r.get("bwd")
+        if not isinstance(fwd, dict) or not isinstance(bwd, dict):
+            continue
+        if fwd.get("inherits") is True or bwd.get("inherits") is True:
+            continue
+        verb = lambda e: e.get("assocText").strip() if isinstance(e.get("assocText"), str) else ""
+        vf, vb = verb(fwd), verb(bwd)
+        rid = r.get("elementId", f"#{i}")
+        if not vf and not vb:
+            err.append(f"Beziehung {rid} ({ent(fwd)} — {ent(bwd)}): kein Verb (assocText) in fwd und bwd")
+        elif not vf or not vb:
+            side, a, b = ("fwd", ent(fwd), ent(bwd)) if not vf else ("bwd", ent(bwd), ent(fwd))
+            warn.append(f"Beziehung {rid} ({a} → {b}): nur ein Verb – {side}.assocText fehlt")
+    return err, warn
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Schema-Prüfung
 # ---------------------------------------------------------------------------------------------------------
@@ -487,7 +656,9 @@ class Schemas:
 
     def locate(self, doc):
         s = doc.data.get("$schema")
-        if not isinstance(s, str) or s.startswith(("http://", "https://")):
+        if not isinstance(s, str) or not s:
+            return None, 'kein "$schema" angegeben'
+        if s.startswith(("http://", "https://")):
             return None, None
         p = (doc.path.parent / s).resolve()
         if p.is_file():
@@ -516,7 +687,7 @@ class Schemas:
         """-> (Fehlerliste, Schemapfad | None, Hinweis | None)"""
         p, miss = self.locate(doc)
         if p is None:
-            return [f"SCHEMA NICHT GEFUNDEN ({doc}): {miss}"], None, miss
+            return [f"SCHEMA NICHT GEFUNDEN: {miss}"], None, None
         v, bad = self.validator(p)
         if v is None:
             return [f"SCHEMA NICHT LADBAR ({p.name}): {bad}"], p, None
@@ -524,7 +695,24 @@ class Schemas:
             es = sorted(v.iter_errors(doc.data), key=lambda e: list(map(str, e.absolute_path)))
         except Exception as e:
             return [f"SCHEMA NICHT LADBAR ({p.name}): {type(e).__name__}: {str(e)[:200]}"], p, None
+        es = drop_followup_errors(es)
         return ["Schema: /" + "/".join(map(str, e.absolute_path)) + ": " + e.message[:150] for e in es], p, None
+
+
+def drop_followup_errors(es):
+    """unevaluatedProperties-Folgefehler entfernen: Scheitert ein Teilschema (allOf/oneOf) an einer Stelle, zählt
+    jsonschema dessen Eigenschaften nicht als "evaluated" und meldet sie zusätzlich als "unexpected", auch wenn sie
+    korrekt sind. Gibt es an derselben Stelle oder darunter einen anderen Fehler, wird diese Meldung daher
+    unterdrückt (sie erscheint wieder, sobald die anderen Fehler behoben sind)."""
+    paths = [tuple(map(str, e.absolute_path)) for e in es]
+    out = []
+    for i, (e, p) in enumerate(zip(es, paths)):
+        if e.validator == "unevaluatedProperties" and any(
+                j != i and q[:len(p)] == p and (len(q) > len(p) or es[j].validator != "unevaluatedProperties")
+                for j, q in enumerate(paths)):
+            continue
+        out.append(e)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -555,25 +743,29 @@ def is_schema_file(data):
 def main(argv=None):
     base = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("target", nargs="?", default=".")
+    ap.add_argument("targets", nargs="*", default=["."])
     ap.add_argument("-r", "--recursive", action="store_true")
-    ap.add_argument("-s", "--schema-dir", default=str(base / "json-schemas"))
+    ap.add_argument("-s", "--schema-dir", default=str(base.parent / "json-schemas"))
     ap.add_argument("--no-schema", action="store_true")
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("-q", "--quiet", action="store_true")
     a = ap.parse_args(argv)
 
-    t = Path(a.target)
-    if not t.exists():
-        print(f"'{a.target}' existiert nicht")
-        return 2
-    files = find_files(t, a.recursive, DEFAULT_EXCLUDES + a.exclude)
+    files = []
+    for tg in a.targets:
+        t = Path(tg)
+        if not t.exists():
+            print(f"'{tg}' existiert nicht")
+            return 2
+        files += [f for f in find_files(t, a.recursive, DEFAULT_EXCLUDES + a.exclude) if f not in files]
     if not files:
-        print(f"keine JSON-Dateien in '{a.target}'")
+        print(f"keine JSON-Dateien in {', '.join(repr(x) for x in a.targets)}")
         return 2
 
-    docs, schemas = Docs(t if t.is_dir() else t.resolve().parent), Schemas(a.schema_dir)
+    t = Path(a.targets[0])
+    root = (t if t.is_dir() else t.resolve().parent) if len(a.targets) == 1 else Path.cwd()
+    docs, schemas = Docs(root), Schemas(a.schema_dir)
     result = {}  # Datei -> {"errors": [...], "warnings": [...], "notes": [...]}
     scanned = []
     for f in files:
@@ -612,7 +804,11 @@ def main(argv=None):
             if why:
                 r["errors"].append(f"Verweis '{ref}' in {ptr}: {why}")
             elif owner is not None and target is not None:
-                file_edges.append((owner, label, target))
+                file_edges.append((owner, KEY_LABEL if KEY_REF_RE.search(ptr) else label, target))
+                # 10. Category-Typ
+                level, text = check_category_type(d, owner, label, ref, ptr, target, docs)
+                if text:
+                    r[level].append(text)
         edges[d.label] = file_edges
         # 5. doppelte Verweise in einer Liste
         for ptr, refs in ref_lists:
@@ -625,9 +821,10 @@ def main(argv=None):
                     same = rs[0] if len(set(rs)) == 1 else " / ".join(dict.fromkeys(rs))
                     r["warnings"].append(f"Verweis '{same}' {len(rs)}x in der Liste {ptr}")
         # 6. name eindeutig
-        for ptr, nm, par, ids in d.name_dups:
-            where = f" (parent {par})" if par else ""
-            r["warnings"].append(f"name '{nm}' in '{ptr}'{where} {len(ids)}x vergeben (elementId: {', '.join(ids)})")
+        for ptr, nms, par, ctype, ids in d.name_dups:
+            where = "".join([f" (categoryType {ctype})" if ctype else "", f" (parent {par})" if par else ""])
+            shown = " / ".join(f"'{n}'" for n in nms)
+            r["errors"].append(f"name {shown} in '{ptr}'{where} {len(ids)}x vergeben (elementId/Position: {', '.join(ids)})")
         # 7. $id = Dateiname
         did = d.data.get("$id")
         if isinstance(did, str) and urlparse(did).path.rsplit("/", 1)[-1] != d.path.name:
@@ -643,6 +840,13 @@ def main(argv=None):
                     r["errors"] += check_datamodel(d.data)
                 except (KeyError, TypeError, AttributeError) as e:
                     r["errors"].append(f"DataModel-Regeln nicht prüfbar (Struktur unvollständig: {type(e).__name__} {e})")
+        # 11. Verben an Beziehungen (InformationModel)
+        if schema_name == "InformationModel-schema.json" or (not d.data.get("$schema") and "Relations" in d.data and "Entities" in d.data):
+            ve, vw = check_relation_verbs(d.data)
+            r["errors"] += ve
+            r["warnings"] += vw
+        # 12. totalDigits/fractDigits gegen geerbtes exact = false
+        r["errors"] += check_inherited_exact(d, docs)
     # 8. Importzyklen zwischen Dateien
     for f, text in import_cycles(scanned, docs):
         result[f]["warnings"].append(text)
