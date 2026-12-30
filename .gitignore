@@ -221,6 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# my local environment
 checkjsonfile
 checkjsonfiles
 checkschemata
