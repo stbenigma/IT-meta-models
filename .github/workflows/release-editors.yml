@@ -1,4 +1,6 @@
-# Baut die Showcase-Editoren und hängt die HTML-Dateien an ein GitHub Release.
+# Baut die Showcase-Editoren und hängt an ein GitHub Release:
+#   - die HTML-Dateien der Editoren
+#   - metamodel-spec.zip mit json-schemas/ und validation/ (JSON-Dateien lokal prüfen, ohne Repository)
 #
 # Auslöser: Push eines Versions-Tags, z. B.
 #   git tag -a v1.0.0 -m "Version 1.0.0" && git push origin v1.0.0
@@ -60,6 +62,15 @@ jobs:
           fi
           ls -l "$RUNNER_TEMP/editors"
 
+      # Nur versionierte Dateien. Die Skripte erwarten json-schemas/ neben validation/.
+      - name: Schemas und Prüfskripte packen
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix="metamodel-spec-$TAG/" \
+            -o "$RUNNER_TEMP/metamodel-spec.zip" HEAD:metamodel-spec json-schemas validation
+
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,10 +79,10 @@ jobs:
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Job erneut gestartet oder Release von Hand angelegt: nur die Dateien ersetzen
-            gh release upload "$TAG" "$RUNNER_TEMP"/editors/*.html --clobber
+            gh release upload "$TAG" "$RUNNER_TEMP"/editors/*.html "$RUNNER_TEMP/metamodel-spec.zip" --clobber
           else
             flags=()
             if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
-            gh release create "$TAG" "$RUNNER_TEMP"/editors/*.html \
-              --verify-tag --title "Showcase-Editoren $TAG" --generate-notes "${flags[@]}"
+            gh release create "$TAG" "$RUNNER_TEMP"/editors/*.html "$RUNNER_TEMP/metamodel-spec.zip" \
+              --verify-tag --title "IT-meta-models $TAG" --generate-notes "${flags[@]}"
           fi
