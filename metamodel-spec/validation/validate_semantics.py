@@ -16,7 +16,9 @@ Exit code: 0 = no errors, 1 = errors (including warnings if --strict is used), 2
 
 Je Datei:
   1. Schema      Struktur gegen das Schema aus "$schema" (relativ zur Datei; Ersatz: gleichnamige Datei in
-                 --schema-dir). Schemadateien (mit "$schema": "https://...") werden übersprungen. Folgefehler
+                 --schema-dir). Ist "$schema" ein http(s)-Link, wird nichts geladen, sondern die gleichnamige Datei in
+                 --schema-dir verwendet; fehlt sie, ist das ein FEHLER. Ob ihr Stand dem Link (Tag, Branch)
+                 entspricht, wird nicht geprüft. Schemadateien ("$schema" auf json-schema.org) werden übersprungen. Folgefehler
                  von unevaluatedProperties (korrekte Eigenschaften gelten als "unexpected", weil daneben oder darunter
                  etwas anderes fehlerhaft ist) werden unterdrückt; sie erscheinen wieder, wenn der Rest stimmt.
   2. elementId   in jeder Liste von Elementen (Typ, z. B. /Domains, /Categories) eindeutig.
@@ -66,7 +68,7 @@ Je Datei:
 """
 import argparse, fnmatch, json, re, sys, unicodedata
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
@@ -649,6 +651,17 @@ def check_relation_verbs(m):
 # ---------------------------------------------------------------------------------------------------------
 # Schema-Prüfung
 # ---------------------------------------------------------------------------------------------------------
+def is_url(s):
+    return isinstance(s, str) and s.lower().startswith(("http://", "https://"))
+
+
+def schema_basename(s):
+    """Dateiname des Schemas aus "$schema" (Pfad oder http(s)-Link, dort ohne ?query und #fragment)"""
+    if not isinstance(s, str):
+        return ""
+    return Path(unquote(urlparse(s).path) if is_url(s) else s).name
+
+
 class Schemas:
     def __init__(self, fallback_dir):
         self.fallback = Path(fallback_dir)
@@ -658,12 +671,11 @@ class Schemas:
         s = doc.data.get("$schema")
         if not isinstance(s, str) or not s:
             return None, 'kein "$schema" angegeben'
-        if s.startswith(("http://", "https://")):
-            return None, None
-        p = (doc.path.parent / s).resolve()
-        if p.is_file():
-            return p, None
-        q = (self.fallback / Path(s).name).resolve()
+        if not is_url(s):
+            p = (doc.path.parent / s).resolve()
+            if p.is_file():
+                return p, None
+        q = (self.fallback / schema_basename(s)).resolve()
         if q.is_file():
             return q, None
         return None, f"Schema '{s}' nicht auffindbar (auch nicht in {self.fallback})"
@@ -695,8 +707,9 @@ class Schemas:
             es = sorted(v.iter_errors(doc.data), key=lambda e: list(map(str, e.absolute_path)))
         except Exception as e:
             return [f"SCHEMA NICHT LADBAR ({p.name}): {type(e).__name__}: {str(e)[:200]}"], p, None
+        note = f"Schema-Link nicht geladen, geprüft gegen {p}" if is_url(doc.data.get("$schema")) else None
         es = drop_followup_errors(es)
-        return ["Schema: /" + "/".join(map(str, e.absolute_path)) + ": " + e.message[:150] for e in es], p, None
+        return ["Schema: /" + "/".join(map(str, e.absolute_path)) + ": " + e.message[:150] for e in es], p, note
 
 
 def drop_followup_errors(es):
@@ -736,8 +749,9 @@ def find_files(target, recursive, excludes):
 
 
 def is_schema_file(data):
+    """JSON-Schema-Datei: "$schema" nennt einen Dialekt auf json-schema.org (Modelle dürfen andere Links haben)"""
     s = data.get("$schema") if isinstance(data, dict) else None
-    return isinstance(s, str) and s.startswith(("http://", "https://"))
+    return is_url(s) and urlparse(s).hostname in ("json-schema.org", "www.json-schema.org")
 
 
 def main(argv=None):
@@ -830,7 +844,7 @@ def main(argv=None):
         if isinstance(did, str) and urlparse(did).path.rsplit("/", 1)[-1] != d.path.name:
             r["warnings"].append(f"$id '{did}' entspricht nicht dem Dateinamen '{d.path.name}'")
         # 9. DataModel-spezifisch
-        schema_name = Path(str(d.data.get("$schema", ""))).name
+        schema_name = schema_basename(d.data.get("$schema"))
         is_dm = schema_name == "DataModel-schema.json" or (not d.data.get("$schema") and "DataObjects" in d.data)
         if is_dm:
             if schema_ok is False:
