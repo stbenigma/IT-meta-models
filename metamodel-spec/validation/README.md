@@ -5,6 +5,9 @@ Python code to verify the definition of the system landscape spec.
 It provides a function to validate a json-schema files.
 It provides a test function to validate the json-data files against the system landscape spec
 
+## python installation
+Make sure, you have python3 with the package jsonschema installed.
+python3 -m pip install "jsonschema>=4.18"
 
 ## jsonvalidate.py
 pyhton file callable from operating system
@@ -12,7 +15,7 @@ pyhton file callable from operating system
 Validate a JSON file against a JSON Schema file. 
 
 Usage:<br> 
-python validate_json.py \<json_file\> \<schema_file\> [options] 
+python3 validate_json.py \<json_file\> \<schema_file\> [options] 
 
 Options: 
 - -v, --verbose Show all validation errors (default: stop at first) 
@@ -37,7 +40,7 @@ referenziert nur Categories mit passendem `categoryType`). Details im Kopf der D
 Benötigt `pip install "jsonschema>=4.18"`.
 
 Usage:<br>
-python validate_semantics.py [verzeichnis|datei ...] [-r] [-s json-schemas] [--no-schema] [--exclude GLOB] [--strict] [-q]
+python3 validate_semantics.py [verzeichnis|datei ...] [-r] [-s json-schemas] [--no-schema] [--exclude GLOB] [--strict] [-q]
 
 Kurzform aus dem Repo-Root (oder von überall): `./checksemantic [ziel ...]` (ohne Ziel: `metamodel-spec/testfiles`).
 
