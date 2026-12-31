@@ -1,7 +1,6 @@
 {
   "$id": "Domain-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "0.9",
   "description": "Description of the value range of one (or several) attribute(s) or column(s).  \nThe types numerical, text, time or enumeration are to be understood conceptually. \nThe real data types and, if applicable, formats (for numbers dates and times) and for storage are defined in the implementation. \nValue groups are attribute groups, i.e. several attributes that occur more than once together are combined under a new name for easier handling. Example telephone number consisting of country code and telephone number\n empty properties are workaournd for unevaluatedProperties: False",
   "type": "object",
   "allOf": [

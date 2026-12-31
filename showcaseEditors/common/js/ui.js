@@ -18,16 +18,16 @@ FY.ui = (function () {
     const M = o.model;
     const d = M.state.doc, st = M.state;
     clear(topEl);
-    topEl.append(
+    topEl.append(   // natives append: null erschiene als Text „null“, daher ''
       h('span', { class: 'logo' }, o.brand),
       h('span', { class: 'top-sep' }),
       h('span', { class: 'top-app' }, o.appName),
       menu(o),
       h('span', { class: 'grow' }),
-      d ? h('span', { class: 'saved' + (st.dirty ? ' dirty' : '') }, st.dirty ? '● ungespeicherte Änderungen' : (st.fileName ? 'gespeichert' : '')) : null,
+      d ? h('span', { class: 'saved' + (st.dirty ? ' dirty' : '') }, st.dirty ? '● ungespeicherte Änderungen' : (st.fileName ? 'gespeichert' : '')) : '',
       d ? h('span', { class: 'histb' },
         h('button', { class: 'ibtn', title: 'Rückgängig (Ctrl+Z)', disabled: !st.undo.length, onclick: () => M.undo() }, '↶'),
-        h('button', { class: 'ibtn', title: 'Wiederholen (Ctrl+Shift+Z)', disabled: !st.redo.length, onclick: () => M.redo() }, '↷')) : null,
+        h('button', { class: 'ibtn', title: 'Wiederholen (Ctrl+Shift+Z)', disabled: !st.redo.length, onclick: () => M.redo() }, '↷')) : '',
       h('div', { class: 'seg' },
         h('button', { onclick: () => o.io.open(), title: 'Ctrl+O' }, 'Öffnen'),
         h('button', { class: d ? 'on' : '', disabled: !d, onclick: () => o.io.save(), title: 'Ctrl+S' }, 'Speichern')));

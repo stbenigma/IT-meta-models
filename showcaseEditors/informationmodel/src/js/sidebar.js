@@ -148,8 +148,7 @@ IM.sidebar = (function () {
     }
     body.append(h('div', { class: 'issues-wrap' }, ul));
     root.append(body);
-    const b = IM.build;
-    root.append(h('div', { class: 'side-foot small muted' }, `Schema: ${IM.config.rootSchema}` + (b ? ` · Stand ${b.date.slice(0, 10)}` : '')));
+    root.append(h('div', { class: 'side-foot small muted' }, `Schema: ${IM.config.rootSchema}${FY.sidepanel.buildInfo(IM.build)}`));
   }
 
   return { mount, render, setTab, state };

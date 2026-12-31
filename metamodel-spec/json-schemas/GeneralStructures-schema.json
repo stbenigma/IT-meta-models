@@ -2,7 +2,6 @@
   "$id": "GeneralStructures-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "General (meta) information elements. Used in several or all models",
-  "version": "0.9",
   "$defs": {
     "ModelType": {
       "description": "Type of the model in one json-file",

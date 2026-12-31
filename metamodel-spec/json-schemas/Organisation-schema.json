@@ -1,7 +1,6 @@
 {
   "$id": "Organisation-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "0.9",
   "type": "object",
   "description": "Structure of an organisation (oranisational units, posts, roles, persons, rights, responsibilites)",
   "allOf": [

@@ -34,6 +34,8 @@ jobs:
 
       # build.py braucht nur die Python-Standardbibliothek, das python3 des Runners genügt.
       - name: Editoren bauen
+        env:
+          EDITOR_RELEASE: ${{ github.ref_name }}   # erscheint in der Fusszeile des Reiters „Befunde“
         run: |
           set -euo pipefail
           shopt -s nullglob
