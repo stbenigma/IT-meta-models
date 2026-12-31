@@ -17,7 +17,7 @@ const HERE = __dirname;
 const DIST = path.join(HERE, '..', 'dist', 'Domains-Editor.html');
 const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles', 'test-filesmodel');
 // Erwartungen (Reihenfolge, Linien, Basis-Ketten) beziehen sich auf „Basic Domains.json“ mit DOMA-03 (Number) als Basis
-// von DOMA-01-1 (Integer) → DOMA-01-2 (PositiveInteger) sowie UUID, DOM-14, DOM-16, DOM-17.
+// von DOMA-01-1 (Integer) → DOMA-01-2 (PositiveInteger) und DOM-18 (Double Float: exact false, floatPrecision Double).
 
 /* Testdatei mit Teilen, die der Editor nicht bearbeiten darf */
 function fixture(basic) {
@@ -139,7 +139,8 @@ function fixture(basic) {
   assert.strictEqual(r.cols, 4, 'höchstens 4 Spalten');
   assert.strictEqual(r.nested, true, 'Unterkategorie im Kästchen');
   assert.strictEqual(r.looseBelow, true, 'ohne Kategorie unterhalb');
-  assert.strictEqual(r.edges, 5, 'basedOn-Linien (DOMA-01-1, DOMA-01-2, DOM-14, DOM-16, DOM-17)');
+  const based = JSON.parse(fix).Domains.filter(d => /^#\/Domains\//.test(d.basedOn || '')).map(d => d.elementId);
+  assert.strictEqual(r.edges, based.length, 'basedOn-Linien (' + based.join(', ') + ')');
   assert.strictEqual(r.edgesOff, 0);
   assert.strictEqual(r.rename, null);
   assert.strictEqual(r.attrRef, '#/Domains/POSINT', 'Attributes.domain nachgezogen');
@@ -177,28 +178,28 @@ function fixture(basic) {
     assert.ok(num.fields.includes(f), 'Numeric-Feld ' + f);
   let fs1 = await fieldsOf();
   assert.ok(fs1.includes('exact') && fs1.includes('totalDigits') && fs1.includes('fractDigits') && !fs1.includes('floatPrecision'), 'exact fehlt → wie true: ' + fs1.join(','));
-  // DOMA-08 (exact false, Double): floatPrecision statt totalDigits/fractDigits
-  await p.evaluate(() => DE.app.select('#/Domains/DOMA-08')); await p.waitForTimeout(150);
+  // DOM-18 (exact false, Double): floatPrecision statt totalDigits/fractDigits
+  await p.evaluate(() => DE.app.select('#/Domains/DOM-18')); await p.waitForTimeout(150);
   fs1 = await fieldsOf();
   assert.ok(fs1.includes('floatPrecision') && !fs1.includes('totalDigits'), 'exact false → floatPrecision: ' + fs1.join(','));
   assert.strictEqual(await p.$eval('#insp select[data-f="exact"]', s => s.value), 'false');
   // exact → true: floatPrecision entfiele → Rückfrage; Abbrechen ändert nichts
   answer = false;
   await p.selectOption('#insp select[data-f="exact"]', 'true'); await p.waitForTimeout(150);
-  let o8 = await p.evaluate(() => DE.model.entry('#/Domains/DOMA-08').obj);
+  let o8 = await p.evaluate(() => DE.model.entry('#/Domains/DOM-18').obj);
   assert.strictEqual(dialogs.length, 1, 'Rückfrage beim Umschalten'); assert.match(dialogs[0], /floatPrecision/);
   assert.deepStrictEqual([o8.exact, o8.floatPrecision], [false, 'Double'], 'Abbrechen: unverändert');
   // Bestätigen: exact true, floatPrecision weg, ein Undo-Schritt stellt beides wieder her, Datei bleibt schemagültig
   answer = true;
   await p.selectOption('#insp select[data-f="exact"]', 'true'); await p.waitForTimeout(150);
-  o8 = await p.evaluate(() => DE.model.entry('#/Domains/DOMA-08').obj);
+  o8 = await p.evaluate(() => DE.model.entry('#/Domains/DOM-18').obj);
   assert.deepStrictEqual([o8.exact, o8.floatPrecision], [true, undefined], 'Bestätigen: floatPrecision entfernt');
   fs1 = await fieldsOf();
   assert.ok(fs1.includes('totalDigits') && !fs1.includes('floatPrecision'), 'nach Umschalten: totalDigits sichtbar');
-  const errs8 = await p.evaluate(() => DE.app.findings().filter(f => f.level === 'error' && f.key === '#/Domains/DOMA-08').map(f => f.message));
+  const errs8 = await p.evaluate(() => DE.app.findings().filter(f => f.level === 'error' && f.key === '#/Domains/DOM-18').map(f => f.message));
   assert.deepStrictEqual(errs8, [], 'nach Umschalten schemagültig');
   await p.evaluate(() => DE.model.undo()); await p.waitForTimeout(100);
-  o8 = await p.evaluate(() => DE.model.entry('#/Domains/DOMA-08').obj);
+  o8 = await p.evaluate(() => DE.model.entry('#/Domains/DOM-18').obj);
   assert.deepStrictEqual([o8.exact, o8.floatPrecision], [false, 'Double'], 'ein Undo stellt exact und floatPrecision wieder her');
   // Umschalten ohne betroffene Werte: keine Rückfrage
   const nDlg = dialogs.length;
