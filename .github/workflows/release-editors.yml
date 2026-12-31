@@ -1,0 +1,77 @@
+# Baut die Showcase-Editoren und hängt die HTML-Dateien an ein GitHub Release.
+#
+# Auslöser: Push eines Versions-Tags, z. B.
+#   git tag -a v1.0.0 -m "Version 1.0.0" && git push origin v1.0.0
+# Ein Tag mit Bindestrich (v1.0.0-rc1) ergibt ein Pre-Release.
+#
+# Gebaut wird jedes showcaseEditors/<editor>/build.py, ausser den Editoren in EXCLUDE.
+# Scheitert ein Build, entsteht kein Release. Ins Repository wird nichts zurückgeschrieben.
+name: Release editors
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+
+permissions:
+  contents: write   # Release anlegen und Dateien anhängen
+
+env:
+  # Verzeichnisnamen unter showcaseEditors/, durch Leerzeichen getrennt.
+  # Ein Name, den es nicht (mehr) gibt, stört nicht.
+  EXCLUDE: "systemlandscape"
+
+jobs:
+  release:
+    name: Build and release editors
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v6
+
+      # build.py braucht nur die Python-Standardbibliothek, das python3 des Runners genügt.
+      - name: Editoren bauen
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir -p "$RUNNER_TEMP/editors"
+          for script in showcaseEditors/*/build.py; do
+            dir="$(dirname "$script")"
+            name="$(basename "$dir")"
+            if [[ " $EXCLUDE " == *" $name "* ]]; then
+              echo "::notice::Editor '$name' ist ausgenommen (EXCLUDE)"
+              continue
+            fi
+            echo "::group::$name"
+            python3 "$script"
+            html=("$dir"/dist/*.html)
+            if [ "${#html[@]}" -eq 0 ]; then
+              echo "::error::$script hat keine HTML-Datei in $dir/dist erzeugt"
+              exit 1
+            fi
+            cp "${html[@]}" "$RUNNER_TEMP/editors/"
+            echo "::endgroup::"
+          done
+          built=("$RUNNER_TEMP"/editors/*.html)
+          if [ "${#built[@]}" -eq 0 ]; then
+            echo "::error::Kein Editor gebaut"
+            exit 1
+          fi
+          ls -l "$RUNNER_TEMP/editors"
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Job erneut gestartet oder Release von Hand angelegt: nur die Dateien ersetzen
+            gh release upload "$TAG" "$RUNNER_TEMP"/editors/*.html --clobber
+          else
+            flags=()
+            if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" "$RUNNER_TEMP"/editors/*.html \
+              --verify-tag --title "Showcase-Editoren $TAG" --generate-notes "${flags[@]}"
+          fi
