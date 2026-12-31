@@ -222,6 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 # my local environment
+showcaseEditors/*/src/generated/schemas.js
 checkjsonfile
 checkjsonfiles
 checkschemata
