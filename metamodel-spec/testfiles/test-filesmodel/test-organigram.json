@@ -238,11 +238,6 @@
         "#/Roles/Admin"
       ],
       "elements": [
-        "test-systems.json#/Systems/SYST0001",
-        "test-systems.json#/Categories/TopCat",
-        "test-systemdiagram.json",
-        "DataModelExtended-example.json#/DataObjects/Customer",
-        "DataModelExtended-example.json#/DataAttributes/*"
       ],
       "access": [
         "c",
@@ -289,11 +284,6 @@
         "#/Posts/CFO"
       ],
       "elements": [
-        "test-systems.json#/Systems/SYST0001",
-        "test-systems.json#/Categories/TopCat",
-        "test-systemdiagram.json",
-        "DataModelExtended-example.json#/DataObjects/Customer",
-        "DataModelExtended-example.json#/DataAttributes/*"
       ],
       "responsibilities": [
         "R",
@@ -323,7 +313,6 @@
       ],
       "elements": [
         "testsources.json#/Sources/CH-ZG",
-        "DataModelExtended-example.json#/DataObjects/Order"
       ],
       "responsibilities": [
         "R",
