@@ -105,11 +105,16 @@ FY.sidepanel = (function () {
       body.append(h('div', { class: 'issues-wrap' }, ul));
       root.append(body);
       const b = o.build && o.build();
-      root.append(h('div', { class: 'side-foot small muted' }, `Schema: ${o.rootSchema}` + (b ? ` · Stand ${b.date.slice(0, 10)}` : '')));
+      root.append(h('div', { class: 'side-foot small muted' }, `Schema: ${o.rootSchema}${buildInfo(b)}`));
     }
 
     return { norm, highlight, keepFocus, mark, tabs, globalSearch, globalHits, findings };
   }
 
-  return { create, norm, highlight, keepFocus, mark };
+  /** Fusszeile: Release-Tag (ohne Tag: lokaler Build) und Build-Datum */
+  function buildInfo(b) {
+    return b ? ` · ${b.release || 'lokaler Build'} · Stand ${b.date.slice(0, 10)}` : '';
+  }
+
+  return { create, norm, highlight, keepFocus, mark, buildInfo };
 })();

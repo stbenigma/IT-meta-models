@@ -152,6 +152,8 @@ IM.model = (function () {
 
   /** Alle Subtypen (rekursiv, zyklenfest) über die Zeichen-Hierarchie (sup/kids) */
   M.nestedAll = x => { const out = [], seen = new Set([x]); const v = y => y.kids.forEach(k => { if (!seen.has(k)) { seen.add(k); out.push(k); v(k); } }); v(x); return out; };
+  /** x ist über die Vererbungen (mit oder ohne inboxArc) sein eigener Supertyp */
+  M.inSuperCycle = x => x.supers.some(s => s === x || M.supersAll(s).includes(x));
   M.supersAll = x => { const out = [], seen = new Set([x]); const v = y => y.supers.forEach(s => { if (!seen.has(s)) { seen.add(s); out.push(s); v(s); } }); v(x); return out; };
   /** Geerbte Attribute: [{from, attrs}] */
   M.inherited = x => M.supersAll(x).map(s => ({ from: s, attrs: s.attrs }));

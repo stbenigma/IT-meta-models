@@ -90,7 +90,9 @@ Wie im Sources-Editor: Ein Browser darf den Ordner einer geöffneten Datei nicht
 - Gelesen werden die `*.json` direkt im Ordner. Ein einzelner unlesbarer Eintrag (Alias, Paket, Rechte, Unterordner …)
   wird übersprungen und als Hinweis gemeldet; er bricht das Einlesen nie ab.
 
-Aufgelöst werden `datei.json#/Liste/ID`, `datei.json` (ganzes Modell) und `datei.json#/Liste/*` (alle). Die Datei wird über
+Aufgelöst werden `datei.json#/Liste/ID`, `datei.json` (ganzes Modell) und `datei.json#/Liste` (alle
+Elemente der Liste, nur in `elements` von Rechten und Verantwortlichkeiten; lokal `#/Liste`). Eine fehlende Liste ist ein
+**Fehler**, eine leere eine **Warnung**, lokal wie extern. `#/Liste/*` gibt es nicht mehr (**Fehler**). Die Datei wird über
 Dateiname oder `$id` gefunden. Danach erscheinen fehlende Dateien/Elemente als **Warnung**, ohne Ordner als Hinweis.
 Zusätzlich wird gesammelt, welche Elemente anderer Modelle auf Elemente **dieser** Datei zeigen (Inspector → „Verwendet in anderen Modellen“, Tooltip).
 Andere Dateien werden nie verändert; nichts davon wird gespeichert.
@@ -98,7 +100,7 @@ Andere Dateien werden nie verändert; nichts davon wird gespeichert.
 ## Prüfungen (Reiter „Befunde“)
 
 1. **Schema** gegen die eingebetteten Schemadateien (kompakter Draft-2020-12-Validator aus `common`).
-   `tests/validator.test.js` vergleicht ihn an 30 verfälschten Varianten von `test-organigram.json` mit Python `jsonschema`: alle Urteile stimmen überein.
+   `tests/validator.test.js` vergleicht ihn an 57 verfälschten Varianten von `test-organigram.json` mit Python `jsonschema`: alle Urteile stimmen überein.
 2. **Semantik:** elementId je Liste eindeutig, lokale Verweise auflösbar, externe Verweise (mit Ordner), Zyklen in
    `OrgUnits.parent`, `Posts.reportsTo` und `Roles.hasRoles` (Fehler), Selbstverweise, doppelte Einträge in Verweislisten,
    doppelte Namen, `$id` = Dateiname. Hinweise: unbesetzte Stellen, unbenutzte Rollen.
@@ -112,7 +114,7 @@ Andere Dateien werden nie verändert; nichts davon wird gespeichert.
   beim Tippen einschränkt (Gross-/Kleinschreibung und Akzente egal); Enter übernimmt den ersten Treffer, Esc leert das
   Feld. Zur Wahl stehen dieses Modell und – nach „Ordner wählen …“ – die Modelle im Ordner, jeweils nur mit den
   erlaubten Listen (Rechte → Rollen; Akteure → Org-Einheiten, Stellen, Personen; `worksIn` → Org-Einheiten usw.).
-  Ein Schritt mit nur einer Möglichkeit entfällt. Bei `elements` zusätzlich „* alle – Typ“ (`…/Liste/*`) und
+  Ein Schritt mit nur einer Möglichkeit entfällt. Bei `elements` zusätzlich „alle …“ (`…#/Liste`) und
   „ganzes Modell“ (nur Dateiname); Freitext nur noch unter „Verweis von Hand eingeben“ (für Dateien ausserhalb des
   Ordners). Auswahl und Suchtext bleiben je Feld erhalten, so lassen sich mehrere Einträge nacheinander hinzufügen;
   bereits enthaltene sind mit ✓ markiert. Externe Verweise erscheinen als Chip mit Typ, Name und Datei.

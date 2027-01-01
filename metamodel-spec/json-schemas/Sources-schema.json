@@ -1,7 +1,6 @@
 {
   "$id": "Sources-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "0.9",
   "type": "object",
   "description": "List of external Sources, relevant for this environment.",
   "allOf": [
@@ -146,7 +145,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Sources/.*$"
+          "pattern": "^[^#]*#/Sources/[^/#]+$"
         }
       ]
     },
@@ -156,7 +155,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Organisations/.*$"
+          "pattern": "^[^#]*#/Organisations/[^/#]+$"
         }
       ]
     }

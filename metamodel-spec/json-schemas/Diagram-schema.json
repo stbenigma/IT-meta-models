@@ -154,7 +154,14 @@
       "type": "object",
       "properties": {
         "elementRef": {
-          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          "allOf": [
+            {
+              "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+            },
+            {
+              "pattern": "^[^#]*#/[^/#]+/[^/#]+$"
+            }
+          ]
         },
         "position": {
           "description": "Top-left point of the box as drawn (absolute for top level boxes, relative to position of Supertype type for nested elements.",
@@ -279,7 +286,14 @@
       "type": "object",
       "properties": {
         "elementRef": {
-          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          "allOf": [
+            {
+              "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+            },
+            {
+              "pattern": "^[^#]*#/[^/#]+/[^/#]+$"
+            }
+          ]
         },
         "startPoint": {
           "$ref": "#/$defs/AttachPoint"

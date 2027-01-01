@@ -8,9 +8,12 @@ build_lib.py – gemeinsame Build-Schritte der Showcase-Editoren.
                                              Schriftdateien (url(…ttf)) als data:-URI einbetten
   build(...)                                 alles zusammen, wie es die build.py der Editoren aufruft
 
+<ns>.build = { date, release }: release ist der Git-Tag aus der Umgebungsvariablen EDITOR_RELEASE (setzt die Release-Action),
+bei einem lokalen Build null. Er gilt für Editor und eingebettete Schemas gemeinsam.
+
 Pfade in src/index.html dürfen auf ../../common/… zeigen; sie werden relativ zu src_dir aufgelöst.
 """
-import base64, datetime, json, re, sys
+import base64, datetime, json, os, re, sys
 from pathlib import Path
 
 
@@ -40,7 +43,7 @@ def write_generated(path: Path, ns: str, schemas, example, example_name):
     path.parent.mkdir(parents=True, exist_ok=True)
     build = {
         "date": datetime.datetime.now().isoformat(timespec="seconds"),
-        "schemas": {k: v.get("version") for k, v in schemas.items()},
+        "release": os.environ.get("EDITOR_RELEASE") or None,
     }
     ex = js_json({"fileName": example_name, "data": example}) if example is not None else "null"
     path.write_text(

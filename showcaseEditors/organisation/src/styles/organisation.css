@@ -45,6 +45,7 @@
 .d-letter { font-family: var(--font-sans); font-size: 10.5px; font-weight: 800; fill: var(--fyayc-ink); }
 .d-rule-item { font-family: var(--font-sans); font-size: 11.5px; fill: var(--fyayc-fg); }
 .d-rule-item.ext { fill: #3f5f8f; }
+.d-rule-item.all { font-weight: 800; }
 .d-rule-item.bad { fill: #b85f00; }
 .d-rule-item.more { fill: var(--fyayc-fg-muted); font-style: italic; }
 

@@ -204,6 +204,8 @@ button.issue:hover .issue-m { text-decoration: underline; }
 .issue.foreign { opacity: .7; }
 .reflist { display: flex; flex-direction: column; gap: 6px; }
 .ext-ok { color: #3f5f8f; }
+/* Verweis auf eine ganze Liste („alle Sources“): auffällig, weil er auch künftige Elemente meint */
+.ref-all { display: inline-block; padding: 0 6px; border-radius: 3px; background: #fde9c8; color: #7a3f00; font-weight: 700; }
 .chip-btn { cursor: pointer; }
 .sec + .ed-grid2 { margin-top: 14px; }
 .btn-danger { background: #b85f00; border-color: #b85f00; color: #fff; }

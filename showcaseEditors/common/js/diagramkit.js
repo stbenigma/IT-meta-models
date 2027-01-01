@@ -87,8 +87,10 @@ FY.diagramkit = (function () {
       const org = o.refStyle === 'org';
       const t = M.resolve(v);
       if (t) return o.localLabel ? o.localLabel(t) : o.config.collections[t.coll].single + ' ' + M.short(t);
+      const l = X().listInfo(v);
+      if (l) return l.status === 'problem' || l.status === 'nofile' ? '⚠ ' + v : l.text + (l.local ? '' : ` (${l.file})`);
       const r = M.parseRef(v);
-      if (r && r.local) return org && r.id === '*' ? 'alle ' + r.coll : '⚠ ' + v;
+      if (r && r.local) return '⚠ ' + v;
       const x = X().resolve(v);
       if (x.status === 'ok') return org
         ? `${x.type} ${x.name}` + (long ? ` (${x.model.file})` + (x.description ? ' – ' + x.description : '') : '')

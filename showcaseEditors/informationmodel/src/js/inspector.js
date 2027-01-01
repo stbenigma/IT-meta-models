@@ -401,7 +401,7 @@ IM.inspector = (function () {
       h('div', null, `${n('Domains')} Domänen, ${n('Categories')} Kategorien, ${n('Diagrams')} Diagramme`)), true));
     wrap.append(section('legend', 'Legende', 0, legend(), true));
     wrap.append(section('additionalProps', 'Zusätzliche Eigenschaften', F.countProps(d.additionalProps), F.additionalPropsEditor('#', d.additionalProps)));
-    wrap.append(F.folderSection ? F.folderSection() : null);
+    wrap.append(F.folderSection() || '');   // null ohne offenen Ordner
     return wrap;
   }
 

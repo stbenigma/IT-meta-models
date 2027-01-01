@@ -4,7 +4,7 @@
  * Drei Schritte, je eine Liste mit Such-/Filterfeld (schränkt beim Tippen ein, Enter wählt den ersten Treffer):
  *   1 Modell      – dieses Modell und die Modelle aus dem eingelesenen Ordner
  *   2 Elementtyp  – die Listen des Modells (z. B. Rollen, Systeme)
- *   3 Element     – die Elemente der Liste; optional „* alle“ (Wildcard)
+ *   3 Element     – die Elemente der Liste; optional „alle …“ (ganze Liste)
  * Ein Schritt mit nur einer Möglichkeit wird übersprungen (z. B. nur dieses Modell, nur ein Typ).
  * Optional „ganzes Modell“ (Verweis nur auf die Datei).
  *
@@ -12,7 +12,7 @@
  *     id,                       Schlüssel, unter dem Auswahl und Filter über das Neuzeichnen hinweg erhalten bleiben
  *     sources: [{ file, label, sub, colls: [{ coll, label, items: [{ id, label, sub, depth }] }] }],
  *                               file '' = dieses Modell (Verweis „#/Liste/ID“), sonst „datei.json#/Liste/ID“
- *     wildcard, wholeModel,     „* alle“ bzw. „ganzes Modell“ anbieten
+ *     wholeList, wholeModel,    „alle …“ (Verweis „#/Liste“) bzw. „ganzes Modell“ anbieten
  *     present: Set,             bereits enthaltene Verweise (werden als ✓ gezeigt, nicht erneut angeboten)
  *     onPick(ref)
  *   }) → HTMLElement
@@ -90,9 +90,9 @@ FY.picker = (function () {
       })), 'Typ suchen …'));
     }
     const rows = [];
-    if (o.wildcard) {
-      const ref = refOf(src.file, coll.coll, '*');
-      rows.push({ text: `* alle – ${coll.label}`, sub: `${coll.items.length} Elemente`, special: true, done: present.has(ref), act: () => pick(ref) });
+    if (o.wholeList) {
+      const ref = `${src.file}#/${coll.coll}`;
+      rows.push({ text: `alle ${coll.label}`, sub: `${coll.items.length} Elemente`, special: true, title: ref, done: present.has(ref), act: () => pick(ref) });
     }
     for (const it of coll.items) {
       const ref = refOf(src.file, coll.coll, it.id);

@@ -2,7 +2,6 @@
   "$id": "GeneralStructures-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "General (meta) information elements. Used in several or all models",
-  "version": "0.9",
   "$defs": {
     "ModelType": {
       "description": "Type of the model in one json-file",
@@ -113,7 +112,14 @@
         },
         "sourceElement": {
           "description": "ID of any kind of source element",
-          "$ref": "GeneralStructures-schema.json#/$defs/IdReference",
+          "allOf": [
+            {
+              "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+            },
+            {
+              "pattern": "^[^#]*#/[^/#]+/[^/#]+$"
+            }
+          ],
           "examples": [
             "#/Entities/ENTI01",
             "sources.json#/Sources/ISO-LANG"
@@ -239,9 +245,12 @@
       "pattern": "^[^#]+$"
     },
     "IdReference": {
-      "description": "ID of the element in an other model (other file)  format: [<filename>|<url>]#/<objectype>/<id>",
+      "description": "Reference to one element of this or an other model (other file), format: [<filename>|<url>]#/<list>/<elementId>.\nOnly where a property explicitly allows it (elements of Rights and Responsibilities) the reference may also mean several elements: [<filename>|<url>]#/<list> = all elements of this list, <filename>|<url> = the whole model.\nThere is no wildcard: #/<list>/* is invalid, use #/<list>",
       "type": "string",
-      "pattern": "^[^#]*(?:#(?:/(?:[^/~]|~[01])+)*)?$"
+      "pattern": "^[^#]*(?:#(?:/(?:[^/~]|~[01])+)*)?$",
+      "not": {
+        "pattern": "#(?:/.*)?/\\*$"
+      }
     },
     "TechnicalName": {
       "description": "Name in a restricted to be used in the target data definition language",

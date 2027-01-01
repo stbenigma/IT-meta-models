@@ -157,7 +157,7 @@ OE.layout = (function () {
         const items = (Array.isArray(e.obj.elements) ? e.obj.elements : []).map(refText);
         const shown = items.length > L.ruleMaxLines ? items.slice(0, L.ruleMaxLines - 1) : items;
         const more = items.length - shown.length;
-        const ls = shown.map(it => ({ text: wrap(it.text, F.rule, L.ruleW - 2 * L.rulePad - 4, 1)[0], ok: it.ok, ext: it.ext }));
+        const ls = shown.map(it => ({ text: wrap(it.text, it.all ? F.ruleAll : F.rule, L.ruleW - 2 * L.rulePad - 4, 1)[0], ok: it.ok, ext: it.ext, all: it.all }));
         if (more) ls.push({ text: `+ ${more} weitere`, ok: true, more: true });
         if (!ls.length) ls.push({ text: '(keine Elemente)', ok: false });
         rules.push(add({ key: e.key, type: 'rule', entry: e, kind: e.coll === 'Rights' ? 'right' : 'resp', w: L.ruleW, h: 2 * L.rulePad + L.ruleHead + ls.length * L.ruleLine, items: ls, x: 0, y: 0, cx: 0 }));
@@ -340,6 +340,7 @@ OE.layout = (function () {
     function srcInfo(ref) {
       const t = M.resolve(ref);
       if (t) return { name: M.short(t), sub: OE.config.collections[t.coll].single, ok: true, local: true };
+      if (M.parseListRef(ref)) return { name: ref, sub: '⚠ ganze Liste nicht erlaubt', ok: false };
       const r = M.parseRef(ref);
       if (r && r.local) return { name: ref, sub: 'nicht auflösbar', ok: false };
       const x = OE.ext.resolve(ref);
@@ -354,8 +355,13 @@ OE.layout = (function () {
       if (typeof ref !== 'string') return { text: String(ref), ok: false };
       const t = M.resolve(ref);
       if (t) return { text: `${OE.config.collections[t.coll].single}: ${M.short(t)}`, ok: true };
+      const l = OE.ext.listInfo(ref);
+      if (l) {
+        const ok = l.status === 'ok' || l.status === 'unscanned';
+        return { text: (ok ? '' : '⚠ ') + l.text + (l.local ? '' : ' · ' + l.file), ok, ext: !l.local, all: true };
+      }
       const r = M.parseRef(ref);
-      if (r && r.local) return { text: r.id === '*' ? `alle ${OE.config.collections[r.coll] ? OE.config.collections[r.coll].label : r.coll}` : '⚠ ' + ref, ok: r.id === '*' };
+      if (r && r.local) return { text: '⚠ ' + ref, ok: false };
       const x = OE.ext.resolve(ref);
       if (x.status === 'ok') return { text: `${x.type}: ${x.name}`, ok: true, ext: true };
       const short = ref.replace(/\.json(?=#|$)/, '').replace('#/', ' › ');

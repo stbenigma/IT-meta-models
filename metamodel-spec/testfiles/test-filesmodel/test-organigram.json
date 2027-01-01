@@ -238,11 +238,8 @@
         "#/Roles/Admin"
       ],
       "elements": [
-        "test-systems.json#/Systems/SYST0001",
-        "test-systems.json#/Categories/TopCat",
-        "test-systemdiagram.json",
-        "test-dataModel.json#/DataObjects/Customer",
-        "test-dataModel.json#/DataAttributes/*"
+        "testsources.json#/Sources",
+        "testsources.json#/Organisations/ORG-GS1"
       ],
       "access": [
         "c",
@@ -272,7 +269,7 @@
       ],
       "elements": [
         "testsources.json#/Sources/CH-ZG",
-        "testsources.json#/Organisations/*",
+        "testsources.json#/Organisations",
         "#/Persons/P-ROSSI"
       ],
       "access": [
@@ -289,11 +286,8 @@
         "#/Posts/CFO"
       ],
       "elements": [
-        "test-systems.json#/Systems/SYST0001",
-        "test-systems.json#/Categories/TopCat",
-        "test-systemdiagram.json",
-        "test-dataModel.json#/DataObjects/Customer",
-        "test-dataModel.json#/DataAttributes/*"
+        "testsources.json#/Sources",
+        "testsources.json#/Organisations/ORG-GS1"
       ],
       "responsibilities": [
         "R",
@@ -322,8 +316,7 @@
         "#/Persons/P-ROSSI"
       ],
       "elements": [
-        "testsources.json#/Sources/CH-ZG",
-        "test-dataModel.json#/DataObjects/Order"
+        "testsources.json#/Sources/CH-ZG"
       ],
       "responsibilities": [
         "R",

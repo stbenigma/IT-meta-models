@@ -373,10 +373,6 @@
       "sourceRefs": [
         {
           "derivationType": "defines",
-          "sourceElement": ""
-        },
-        {
-          "derivationType": "defines",
           "sourceElement": "testsources.json#/Sources/GS1-GenSpecs"
         }
       ]

@@ -1,7 +1,6 @@
 {
   "$id": "Category-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "0.9",
   "type": "object",
   "description": "Categories, grouping elements of one type (see categoryType) or other categories of the same type, for better overview and understanding of the whole picture",
   "allOf": [
@@ -58,7 +57,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Categories/.*$"
+          "pattern": "^[^#]*#/Categories/[^/#]+$"
         }
       ]
     }

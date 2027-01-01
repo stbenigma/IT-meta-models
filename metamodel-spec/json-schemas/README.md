@@ -5,10 +5,9 @@ Defining all elemente of the metamodel.
 # Content
 
 ## Models
-DataModel-schema.json
 InformationModel-schema.json
-SystemLandscape-schema.json
-Mappings-schema.json
+
+In development, not part of every release: DataModel-schema.json, SystemLandscape-schema.json, Mappings-schema.json
 
 ## Meta Information
 GeneralStructures-schema.json
@@ -21,6 +20,8 @@ Sources-schema.json
 ## Categories and categoryType
 Every category has a mandatory `categoryType` (`Entity`, `Domain`, `DataObject`, `Source`, `Organisation`, `System`).
 It states which type of element the category may contain:
+
+Category types DataObject and System  are for future usage. Data- and Systenmodel are not yet part of the release.
 
 | categoryType | referenced by |
 |---|---|

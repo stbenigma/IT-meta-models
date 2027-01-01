@@ -107,8 +107,6 @@ API), in Firefox/Safari als Download. Zuletzt benutzter Ordner wie in den andere
   gültig sein.
 - **LOV `displayValue`** ist `type: string`, das Beispiel im Schema zeigt aber ein mehrsprachiges Objekt – das Objekt
   ist ungültig.
-- **Group `key`**: Muster `^.*#/Attributes|DataAttributes/.*$` – die Alternation bindet schwächer als gedacht
-  (`^.*#/Attributes` **oder** `DataAttributes/.*$`); gemeint ist vermutlich `^.*#/(Attributes|DataAttributes)/.*$`.
 - **NumericDomain** beschreibt `exact=true/false`, die Eigenschaft `exact` gibt es im Schema aber nicht.
 - `minDate`/`maxDate` nutzen `format`, das Draft 2020-12 nur als Annotation prüft – „gestern“ ist schema-gültig.
 

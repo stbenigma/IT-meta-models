@@ -2,13 +2,11 @@
 
 Eigenständige HTML-Anwendung zum Öffnen, Anzeigen, Bearbeiten und Speichern eines **InformationModel** gemäss
 `metamodel-spec/json-schemas/InformationModel-schema.json` (mit `Diagram-schema.json`, `GeneralStructures-schema.json`,
-`Category-schema.json`, `Domain-schema.json`). Funktional entspricht er dem Editor in `previousversion/` (alte
-Schema-Definition, TypeScript/Vite), ist aber auf die gemeinsame Struktur der Showcase-Editoren (`../common`) und das
-neue Diagrammformat umgestellt. `previousversion/` ist unverändert.
+`Category-schema.json`, `Domain-schema.json`). Er nutzt die gemeinsame Struktur der Showcase-Editoren (`../common`).
 
 - **Benutzen:** `dist/informationmodel-Editor.html` im Browser öffnen (eine Datei, keine Abhängigkeiten, offline).
-  Beim Start ist `metamodel-spec/testfiles/test-filesmodel/Verlag-Beispiel-aus-dem-Whitepaper.json` geladen
-  (Modellmenü „Beispiel laden“).
+  Beim Start ist kein Modell geladen; „Beispiel laden“ öffnet das eingebettete
+  `Verlag-Beispiel-aus-dem-Whitepaper.json`.
 - **Entwickeln:** `src/index.html` direkt im Browser öffnen (lädt die Einzeldateien inkl. `../../common`), danach
   `python3 build.py` (schreibt `src/generated/schemas.js` und `dist/informationmodel-Editor.html`).
 - **Testen:** `node tests/validator.test.js` (Browser-Validator gegen Python `jsonschema`, 34 Fälle zu Entitäten,

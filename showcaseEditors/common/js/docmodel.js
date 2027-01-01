@@ -57,6 +57,13 @@ FY.docmodel = (function () {
       const local = !file || (state.doc && (file === state.doc.$id || file === state.fileName));
       return { file, coll: m[2], id: m[3], local, key: `#/${m[2]}/${m[3]}` };
     };
+    /** Listenverweis "<datei>#/<Liste>" (alle Elemente der Liste) zerlegen, sonst null. Wo er erlaubt ist, prüft checks.js. */
+    M.parseListRef = function (str) {
+      const m = typeof str === 'string' ? /^([^#]*)#\/([^/]+)$/.exec(str) : null;
+      if (!m) return null;
+      const file = m[1];
+      return { file, coll: m[2], local: !file || !!(state.doc && (file === state.doc.$id || file === state.fileName)) };
+    };
     M.refOf = (coll, id) => `#/${coll}/${id}`;
     /** Löst einen Verweis lokal auf; externe Verweise und Unauflösbares → null */
     M.resolve = str => { const r = M.parseRef(str); return r && r.local ? state.entries.get(r.key) || null : null; };
@@ -101,19 +108,21 @@ FY.docmodel = (function () {
     };
 
     /* ---------------- Verweise im ganzen Dokument ---------------- */
-    /** fn({holder, prop, index?, ref, path}) für jeden String, der wie ein Verweis aussieht. */
-    M.walkRefs = function (fn) {
+    /** fn({holder, prop, index?, ref, path}) für jeden String, der wie ein Verweis auf ein Element aussieht
+     *  (mit parse = M.parseListRef: auf eine ganze Liste). */
+    M.walkRefs = function (fn, parse) {
+      const parseFn = parse || M.parseRef;
       const walk = (node, path) => {
         if (Array.isArray(node)) {
           node.forEach((x, i) => {
-            if (typeof x === 'string') { const r = M.parseRef(x); if (r) fn({ holder: node, prop: i, ref: r, path: path.concat(i), list: path[path.length - 1] }); }
+            if (typeof x === 'string') { const r = parseFn(x); if (r) fn({ holder: node, prop: i, ref: r, path: path.concat(i), list: path[path.length - 1] }); }
             else walk(x, path.concat(i));
           });
         } else if (node && typeof node === 'object') {
           for (const k of Object.keys(node)) {
             const val = node[k];
             if (NO_REF_KEYS.has(k)) continue;
-            if (typeof val === 'string') { const r = M.parseRef(val); if (r) fn({ holder: node, prop: k, ref: r, path: path.concat(k), list: k }); }
+            if (typeof val === 'string') { const r = parseFn(val); if (r) fn({ holder: node, prop: k, ref: r, path: path.concat(k), list: k }); }
             else walk(val, path.concat(k));
           }
         }

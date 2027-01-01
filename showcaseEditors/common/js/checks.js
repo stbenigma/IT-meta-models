@@ -6,6 +6,9 @@
  *   (2) elementId je Liste eindeutig                                      → Fehler
  *   (3) lokale Verweise auflösbar                                         → Fehler
  *       externe Verweise: ohne Ordner Hinweis; mit Ordner Warnung, wenn Datei/Element fehlt
+ *       Listenverweis "[datei]#/Liste" (alle Elemente), lokal und extern gleich: nur an den Stellen LIST_REF_AT, Liste muss
+ *       es geben                                                           → Fehler; leere Liste → Warnung
+ *       früherer Platzhalter "#/Liste/*"                                   → Fehler
  *   (5) doppelte Verweise in sourceRefs                                   → Warnung
  *       noch „derivations“ (alter Name von sourceRefs)                     → Hinweis (Schema meldet den Fehler)
  *   (6) name je Liste und Elternteil eindeutig (Categories: je categoryType und Elternteil; Personen: name + firstName),
@@ -33,6 +36,8 @@ FY.checks = (function () {
     Entities: 'Entity', Domains: 'Domain', DataObjects: 'DataObject',
     Sources: 'Source', Organisations: 'Organisation', Systems: 'System'
   };
+  /** Stellen, an denen ein Listenverweis "[datei]#/Liste" erlaubt ist (wie LIST_REF_AT in validate_semantics.py) */
+  const LIST_REF_AT = /^\/(Rights|Responsibilities)\/\d+\/elements\/\d+$/;
   const categoryTypeOf = coll => CATEGORY_TYPE_OF[coll];
   /** Vergleichsform eines Namens (wie norm_name in validate_semantics.py): NFC, ohne Gross/Klein, Leerzeichen zusammengefasst */
   const normName = s => String(s).normalize('NFC').trim().split(/\s+/).join(' ').toLowerCase();
@@ -62,6 +67,7 @@ FY.checks = (function () {
       if (!doc) return out;
       const add = (level, key, message, path, source) => out.push({ level, key, message, path: path || '', source: source || 'Semantik' });
       const X = opts.extrefs && opts.extrefs();
+      const addNoWildcard = (owner, v, p) => add('error', owner, `Verweis ${v}: Platzhalter „/*“ gibt es nicht mehr; alle Elemente einer Liste: ${v.slice(0, -2)}`, p);
 
       // (1) Schema
       try {
@@ -77,6 +83,7 @@ FY.checks = (function () {
         const p = '/' + hit.path.join('/');
         const owner = keyForPath(p);
         const v = hit.holder[hit.prop];
+        if (v.endsWith('/*')) { addNoWildcard(owner, v, p); return; }
         if (!hit.ref.local) {
           if (!X || !X.loaded()) { add('hint', owner, `Externer Verweis ${v} – Ordner nicht gelesen, nicht geprüft`, p, 'Verweise'); return; }
           const r = X.resolve(v);
@@ -84,10 +91,26 @@ FY.checks = (function () {
           else if (r.status === 'missing') add('warn', owner, `Verweis ${v}: ${r.coll}/${r.id} gibt es in ${r.model.file} nicht`, p, 'Verweise');
           return;
         }
-        if (hit.ref.id === '*') return; // Platzhalter „alle“
         if (!M.COLLS.includes(hit.ref.coll)) { add('error', owner, `Verweis ${v}: Liste „${hit.ref.coll}“ gibt es in diesem Modell nicht`, p); return; }
         if (!M.state.entries.has(hit.ref.key)) add('error', owner, `Verweis ${v} zeigt ins Leere`, p);
       });
+      // Listenverweise (alle Elemente einer Liste)
+      M.walkRefs(hit => {
+        const p = '/' + hit.path.join('/');
+        const owner = keyForPath(p);
+        const v = hit.holder[hit.prop];
+        if (v.endsWith('/*')) { addNoWildcard(owner, v, p); return; }
+        if (!LIST_REF_AT.test(p)) {
+          // Web-Adressen mit "#/…" in freien Eigenschaften sind keine Verweise
+          if (!/^https?:/i.test(v)) add('error', owner, `Verweis ${v} meint eine ganze Liste, hier ist nur ein einzelnes Element erlaubt (#/Liste/elementId)`, p);
+          return;
+        }
+        const l = X && X.listInfo(v);
+        if (!l || l.status === 'unscanned') add('hint', owner, `Externer Verweis ${v} – Ordner nicht gelesen, nicht geprüft`, p, 'Verweise');
+        else if (l.status === 'nofile') add('warn', owner, `Verweis ${v}: Datei „${l.file}“ gibt es im Ordner „${X.state.folder}“ nicht`, p, 'Verweise');
+        else if (l.status === 'problem') add('error', owner, `Verweis ${v}: ${l.problem}`, p);
+        else if (!l.count) add('warn', owner, `Verweis ${v}: Liste ist leer, der Verweis meint zurzeit kein Element`, p);
+      }, M.parseListRef);
       // nicht lesbare Dateien im Ordner
       if (X && X.loaded()) for (const f of X.state.files) if (f.error) add('hint', '#', `Ordner „${X.state.folder}“: ${f.name} – ${f.error}, übersprungen`, '', 'Verweise');
       // Verweise auf ganze Modelle (ohne #), z. B. "test-systemdiagram.json" – walkRefs erfasst nur "…#/…"
