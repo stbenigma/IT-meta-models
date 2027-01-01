@@ -657,7 +657,7 @@ def find_element(doc, ref, docs):
     if not isinstance(ref, str) or not REF_RE.match(ref):
         return None
     node, _ = resolve(doc, ref, docs)
-    if node is None:
+    if node is None or node[2] is None:
         return None
     f = REF_RE.match(ref).group("file")
     tdoc = docs.get(doc.path.parent / f) if f else doc

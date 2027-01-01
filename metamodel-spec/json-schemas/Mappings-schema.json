@@ -1,7 +1,6 @@
 {
   "$id": "Mappings-schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "0.9",
   "$defs": {
     "Transformation": {
       "description": "A transformation describes how data values from a source are transformed into data values in the target.\n\nThe target is always an entity or object and all target elements must be members / children of thie target element",
@@ -29,7 +28,7 @@
                   "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                 },
                 {
-                  "pattern": ".*#/(DataObjects|Entities)/.*$"
+                  "pattern": "^[^#]*#/(DataObjects|Entities)/[^/#]+$"
                 }
               ]
             },
@@ -77,6 +76,11 @@
                 "maxItems": 1
               }
             }
+          },
+          "else": {
+            "required": [
+              "rule"
+            ]
           }
         }
       ],
@@ -87,13 +91,27 @@
       "oneOf": [
         {
           "description": "id of any element",
-          "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+          "allOf": [
+            {
+              "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+            },
+            {
+              "pattern": "^[^#]*#/[^/#]+/[^/#]+$"
+            }
+          ]
         },
         {
           "description": "a list of id's ",
           "type": "array",
           "items": {
-            "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+            "allOf": [
+              {
+                "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
+              },
+              {
+                "pattern": "^[^#]*#/[^/#]+/[^/#]+$"
+              }
+            ]
           },
           "minItems": 1
         }
