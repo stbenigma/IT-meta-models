@@ -258,12 +258,17 @@ IM.inspector = (function () {
   function arcsEditor(x, arcs) {
     const box = h('div', null);
     const endLabel = z => { const me = M.end(z.rel, z.side); const ot = M.endEnt(z.rel, M.otherSide(z.side)); return `${me.assocText || '…'} ${ot ? M.short(ot) : '?'}`; };
+    // frei = in keinem Bogen; Vererbungen gehören dazu, ausser die Hauptgruppe (inboxArc = Kasten im Kasten)
+    const free = x.rels.filter(z => z.me.inboxArc !== true && !Number.isInteger(z.me.arcNumber));
     for (const arc of arcs) {
       box.append(h('div', { class: 'arc-row' }, h('span', { class: 'arc-no' }, String(arc.no)),
         h('span', { class: 'arc-rels' }, arc.ends.map(endLabel).join(' · oder · ')),
-        h('button', { class: 'ibtn', type: 'button', title: 'Bogen auflösen', onclick: () => M.mutate(() => { for (const z of arc.ends) { const en = z.rel.obj[z.side]; delete en.arcNumber; delete en.inboxArc; } }) }, '×')));
+        h('button', { class: 'ibtn', type: 'button', title: `Ganzen Bogen auflösen (arcNumber an allen ${arc.ends.length} Enden entfernen)`, onclick: () => M.mutate(() => { for (const z of arc.ends) { const en = z.rel.obj[z.side]; delete en.arcNumber; delete en.inboxArc; } }) }, '×')));
+      if (free.length) box.append(h('select', { class: 'inp sel', 'data-f': 'arc-add-' + arc.no, onchange: ev => {
+        const z = ev.target.value === '' ? null : free[Number(ev.target.value)];
+        if (z) M.mutate(() => M.insertOrdered(z.rel.obj[z.side], 'arcNumber', arc.no, CFG.endOrder));
+      } }, h('option', { value: '', selected: true }, `+ in Bogen ${arc.no} aufnehmen …`), free.map((z, i) => h('option', { value: String(i) }, endLabel(z)))));
     }
-    const free = x.rels.filter(z => !z.rel.sub && !Number.isInteger(z.me.arcNumber));
     if (free.length >= 2) {
       const chosen = new Set();
       const btn = h('button', { class: 'btn btn-g btn-s', disabled: true, onclick: () => {
