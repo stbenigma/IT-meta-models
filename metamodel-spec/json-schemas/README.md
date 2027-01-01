@@ -5,10 +5,9 @@ Defining all elemente of the metamodel.
 # Content
 
 ## Models
-DataModel-schema.json
 InformationModel-schema.json
-SystemLandscape-schema.json
-Mappings-schema.json
+
+In development, not part of every release: DataModel-schema.json, SystemLandscape-schema.json, Mappings-schema.json
 
 ## Meta Information
 GeneralStructures-schema.json

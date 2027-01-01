@@ -56,8 +56,8 @@ IM.checks = (function () {
         if (!(Array.isArray(x.obj.examples) && x.obj.examples.length)) addR('hint', x.key, `${en}: keine Beispiele`, P(x), 'noEx:' + x.id);
         if (!x.supers.length && !(Array.isArray(x.obj.keys) && x.obj.keys.some(k => k && Array.isArray(k.elements) && k.elements.length)))
           addR('hint', x.key, `${en}: kein fachlicher Schlüssel definiert`, P(x), 'noKey:' + x.id);
-        if (x.supers.length > 1) addR('hint', x.key, `${en}: ${x.supers.length} Supertypen (${x.supers.map(M.short).join(', ')}) – im Diagramm nur in „${x.sup ? M.short(x.sup) : '?'}“ verschachtelt`, P(x));
-        if (x.supers.length && !x.sup) addR('error', x.key, `${en}: Supertyp-Zyklus (${M.supersAll(x).map(M.short).join(' → ')})`, P(x));
+        if (x.supers.length > 1) addR('hint', x.key, `${en}: ${x.supers.length} Supertypen (${x.supers.map(M.short).join(', ')})${x.sup ? ` – im Diagramm nur in „${M.short(x.sup)}“ verschachtelt` : ''}`, P(x));
+        if (M.inSuperCycle(x)) addR('error', x.key, `${en}: Supertyp-Zyklus (${M.supersAll(x).map(M.short).join(' → ')})`, P(x));
 
         // Schlüssel
         (Array.isArray(x.obj.keys) ? x.obj.keys : []).forEach((k, ki) => {

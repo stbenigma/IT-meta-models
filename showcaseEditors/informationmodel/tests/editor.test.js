@@ -141,6 +141,38 @@ const FILE = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles', 't
   });
   assert.deepStrictEqual(v, [], 'schemagültig nach Abgleich'); ok('schemagültig nach Abgleich');
 
+  // Diagramm-Menü: echte Mausklicks (die Fläche zum Schliessen darf das Menü nicht verdecken)
+  const nDia2 = (await doc()).Diagrams.length;
+  await p.click('button[title^="Diagramme: neu"]'); await wait();
+  const it = await p.locator('.cv-pop .mm-item', { hasText: 'Duplizieren' }).boundingBox();
+  await p.mouse.click(it.x + 20, it.y + it.height / 2); await wait(400);
+  assert.strictEqual((await doc()).Diagrams.length, nDia2 + 1, 'Diagramm-Menü: Duplizieren');
+  await p.click('button[title^="Diagramme: neu"]'); await wait();
+  await p.mouse.click(5, 990); await wait();
+  assert.strictEqual(await p.locator('.cv-pop').count(), 0, 'Klick daneben schliesst das Menü');
+  ok('Diagramm-Menü bedienbar');
+
+  // Supertyp-Zyklus: nur echte Zyklen, unabhängig von inboxArc
+  const cyc = await p.evaluate(() => {
+    const E = ['A', 'B', 'C', 'D'].map(x => ({ elementId: x, name: x }));
+    const inh = (sub, sup, box) => ({ elementId: `R-${sub}-${sup}`, fwd: { entity: '#/Entities/' + sub, assocText: 'ist', inherits: true, cardinality: '1', mandatory: true },
+      bwd: Object.assign({ entity: '#/Entities/' + sup, assocText: null, cardinality: '1', mandatory: true }, box ? { inboxArc: true, arcNumber: 1 } : {}) });
+    const run = rels => {
+      IM.io.parse(JSON.stringify({ $id: 'z.json', $schema: 'InformationModel-schema.json', elementId: 'Z', name: 'Z', modelType: 'InformationModel', Entities: E, Relations: rels }), 'z.json', null);
+      return IM.app.findings().filter(f => f.level === 'error' && /Supertyp-Zyklus/.test(f.message)).map(f => f.key.split('/').pop()).sort().join('');
+    };
+    const out = {};
+    for (const box of [false, true]) {
+      out['Baum' + box] = run([inh('A', 'B', box), inh('B', 'C', box), inh('D', 'C', box)]);
+      out['Raute' + box] = run([inh('A', 'B', box), inh('A', 'C', box), inh('B', 'D', box), inh('C', 'D', box)]);
+      out['Zyklus' + box] = run([inh('A', 'B', box), inh('B', 'C', box), inh('C', 'A', box), inh('D', 'A', box)]);
+    }
+    out.gemischt = run([inh('A', 'B', true), inh('B', 'A', false)]);
+    return out;
+  });
+  assert.deepStrictEqual(cyc, { Baumfalse: '', Rautefalse: '', Zyklusfalse: 'ABC', Baumtrue: '', Rautetrue: '', Zyklustrue: 'ABC', gemischt: 'AB' });
+  ok('Supertyp-Zyklus: nur echte Zyklen');
+
   assert.deepStrictEqual(errs, [], 'keine Skriptfehler'); ok('keine Skriptfehler');
   await b.close();
   console.log('\nalle Editor-Tests bestanden');

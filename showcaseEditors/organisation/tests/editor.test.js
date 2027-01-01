@@ -36,8 +36,8 @@ const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles',
     OE.app.renderAll();
     out.schemaErrors = OE.app.findings().filter(f => f.level === 'error').length;
     OE.ext.load('test-filesmodel', files, [{ name: 'kaputt.json', reason: 'NotReadableError: Test' }], null);
-    out.extOk = OE.ext.resolve('test-systems.json#/Systems/SYST0001').name;
-    out.extAll = OE.ext.resolve('DataModelExtended-example.json#/DataAttributes/*').kind;
+    out.extOk = OE.ext.resolve('testsources.json#/Organisations/ORG-GS1').name;
+    out.extAll = OE.ext.resolve('testsources.json#/Sources/*').kind;
     out.skippedHint = OE.app.findings().some(f => f.level === 'hint' && /kaputt\.json/.test(f.message));
     out.rename = M.rename('#/Roles/FIN-RW', 'FIN-WRITE');
     out.oldRefs = JSON.stringify(M.state.doc).split('#/Roles/FIN-RW"').length - 1;
@@ -58,7 +58,7 @@ const TESTDIR = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles',
   assert.strictEqual(r.roundtrip, true, 'Laden/Speichern byte-identisch');
   assert.strictEqual(r.migrated, r.legacy, 'alle „derivations“ umbenannt');
   assert.strictEqual(r.schemaErrors, 0, 'Testdatei fehlerfrei (nach Umbenennen derivations → sourceRefs)');
-  assert.strictEqual(r.extOk, 'System 1');
+  assert.strictEqual(r.extOk, 'GS1');
   assert.strictEqual(r.extAll, 'all');
   assert.strictEqual(r.skippedHint, true, 'unlesbare Datei als Hinweis, kein Abbruch');
   assert.strictEqual(r.rename, null);

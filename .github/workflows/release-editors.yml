@@ -1,6 +1,6 @@
 # Baut die Showcase-Editoren und hängt an ein GitHub Release:
 #   - die HTML-Dateien der Editoren
-#   - metamodel-spec.zip mit json-schemas/ und validation/ (JSON-Dateien lokal prüfen, ohne Repository)
+#   - metamodel-spec.zip mit json-schemas/, validation/ und LICENSE (JSON-Dateien lokal prüfen, ohne Repository)
 #
 # Auslöser: Push eines Versions-Tags, z. B.
 #   git tag -a v1.0.0 -m "Version 1.0.0" && git push origin v1.0.0
@@ -71,6 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           git archive --format=zip --prefix="metamodel-spec-$TAG/" \
+            --add-file=LICENSE \
             -o "$RUNNER_TEMP/metamodel-spec.zip" HEAD:metamodel-spec json-schemas validation
 
       - name: Release anlegen

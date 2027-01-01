@@ -27,7 +27,7 @@
 .d-resize { cursor: nwse-resize; }
 .sel-mini { width: auto; padding: 3px 6px; font-size: 12px; }
 .chk .sel-mini { margin-left: 4px; }
-.cv-pop { position: absolute; z-index: 40; min-width: 280px; }
+.cv-pop { position: absolute; z-index: 70; min-width: 280px; }   /* über .mm-scrim (55), sonst nicht klickbar */
 
 /* Kategorien-Legende über der Zeichenfläche */
 .cv-legend { position: absolute; right: 12px; bottom: 34px; background: #fff; border: 1px solid var(--fyayc-border); padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; max-width: 240px; max-height: 45%; overflow: auto; }
