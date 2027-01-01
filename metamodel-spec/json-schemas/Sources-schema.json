@@ -145,7 +145,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Sources/.*$"
+          "pattern": "^[^#]*#/Sources/[^/#]+$"
         }
       ]
     },
@@ -155,7 +155,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Organisations/.*$"
+          "pattern": "^[^#]*#/Organisations/[^/#]+$"
         }
       ]
     }

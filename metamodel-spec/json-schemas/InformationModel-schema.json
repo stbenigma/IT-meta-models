@@ -142,10 +142,10 @@
                 {
                   "oneOf": [
                     {
-                      "pattern": "^.*#/Entities/.*$"
+                      "pattern": "^[^#]*#/Entities/[^/#]+$"
                     },
                     {
-                      "pattern": "^.*#/Domains/.*$"
+                      "pattern": "^[^#]*#/Domains/[^/#]+$"
                     }
                   ]
                 }
@@ -163,7 +163,7 @@
                   "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                 },
                 {
-                  "pattern": "^.*#/Domains/.*$"
+                  "pattern": "^[^#]*#/Domains/[^/#]+$"
                 }
               ]
             },
@@ -355,7 +355,7 @@
                 "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
               },
               {
-                "pattern": "#/(Relations|Attributes)/[^/]+$"
+                "pattern": "^[^#]*#/(Relations|Attributes)/[^/#]+$"
               }
             ]
           },
@@ -397,7 +397,7 @@
                   },
                   {
                     "type": "string",
-                    "pattern": "#/(Entities|Relations|Attributes)/[^/]+$"
+                    "pattern": "^[^#]*#/(Entities|Relations|Attributes)/[^/#]+$"
                   }
                 ]
               }
@@ -412,7 +412,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Attributes/.*$"
+          "pattern": "^[^#]*#/Attributes/[^/#]+$"
         }
       ]
     },
@@ -422,7 +422,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Entities/.*$"
+          "pattern": "^[^#]*#/Entities/[^/#]+$"
         }
       ]
     }

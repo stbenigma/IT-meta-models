@@ -86,9 +86,15 @@ FY.forms = (function () {
       return sel;
     }
 
-    /** Kurzbeschreibung eines Verweises: lokal → Name (anklickbar), extern → aufgelöst über den Ordner. */
-    function refBadge(ref) {
+    /** Kurzbeschreibung eines Verweises: lokal → Name (anklickbar), extern → aufgelöst über den Ordner.
+     *  listOk: an dieser Stelle darf der Verweis eine ganze Liste meinen („alle Sources“). */
+    function refBadge(ref, listOk) {
       if (!ref) return null;
+      const l = X() ? X().listInfo(ref) : null;
+      if (l && !listOk) return h('span', { class: 'small prop-err' }, '⚠ ganze Liste – hier nur ein einzelnes Element erlaubt');
+      if (l && l.status === 'problem') return h('span', { class: 'small prop-err' }, '⚠ ' + l.problem);
+      if (l && l.status === 'nofile') return h('span', { class: 'small prop-err' }, `⚠ ${l.label}: Datei „${l.file}“ nicht im Ordner`);
+      if (l) return h('span', { class: 'small ref-all', title: 'Der Verweis meint alle Elemente der Liste, auch künftige' }, l.text + (l.status === 'unscanned' ? ' – Ordner nicht gelesen' : ''));
       const t = M.resolve(ref);
       if (t) return h('button', { class: 'ent-ref small', onclick: () => opts.select(t.key, { center: true, syncTab: true }) }, '→ ' + M.label(t));
       const r = M.parseRef(ref);

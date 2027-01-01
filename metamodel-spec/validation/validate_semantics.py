@@ -28,7 +28,9 @@ Je Datei:
                  aktuellen Datei, ohne Dateiname = aktuelle Datei), der Pfad besteht aus Eigenschaften
                  (verschachtelten Objekten) bis zu einer Liste, und diese Liste enthält ein Element mit
                  elementId = id. Pfadteile verwenden JSON-Pointer-Maskierung (~1 = "/", ~0 = "~").
-                 Die id "*" gilt als Platzhalter für alle Elemente (nur Datei und Pfad werden geprüft).
+                 Listenverweis "[datei]#/Liste" (ohne id) = alle Elemente der Liste: nur in elements von Rights und
+                 Responsibilities erlaubt, sonst FEHLER. Die Liste muss vorhanden sein und Elemente mit elementId
+                 enthalten; ist sie leer, ist das eine WARNUNG. Den früheren Platzhalter "#/Liste/*" gibt es nicht mehr (FEHLER).
                  Verweise in Teilen eines Modells (z. B. eigenständige Diagrammdateien) lassen sich nur im
                  Kontext des ganzen Modells auflösen und melden hier Fehler; dafür gibt es --exclude.
   4. Zirkel      Verweise zwischen Elementen, die im Kreis laufen (A -> B -> A, auch längere), werden als
@@ -75,6 +77,9 @@ from referencing import Registry, Resource
 sys.setrecursionlimit(10000)
 
 REF_RE = re.compile(r"^(?P<file>[^#\n]*)#(?P<path>(?:/[^/\n]+)+)$")
+# Stellen (Position in der Datei), an denen ein Listenverweis "[datei]#/Liste" (alle Elemente) erlaubt ist.
+# Gleiche Regel wie LIST_REF_AT in showcaseEditors/common/js/checks.js
+LIST_REF_AT = re.compile(r"^/(Rights|Responsibilities)/\d+/elements/\d+$")
 # Eigenschaften, deren Text nie ein Verweis ist (Freitext, Muster, Schemaverweise)
 SKIP_KEYS = {"$schema", "$id", "$ref", "pattern", "description", "notes", "examples", "expression", "syntaxRule",
              "defaultValue", "displayValue", "toolTip", "shortDescr", "default", "const"}
@@ -234,10 +239,23 @@ def collect_refs(doc):
     return out, lists
 
 
+def list_problem(data, name):
+    """Ist data[name] eine Liste von Elementen? -> None oder Fehlertext (eine leere Liste ist gültig)"""
+    if name not in data:
+        return f"Liste '{name}' gibt es nicht"
+    items = data[name]
+    if not isinstance(items, list) or (items and not any(isinstance(x, dict) and is_identity(x.get("elementId")) for x in items)):
+        return f"'{name}' ist keine Liste von Elementen mit elementId"
+    return None
+
+
 def resolve(doc, ref, docs):
-    """-> (Zielknoten, None) oder (None, Fehlertext). Zielknoten = (dateiname, Listenpfad, elementId)"""
+    """-> (Zielknoten, None) oder (None, Fehlertext). Zielknoten = (dateiname, Listenpfad, elementId);
+    bei einem Listenverweis ("[datei]#/Liste", alle Elemente) ist elementId None"""
     m = REF_RE.match(ref)
     fpart, path = m.group("file"), m.group("path")
+    if path.endswith("/*"):
+        return None, f"Platzhalter '/*' gibt es nicht mehr; alle Elemente einer Liste: '{ref[:-2]}'"
     if fpart:
         target = docs.get((doc.path.parent / fpart))
         if target.error:
@@ -247,6 +265,9 @@ def resolve(doc, ref, docs):
     else:
         target = doc
     segs = [unescape(s) for s in path.split("/")[1:]]
+    if len(segs) == 1:
+        why = list_problem(target.data, segs[0])
+        return ((target.label, path, None), None) if why is None else (None, why + (f" in {fpart}" if fpart else ""))
     *props, eid = segs
     cur, walked = target.data, ""
     for s in props:
@@ -260,11 +281,16 @@ def resolve(doc, ref, docs):
     elems = target.coll.get(walked)
     if not elems:
         return None, f"Pfad '{walked}' enthält keine Elemente mit elementId"
-    if eid == "*":  # Platzhalter "alle Elemente": Datei und Pfad sind geprüft, kein einzelnes Ziel
-        return None, None
     if eid not in elems:
         return None, f"Element mit elementId '{eid}' fehlt in '{walked}'{' von ' + fpart if fpart else ''}"
     return (target.label, walked, eid), None
+
+
+def list_of(doc, ref, docs):
+    """Inhalt der Liste eines auflösbaren Listenverweises"""
+    m = REF_RE.match(ref)
+    target = docs.get(doc.path.parent / m.group("file")) if m.group("file") else doc
+    return target.data[unescape(m.group("path")[1:])]
 
 
 def last_seg(listptr):
@@ -815,8 +841,14 @@ def main(argv=None):
         found, ref_lists = collect_refs(d)
         for owner, label, ref, ptr in found:
             target, why = resolve(d, ref, docs)
+            is_list = target is not None and target[2] is None
+            if is_list and not LIST_REF_AT.match(ptr):
+                why = "meint eine ganze Liste, hier ist nur ein einzelnes Element erlaubt (#/Liste/elementId)"
             if why:
                 r["errors"].append(f"Verweis '{ref}' in {ptr}: {why}")
+            elif is_list:  # alle Elemente: kein einzelnes Ziel, zählt nicht für Zirkel
+                if not list_of(d, ref, docs):
+                    r["warnings"].append(f"Verweis '{ref}' in {ptr}: Liste ist leer, der Verweis meint zurzeit kein Element")
             elif owner is not None and target is not None:
                 file_edges.append((owner, KEY_LABEL if KEY_REF_RE.search(ptr) else label, target))
                 # 10. Category-Typ

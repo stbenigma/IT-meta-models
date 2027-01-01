@@ -71,7 +71,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Domains/.*$"
+          "pattern": "^[^#]*#/Domains/[^/#]+$"
         }
       ]
     },
@@ -285,7 +285,7 @@
               "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
             },
             {
-              "pattern": "^.*#/(Attributes|DataAttributes)/.*$"
+              "pattern": "^[^#]*#/(Attributes|DataAttributes)/[^/#]+$"
             }
           ]
         }

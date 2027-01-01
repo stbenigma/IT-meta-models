@@ -13,9 +13,9 @@ einbindet; `build.py` des Editors setzt sie in die Einzeldatei ein. Namensraum: 
 | `js/fileio.js` | Öffnen/Speichern (File System Access API, sonst Download), Drag & Drop |
 | `js/recent.js` | zuletzt benutzte Datei/Ordner (Handle in IndexedDB) als `startIn` der Dialoge, mit Fallback ohne `startIn` (nur Chrome/Edge) |
 | `js/folder.js` | Ordner wählen und `*.json` lesen; `startIn`-Fehler → ohne `startIn`; unlesbare Einträge werden übersprungen |
-| `js/extrefs.js` | Verweise in andere Dateien auflösen (`datei#/Liste/ID`, `datei`, `…/*`) und eingehende Verweise sammeln |
+| `js/extrefs.js` | Verweise in andere Dateien auflösen (`datei#/Liste/ID`, `datei`, `datei#/Liste` = alle) und eingehende Verweise sammeln |
 | `js/viewport.js` | SVG-Zeichenfläche: Pan/Zoom, Einpassen, Zentrieren, Tooltip, Klick/Hover |
-| `js/picker.js` + `styles/picker.css` | Verweis per Auswahl: Modell → Elementtyp → Element, je Liste mit Such-/Filterfeld; optional „* alle“ und „ganzes Modell“ |
+| `js/picker.js` + `styles/picker.css` | Verweis per Auswahl: Modell → Elementtyp → Element, je Liste mit Such-/Filterfeld; optional „alle …“ (`#/Liste`) und „ganzes Modell“ |
 | `js/forms.js` | Inspector-Bausteine: Feld, Abschnitt, Tags, Notizen, Status, elementId, Beispiele, additionalProps, unbekannte Eigenschaften, Fokus-Erhalt; Verweise (Einzelauswahl, Liste mit Picker, aus anderem Modell); `sourceRefs` (derivationType als Auswahl aus dem Schema-enum, sourceElement per Picker: dieses Modell bzw. Sources anderer Modelle); gemeinsamer Formular-Schluss (MetaProperties; `metaTail(…, { sourceRefs: false })` ohne Quellen-Abschnitt, so im Sources-Editor), Abschnitte „Verwendet in anderen Modellen“, „Befunde“, „Ordner“ |
 | `js/ui.js` | Kopfzeile mit Modellmenü, Meldungen, Auswahl-Dialog, Rückfrage mit Liste |
 | `js/shell.js` | Gerüst je Editor: Menü (inkl. „derivations → sourceRefs umbenennen“), Neues Modell/Beispiel, Ordner öffnen/wählen/neu einlesen mit Bericht, Tastatur, Ereignisse, Start nach dem Laden der Schrift |

@@ -86,7 +86,7 @@
                   "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                 },
                 {
-                  "pattern": "^.*#/OrgUnits/.*$"
+                  "pattern": "^[^#]*#/OrgUnits/[^/#]+$"
                 }
               ]
             }
@@ -139,7 +139,7 @@
                       "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                     },
                     {
-                      "pattern": "^.*#/Posts/.*$"
+                      "pattern": "^[^#]*#/Posts/[^/#]+$"
                     }
                   ]
                 }
@@ -154,7 +154,7 @@
                     "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                   },
                   {
-                    "pattern": "^.*#/Roles/.*$"
+                    "pattern": "^[^#]*#/Roles/[^/#]+$"
                   }
                 ]
               }
@@ -200,7 +200,7 @@
                     "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                   },
                   {
-                    "pattern": "^.*#/Roles/.*$"
+                    "pattern": "^[^#]*#/Roles/[^/#]+$"
                   }
                 ]
               }
@@ -257,7 +257,7 @@
                     "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                   },
                   {
-                    "pattern": "^.*#/OrgUnits/.*$"
+                    "pattern": "^[^#]*#/OrgUnits/[^/#]+$"
                   }
                 ]
               }
@@ -271,7 +271,7 @@
                     "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                   },
                   {
-                    "pattern": "^.*#/Posts/.*$"
+                    "pattern": "^[^#]*#/Posts/[^/#]+$"
                   }
                 ]
               }
@@ -285,7 +285,7 @@
                     "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
                   },
                   {
-                    "pattern": "^.*#/Roles/.*$"
+                    "pattern": "^[^#]*#/Roles/[^/#]+$"
                   }
                 ]
               }
@@ -323,7 +323,7 @@
                 "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
               },
               {
-                "pattern": "^.*#/Roles/.*$"
+                "pattern": "^[^#]*#/Roles/[^/#]+$"
               }
             ]
           },
@@ -331,6 +331,7 @@
           "uniqueItems": true
         },
         "elements": {
+          "description": "elements this rule applies to: a single element ([file]#/<list>/<elementId>), all elements of a list ([file]#/<list>) or a whole model (file)",
           "type": "array",
           "items": {
             "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
@@ -378,13 +379,13 @@
               {
                 "oneOf": [
                   {
-                    "pattern": "^.*#/OrgUnits/.*$"
+                    "pattern": "^[^#]*#/OrgUnits/[^/#]+$"
                   },
                   {
-                    "pattern": "^.*#/Posts/.*$"
+                    "pattern": "^[^#]*#/Posts/[^/#]+$"
                   },
                   {
-                    "pattern": "^.*#/Persons/.*$"
+                    "pattern": "^[^#]*#/Persons/[^/#]+$"
                   }
                 ]
               }
@@ -394,6 +395,7 @@
           "uniqueItems": true
         },
         "elements": {
+          "description": "elements this rule applies to: a single element ([file]#/<list>/<elementId>), all elements of a list ([file]#/<list>) or a whole model (file)",
           "type": "array",
           "items": {
             "$ref": "GeneralStructures-schema.json#/$defs/IdReference"

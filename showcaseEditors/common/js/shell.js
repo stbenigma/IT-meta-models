@@ -108,10 +108,12 @@ FY.shell = (function () {
       const rp = o.report || {};
       const ok = x.state.files.filter(f => !f.error).length, bad = x.state.files.length - ok;
       let ext = 0, unresolved = 0;
-      M.walkRefs(hh => {
+      const count = hh => {
         if (hh.ref.local || (rp.scope && !rp.scope(hh))) return;
         ext++; if (x.resolve(hh.holder[hh.prop]).status !== 'ok') unresolved++;
-      });
+      };
+      M.walkRefs(count);
+      M.walkRefs(count, M.parseListRef);   // Listenverweise „datei#/Liste“
       note(unresolved ? 'error' : 'ok', `Ordner „${x.state.folder}“: ${ok} weitere JSON-Datei(en) gelesen`, [
         ext ? `${ext - unresolved} von ${ext} Verweis(en)${rp.what ? ' ' + rp.what : ''} in andere Modelle aufgelöst.` : (rp.none || 'Dieses Modell verweist auf keine anderen Modelle.'),
         unresolved ? `${unresolved} Verweis(e) nicht auflösbar – siehe Reiter „Befunde“.` : null,

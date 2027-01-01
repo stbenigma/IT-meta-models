@@ -74,7 +74,8 @@ OE.config = {
     name: '700 13px Mulish, Arial, sans-serif',
     meta: '400 11px Mulish, Arial, sans-serif',
     icon: '700 12px Mulish, Arial, sans-serif',
-    rule: '400 11.5px Mulish, Arial, sans-serif'
+    rule: '400 11.5px Mulish, Arial, sans-serif',
+    ruleAll: '800 11.5px Mulish, Arial, sans-serif'   // Verweis auf eine ganze Liste („alle Sources“)
   },
 
   dimOpacity: 0.14

@@ -211,6 +211,7 @@ FY.schemaValidator = (function () {
     function describeNot(sub) {
       if (sub && Array.isArray(sub.required) && Object.keys(sub).length === 1)
         return `${sub.required.map(r => '„' + r + '“').join(' und ')} dürfen nicht gleichzeitig gesetzt sein`;
+      if (sub && typeof sub.pattern === 'string' && Object.keys(sub).length === 1) return `Wert darf nicht dem Muster ${sub.pattern} entsprechen`;
       return 'Bedingung „not“ verletzt';
     }
 

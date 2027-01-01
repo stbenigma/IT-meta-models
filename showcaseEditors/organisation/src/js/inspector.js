@@ -172,7 +172,7 @@ OE.inspector = (function () {
         if (ev.target.checked) { if (a) { if (!a.includes(l)) a.push(l); a.sort((x, y) => allowed.indexOf(x) - allowed.indexOf(y)); } else ins(ob, letterProp, [l]); }
         else if (a) a.splice(a.indexOf(l), 1);
       }) }), h('b', null, l), ' ', texts[l] || '')))));
-    wrap.append(F.fld('Elemente', elementsEditor(e), 'Auswahl: Modell → Elementtyp → Element (oder „* alle“, „ganzes Modell“). Jede Liste hat ein Suchfeld; Enter übernimmt den ersten Treffer.'));
+    wrap.append(F.fld('Elemente', elementsEditor(e), 'Auswahl: Modell → Elementtyp → Element (oder „alle …“ = ganze Liste, „ganzes Modell“). Jede Liste hat ein Suchfeld; Enter übernimmt den ersten Treffer.'));
     const unknown = Object.keys(o).filter(k => !known.has(k));
     if (unknown.length) wrap.append(F.section('unknown', 'Weitere Eigenschaften', unknown.length, F.unknownEditor(e.key, o, unknown), true));
     const fsec = F.findingsSection(e);
@@ -187,14 +187,14 @@ OE.inspector = (function () {
     const box = h('div', { class: 'reflist' });
     const list = h('div', { class: 'props' });
     arr.forEach((v, i) => list.append(h('div', { class: 'el-row' },
-      h('div', { class: 'der-ref' }, h('code', { class: 'el-ref', title: v }, v), F.refBadge(v) || modelBadge(v)),
+      h('div', { class: 'der-ref' }, h('code', { class: 'el-ref', title: v }, v), F.refBadge(v, true) || modelBadge(v)),
       h('button', { class: 'ibtn', title: 'entfernen', onclick: () => M.update(e.key, o => { o.elements.splice(i, 1); }) }, '×'))));
     if (!arr.length) list.append(h('span', { class: 'small muted' }, '– keine –'));
     box.append(list);
     const push = v => M.update(e.key, (o, ins) => { if (Array.isArray(o.elements)) o.elements.push(v); else ins(o, 'elements', [v]); });
-    const picker = FY.picker.create({ id: 'rule.elements', sources: F.pickSources({ wholeModel: true }), present: new Set(arr), wildcard: true, wholeModel: true, onPick: push });
+    const picker = FY.picker.create({ id: 'rule.elements', sources: F.pickSources({ wholeModel: true }), present: new Set(arr), wholeList: true, wholeModel: true, onPick: push });
     // Freitext nur noch als Ausweg (z. B. Datei, die nicht im gelesenen Ordner liegt)
-    const nv = h('input', { class: 'inp', 'data-f': 'el-new', spellcheck: 'false', placeholder: 'datei.json#/Liste/ID, Enter' });
+    const nv = h('input', { class: 'inp', 'data-f': 'el-new', spellcheck: 'false', placeholder: 'datei.json#/Liste/ID (ohne /ID = alle), Enter' });
     nv.addEventListener('keydown', ev => { if (ev.key === 'Enter' && nv.value.trim()) push(nv.value.trim()); });
     const manual = h('details', { class: 'pick-manual' }, h('summary', null, 'Verweis von Hand eingeben'), nv);
     const det = addBox(e, 'elements', picker);

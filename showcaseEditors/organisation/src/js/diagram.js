@@ -137,7 +137,7 @@ OE.diagram = (function () {
       });
       let ty = n.y + L.rulePad + L.ruleHead + 11;
       for (const it of n.items) {
-        g.append(s('text', { x: n.x + L.rulePad + 4, y: ty, class: 'd-rule-item' + (it.ok ? '' : ' bad') + (it.ext ? ' ext' : '') + (it.more ? ' more' : '') }, it.text));
+        g.append(s('text', { x: n.x + L.rulePad + 4, y: ty, class: 'd-rule-item' + (it.ok ? '' : ' bad') + (it.ext ? ' ext' : '') + (it.all ? ' all' : '') + (it.more ? ' more' : '') }, it.text));
         ty += L.ruleLine;
       }
     } else if (n.type === 'src') {

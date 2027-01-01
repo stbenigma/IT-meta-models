@@ -57,7 +57,7 @@
           "$ref": "GeneralStructures-schema.json#/$defs/IdReference"
         },
         {
-          "pattern": "^.*#/Categories/.*$"
+          "pattern": "^[^#]*#/Categories/[^/#]+$"
         }
       ]
     }

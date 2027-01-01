@@ -21,6 +21,8 @@ Sources-schema.json
 Every category has a mandatory `categoryType` (`Entity`, `Domain`, `DataObject`, `Source`, `Organisation`, `System`).
 It states which type of element the category may contain:
 
+Category types DataObject and System  are for future usage. Data- and Systenmodel are not yet part of the release.
+
 | categoryType | referenced by |
 |---|---|
 | Entity | `Entities[].category` (InformationModel) |

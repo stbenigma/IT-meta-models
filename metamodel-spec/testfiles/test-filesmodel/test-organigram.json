@@ -238,7 +238,7 @@
         "#/Roles/Admin"
       ],
       "elements": [
-        "testsources.json#/Sources/*",
+        "testsources.json#/Sources",
         "testsources.json#/Organisations/ORG-GS1"
       ],
       "access": [
@@ -269,7 +269,7 @@
       ],
       "elements": [
         "testsources.json#/Sources/CH-ZG",
-        "testsources.json#/Organisations/*",
+        "testsources.json#/Organisations",
         "#/Persons/P-ROSSI"
       ],
       "access": [
@@ -286,7 +286,7 @@
         "#/Posts/CFO"
       ],
       "elements": [
-        "testsources.json#/Sources/*",
+        "testsources.json#/Sources",
         "testsources.json#/Organisations/ORG-GS1"
       ],
       "responsibilities": [

@@ -52,7 +52,7 @@ OE.model = (function () {
       e.rel = resolveList(M, e.obj[relProp]);
       const els = Array.isArray(e.obj.elements) ? e.obj.elements : [];
       e.targets = resolveList(M, els);
-      e.ext = els.filter(v => typeof v === 'string' && !M.resolve(v) && !(M.parseRef(v) && M.parseRef(v).local));
+      e.ext = els.filter(v => typeof v === 'string' && !M.resolve(v) && !(M.parseRef(v) || M.parseListRef(v) || {}).local);
       e.letters = Array.isArray(e.obj[coll === 'Rights' ? 'access' : 'responsibilities']) ? e.obj[coll === 'Rights' ? 'access' : 'responsibilities'] : [];
       e.rel.forEach(x => { x.rules.push(e); if (coll === 'Rights' && x.coll === 'Roles') x.rights.push(e); });
       e.targets.forEach(x => x.ruleTargets.push(e));

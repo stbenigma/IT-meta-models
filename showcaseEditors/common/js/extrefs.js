@@ -6,7 +6,8 @@
  *
  *   resolve("test-systems.json#/Systems/SYST0001")   → Element (Name, Typ, Beschreibung, Kontext)
  *   resolve("test-systemdiagram.json")               → ganzes Modell
- *   resolve("DataModel.json#/DataAttributes/*")      → alle Elemente der Liste
+ *   resolve("testsources.json#/Sources")             → alle Elemente der Liste
+ *   listInfo("testsources.json#/Sources")            → dasselbe mit Anzeigetext, auch für lokale Listen ("#/Roles")
  *   incomingFor("#/Posts/CEO")                       → Stellen in ANDEREN Dateien, die auf dieses Element zeigen
  *
  * Gefunden wird eine Datei über ihren Dateinamen (ohne Pfad) oder über ihr $id. Nichts davon wird gespeichert,
@@ -84,13 +85,14 @@ FY.extrefs = (function () {
       const model = { file: info.name, name: info.modelName, type: info.modelType };
       if (!ptr || ptr === '/') return { status: 'ok', kind: 'model', file, model, name: info.modelName, type: info.modelType || 'Modell', description: info.doc.description || '' };
       const segs = ptr.split('/').slice(1).map(ptrUnesc);
+      if (segs.length === 1) {
+        const l = listInfo(ref);
+        if (!l || l.status !== 'ok') return { status: 'missing', file, model, coll: segs[0], id: '' };
+        return { status: 'ok', kind: 'all', file, model, coll: l.coll, name: l.text, type: 'Liste', count: l.count, description: '' };
+      }
       if (segs.length === 2 && Array.isArray(info.doc[segs[0]])) {
         const [coll, id] = segs;
         const arr = info.doc[coll];
-        if (id === '*') {
-          const names = arr.filter(x => x && typeof x === 'object').map(x => x.name || x.elementId).filter(Boolean);
-          return { status: 'ok', kind: 'all', file, model, coll, id, name: `alle ${typeOf(coll)} (${names.length})`, type: typeOf(coll), names, count: names.length, description: '' };
-        }
         const obj = arr.find(x => x && x.elementId === id);
         if (!obj) return { status: 'missing', file, model, coll, id };
         const parent = typeof obj.parent === 'string' ? local(info.doc, obj.parent) : null;
@@ -102,6 +104,37 @@ FY.extrefs = (function () {
       for (const s of segs) { if (node && typeof node === 'object' && s in node) node = node[s]; else return { status: 'missing', file, model, coll: segs[0], id: segs.slice(1).join('/') }; }
       return { status: 'ok', kind: 'element', file, model, coll: segs[0], id: segs.slice(1).join('/'), obj: node,
         name: (node && (node.name || node.elementId)) || segs[segs.length - 1], type: typeOf(segs[0]), description: (node && node.description) || '' };
+    }
+
+    /**
+     * Listenverweis "[datei]#/<Liste>" = alle Elemente der Liste, lokal und extern gleich behandelt. null = kein Listenverweis.
+     *   { status:'ok'|'problem'|'unscanned'|'nofile', local, file, coll, label:'alle Sources', text:'alle Sources (3)', count, problem }
+     * Externe Listen heissen wie im JSON, lokale wie im Editor (config.collections).
+     */
+    function listInfo(ref) {
+      const p = M.parseListRef(ref);
+      if (!p) return null;
+      const coll = ptrUnesc(p.coll);
+      const isLocal = p.local || ownNames().has(basename(p.file));
+      const cfg = isLocal && M.cfg.collections[coll];
+      const label = 'alle ' + ((cfg && cfg.label) || coll);
+      const out = { local: isLocal, file: p.file, coll, label, text: label, count: 0 };
+      if (!isLocal && !loaded()) return Object.assign(out, { status: 'unscanned' });
+      const info = isLocal ? null : state.docs.get(basename(p.file));
+      if (!isLocal && !info) return Object.assign(out, { status: 'nofile' });
+      const doc = isLocal ? M.state.doc : info.doc;
+      const problem = listProblem(doc, coll);
+      if (problem) return Object.assign(out, { status: 'problem', problem: problem + (isLocal ? '' : ' in ' + info.name) });
+      return Object.assign(out, { status: 'ok', count: doc[coll].length, text: `${label} (${doc[coll].length})` });
+    }
+
+    /** Ist doc[coll] eine Liste von Elementen? null oder Text; leere Liste ist gültig (wie list_problem in validate_semantics.py) */
+    function listProblem(doc, coll) {
+      if (!doc || !Object.prototype.hasOwnProperty.call(doc, coll)) return `Liste „${coll}“ gibt es nicht`;
+      const isId = v => typeof v === 'string' && v !== '' && !/^[^#\n]*#\//.test(v);
+      const items = doc[coll];
+      if (!Array.isArray(items) || (items.length && !items.some(x => x && typeof x === 'object' && isId(x.elementId)))) return `„${coll}“ ist keine Liste von Elementen mit elementId`;
+      return null;
     }
 
     function local(doc, ref) {
@@ -142,7 +175,7 @@ FY.extrefs = (function () {
     }
     const incomingFor = key => state.incoming.filter(x => x.key === key);
 
-    return { state, load, clear, loaded, resolve, incomingFor, typeOf, basename };
+    return { state, load, clear, loaded, resolve, listInfo, incomingFor, typeOf, basename };
   }
 
   return { create, basename };
