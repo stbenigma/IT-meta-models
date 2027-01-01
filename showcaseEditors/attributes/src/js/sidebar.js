@@ -117,6 +117,9 @@ AE.sidebar = (function () {
   }
 
   /* ---------------- Entitäten ---------------- */
+  /** „⊂ Supertyp · Rolle von … · erbt von …“ */
+  const inheritText = e => [['subOf', '⊂ '], ['roleOf', 'Rolle von '], ['openOf', 'erbt von ']]
+    .filter(([k]) => e.inh[k].length).map(([k, t]) => t + e.inh[k].map(z => M.short(z.ent)).join(', ')).join(' · ');
   function renderEntities() {
     const cur = AE.app.entity();
     const inp = h('input', { class: 'inp side-search-inp', type: 'search', 'data-f': 'side-eq', value: state.entQuery, placeholder: 'Entität suchen (Name, ID)',
@@ -129,7 +132,7 @@ AE.sidebar = (function () {
       const row = (e, n, sub) => listEl.append(h('button', { class: 'ent-item' + (e.key === cur ? ' on' : ''), title: e.id || '', onclick: () => AE.app.showEntity(e.key) },
         h('span', { class: 'csw', style: AE.diagram.catColor(e.category) ? { background: AE.diagram.catColor(e.category) } : null }),
         h('span', { class: 'nm' }, highlight(M.label(e), state.entQuery.trim())), sub ? h('span', { class: 'ty' }, sub) : null, h('span', { class: 'ct', title: 'Attribute' }, n || '')));
-      M.list('Entities').filter(m).sort(M.sortByName).forEach(e => row(e, e.attrs.length, e.supers.length ? '⊂ ' + e.supers.map(x => M.short(x)).join(', ') : ''));
+      M.list('Entities').filter(m).sort(M.sortByName).forEach(e => row(e, e.attrs.length, inheritText(e)));
       const grps = M.list('Domains').filter(d => d.parts.length && m(d)).sort(M.sortByName);
       if (grps.length) { listEl.append(h('div', { class: 'g-head' }, 'Gruppen-Domänen')); grps.forEach(d => row(d, d.parts.length, d.obj.domainType)); }
       if (!listEl.firstChild) listEl.append(h('p', { class: 'small muted pad' }, q ? 'Keine Treffer.' : 'Keine Entitäten.'));

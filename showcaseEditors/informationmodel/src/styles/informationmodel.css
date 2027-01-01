@@ -130,3 +130,10 @@ body.ro .seg, body.ro .histb, body.ro .saved, body.ro .cv-hint { display: none; 
   #print-root .print-svg { width: 100%; height: auto; max-height: calc(100vh - 2mm); display: block; }
 }
 .side-foot-btns .btn { white-space: nowrap; flex: none; }
+
+/* Subtyp, Supertyp, Rolle: abgeleitete Information an der Entität */
+.inh-info { border-left: 3px solid var(--fyayc-surface-2); padding-left: 10px; margin-bottom: 12px; }
+.inh-info .inh-row { margin-bottom: 8px; }
+.inh-info .inh-row:last-child { margin-bottom: 0; }
+.inh-chip { display: inline-flex; align-items: center; gap: 2px; }
+.inh-open .chip { border-style: dashed; }

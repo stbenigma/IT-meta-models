@@ -41,6 +41,8 @@
 
 /* Kanten */
 .d-edge-gen .d-edge-line { stroke: var(--ae-gen); opacity: .9; stroke-width: 1.4; }
+.d-edge-gen.k-role .d-edge-line { stroke-dasharray: 7 4; }
+.d-edge-gen.k-open .d-edge-line { stroke-dasharray: 2 4; }
 .d-ah-gen { fill: #fff; stroke: var(--ae-gen); stroke-width: 1.4; stroke-linejoin: round; }
 .d-edge-rel .d-edge-line { opacity: .7; }
 .d-mult { font-family: var(--font-sans); font-size: 11px; font-weight: 800; fill: var(--fyayc-ink); paint-order: stroke; stroke: #f3f3f3; stroke-width: 3px; pointer-events: none; }

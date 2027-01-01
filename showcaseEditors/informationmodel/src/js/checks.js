@@ -15,9 +15,9 @@
  * Zusätzlich aus dem Schema-Text:
  *   Attribut-parent zeigt nicht auf eine Entität bzw. Gruppen-Domäne; domain nicht auf eine Domäne → Fehler
  *   Beziehungsende zeigt nicht auf eine Entität; beide Enden inherits            → Fehler
- *   Vererbung nicht 1:1 bzw. Supertyp-Ende nicht Pflicht (inboxArc)              → Warnung
+ *   Vererbung, die weder Subtyp noch Rolle ist (Grund: M.inheritIssue)           → Warnung
  *   Supertyp-Zyklus; mehrere Supertypen (nur im ersten verschachtelt)          → Fehler / Hinweis
- *   Bogen (arcNumber) mit nur einem Ende; Enden eines Bogens teils Pflicht, teils optional → Warnung
+ *   Bogen (arcNumber, auch inboxArc) mit nur einem Ende; Enden eines Bogens teils Pflicht, teils optional → Warnung
  *   Schlüssel ohne Elemente; Schlüssel mit fremdem Attribut / nicht anhängender Beziehung → Warnung / Fehler
  *   Diagramm: Knoten/Kante zeigt auf etwas anderes als Entität/Beziehung; doppelter Knoten → Fehler / Warnung
  *
@@ -56,7 +56,8 @@ IM.checks = (function () {
         if (!(Array.isArray(x.obj.examples) && x.obj.examples.length)) addR('hint', x.key, `${en}: keine Beispiele`, P(x), 'noEx:' + x.id);
         if (!x.supers.length && !(Array.isArray(x.obj.keys) && x.obj.keys.some(k => k && Array.isArray(k.elements) && k.elements.length)))
           addR('hint', x.key, `${en}: kein fachlicher Schlüssel definiert`, P(x), 'noKey:' + x.id);
-        if (x.supers.length > 1) addR('hint', x.key, `${en}: ${x.supers.length} Supertypen (${x.supers.map(M.short).join(', ')})${x.sup ? ` – im Diagramm nur in „${M.short(x.sup)}“ verschachtelt` : ''}`, P(x));
+        const sups = [...new Set(x.inh.subOf.map(z => z.ent))];
+        if (sups.length > 1) addR('hint', x.key, `${en}: ${sups.length} Supertypen (${sups.map(M.short).join(', ')})${x.sup ? ` – im Diagramm nur in „${M.short(x.sup)}“ verschachtelt` : ''}`, P(x));
         if (M.inSuperCycle(x)) addR('error', x.key, `${en}: Supertyp-Zyklus (${M.supersAll(x).map(M.short).join(' → ')})`, P(x));
 
         // Schlüssel
@@ -76,7 +77,7 @@ IM.checks = (function () {
         });
 
         // Bögen
-        for (const arc of M.arcsAt(x)) {
+        for (const arc of M.arcsAt(x, true)) {
           if (arc.ends.length < 2) addR('warn', x.key, `${en}: Bogen ${arc.no} hat nur eine Beziehung`, P(x), 'arc1:' + x.id + ':' + arc.no);
           const mand = new Set(arc.ends.map(z => M.end(z.rel, z.side).mandatory === true));
           if (mand.size > 1) addR('warn', x.key, `${en}: Bogen ${arc.no} – Enden teils Pflicht, teils optional (alle gleich verlangt)`, P(x), 'arcMix:' + x.id + ':' + arc.no);
@@ -99,9 +100,8 @@ IM.checks = (function () {
         }
         if (o.fwd && o.bwd && o.fwd.inherits === true && o.bwd.inherits === true) addR('error', r.key, 'beide Enden mit inherits – nur ein Ende kann erben', P(r));
         if (r.sub) {
-          const s = M.end(r, r.subSide), u = M.end(r, M.otherSide(r.subSide));
-          if (s.cardinality !== '1' || u.cardinality !== '1') addR('warn', r.key, `Vererbung ${M.relLabel(r)}: verlangt 1:1 (cardinality „1“ an beiden Enden)`, P(r));
-          if (u.inboxArc === true && s.mandatory !== true) addR('warn', r.key, `Vererbung ${M.relLabel(r)}: der Subtyp ist immer ein Supertyp – Subtyp-Ende muss Pflicht sein`, P(r, r.subSide + '/mandatory'));
+          const why = M.inheritIssue(r);
+          if (why) addR('warn', r.key, `Vererbung ${M.relLabel(r)} ist weder Subtyp noch Rolle: ${why}`, P(r), 'inherit:' + r.id);
           continue;
         }
         if (!r.a || !r.b) continue;

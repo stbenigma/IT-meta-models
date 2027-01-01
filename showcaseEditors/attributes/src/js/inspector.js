@@ -50,6 +50,8 @@ AE.inspector = (function () {
   const link = (t, text) => h('button', { class: 'ent-ref', onclick: () => AE.app.pick(t.key) }, text || (t.coll === 'Attributes' ? M.qualified(t) : M.short(t)));
   const chips = (list, label) => F.chips(list, '', label);
   const roRow = F.roRow;
+  /** Art der Vererbung aus Sicht der Entität an diesem Ende */
+  const kindText = r => ({ sub: ['Subtyp', 'Supertyp'], role: ['Rolle', 'hat Rolle'], open: ['erbt, weder Subtyp noch Rolle', 'vererbt, weder Subtyp noch Rolle'] })[r.rel.kind][r.me.inherits === true ? 0 : 1];
   const metaTail = (e, wrap, known) => F.metaTail(e, wrap, known);
   /** Einzelverweis als Auswahl; unbekannte/externe Werte bleiben als Option erhalten. */
   const refSelect = (e, prop, options, emptyLabel) => F.refSelect(e, prop, options, emptyLabel, cur => AE.diagram.refLabel(cur));
@@ -240,6 +242,8 @@ AE.inspector = (function () {
     wrap.append(F.fld(`Attribute (${attrs.length})`, attrs.length ? h('div', { class: 'dep-list' }, attrs.map(a => h('div', { class: 'small att-line' }, link(a, M.short(a)), h('span', { class: 'muted' }, '  ' + AE.diagram.rowMeta(a, isGrp ? null : x)))))
       : h('span', { class: 'small muted' }, '– keine –')));
     if (!isGrp) {
+      for (const [k, label] of Object.entries(FY.inherit.LABELS)) if (x.inh[k].length) wrap.append(F.fld(label, chips(x.inh[k].map(z => z.ent)),
+        k.startsWith('open') ? 'Grund: ' + [...new Set(x.inh[k].map(z => z.rel.kindIssue))].join('; ') : undefined));
       for (const s of M.supersAll(x)) wrap.append(F.fld(`geerbt von ${M.short(s)} (${s.attrs.length})`, chips(s.attrs)));
       const keys = Array.isArray(o.keys) ? o.keys : [];
       wrap.append(F.fld(`Schlüssel (${keys.length})`, keys.length ? h('div', { class: 'dep-list' }, keys.map((k, i) => h('div', { class: 'small' }, h('b', null, `K${i + 1} ${(k && k.name) || ''}: `),
@@ -247,7 +251,7 @@ AE.inspector = (function () {
         : h('span', { class: 'small muted' }, '– keine –')));
       wrap.append(F.fld(`Beziehungen (${x.rels.length})`, x.rels.length ? h('div', { class: 'dep-list' }, x.rels.map(r => h('div', { class: 'small' },
         `${AE.layout.mult(r.other)} : ${AE.layout.mult(r.me)}  `, r.me.assocText ? h('i', null, r.me.assocText + ' ') : null, r.otherEnt ? link(r.otherEnt) : '⚠',
-        r.me.inherits === true ? h('span', { class: 'muted' }, ' (erbt)') : r.other.inherits === true ? h('span', { class: 'muted' }, ' (vererbt)') : null)))
+        r.rel.kind ? h('span', { class: 'muted' }, ` (${kindText(r)})`) : null)))
         : h('span', { class: 'small muted' }, '– keine –')));
     } else {
       wrap.append(F.fld('key', typeof o.key === 'string' ? h('span', { class: 'small' }, AE.diagram.refLabel(o.key)) : h('span', { class: 'small muted' }, '– keiner –')));
@@ -283,7 +287,9 @@ AE.inspector = (function () {
       sw({ border: '1px solid #1C1B1A', background: 'linear-gradient(180deg, #C0504D 0 5px, #fff 5px)' }, 'Gruppen-Domäne mit ihren Teil-Attributen'),
       h('div', { class: 'lg-row' }, h('span', { class: 'lg-sw lg-txt' }, '* D H T R V'), Object.values(AE.config.flags).map(v => `${v[0]} ${v[1].replace(/ \(.*\)$/, '')}`).join(', ')),
       h('div', { class: 'lg-row' }, h('span', { class: 'lg-sw lg-txt' }, 'K1 ƒ'), 'Teil von Schlüssel 1 der Entität; berechnet (calculated)'),
-      sw({ height: 0, borderTop: '2px solid #5f5e5b' }, 'Obertyp (inherits): Spitze zeigt auf den Obertyp'),
+      sw({ height: 0, borderTop: '2px solid #5f5e5b' }, 'Subtyp: Spitze zeigt auf den Supertyp'),
+      sw({ height: 0, borderTop: '2px dashed #5f5e5b' }, 'Rolle: Spitze zeigt auf die Entität, deren Rolle sie ist'),
+      sw({ height: 0, borderTop: '2px dotted #5f5e5b' }, 'erbt (inherits), aber weder Subtyp noch Rolle'),
       sw({ height: 0, borderTop: '1px solid #1C1B1A' }, 'Beziehung: Multiplizität am jeweiligen Ende (0..1, 1, 0..M, 1..M), assocText'),
       h('p', { class: 'small muted', style: { marginTop: '8px' } }, 'Reihenfolge der Attribute: displaySeq, sonst wie in der Datei. Das Diagramm wird bei jedem Laden aus der Datei erzeugt und nicht gespeichert.'));
   }

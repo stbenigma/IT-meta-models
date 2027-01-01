@@ -723,7 +723,7 @@
         "arcNumber": 1,
         "assocText": null,
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": true
       }
     },
     {
@@ -740,7 +740,7 @@
         "arcNumber": 1,
         "assocText": null,
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": true
       }
     },
     {
@@ -757,7 +757,7 @@
         "arcNumber": 1,
         "assocText": null,
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": true
       }
     },
     {
@@ -774,7 +774,7 @@
         "arcNumber": 1,
         "assocText": null,
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": true
       }
     },
     {
@@ -791,7 +791,7 @@
         "arcNumber": 1,
         "assocText": null,
         "cardinality": "1",
-        "mandatory": false
+        "mandatory": true
       }
     },
     {
@@ -1989,7 +1989,7 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "dashed"
+            "lineType": "solid"
           }
         },
         {
@@ -2014,7 +2014,7 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "dashed"
+            "lineType": "solid"
           }
         },
         {
@@ -2038,7 +2038,7 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "dashed"
+            "lineType": "solid"
           }
         },
         {
@@ -2063,7 +2063,7 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "dashed"
+            "lineType": "solid"
           }
         },
         {
@@ -2120,7 +2120,7 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "dashed"
+            "lineType": "solid"
           }
         },
         {
