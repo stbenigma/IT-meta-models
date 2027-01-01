@@ -6,7 +6,8 @@
  *              danach Gruppen-Domänen mit ihren Teilen und – falls vorhanden – „Ohne Entität“ (parent fehlt/unauflösbar).
  *   Entität    die gezeigte Entität (bzw. Gruppen-Domäne) gross in der Mitte: eigene Attribute (displaySeq, sonst
  *              Dateireihenfolge), darunter die geerbten Attribute je Obertyp (RelationEnd.inherits) und die Schlüssel.
- *              Darum herum die Nachbarn: Obertypen oben, Untertypen unten (Linie mit offener Spitze am Obertyp),
+ *              Darum herum die Nachbarn: Entitäten, von denen sie erbt, oben, erbende unten (Linie mit offener
+ *              Spitze; Text und Strich nach Art: Subtyp, Rolle, weder noch),
  *              übrige Beziehungen links/rechts mit Multiplizitäten an den Enden und assocText.
  *
  *   AE.layout.build({ center }) → { mode, nodes, edges, bounds, byKey, rowByKey }
@@ -92,8 +93,9 @@ AE.layout = (function () {
     const subs = x.subs.filter(s => s !== x).sort(M.sortByName).map(s => nb(s, metaOf(s)));
     row(supers, -L.supDist - L.nbH);
     row(subs, main.h + L.supDist);
-    for (const s of supers) edges.push(genEdge(main, s, true));
-    for (const s of subs) edges.push(genEdge(s, main, false));
+    const relOf = (sub, sup) => M.list('Relations').find(r => r.sub === sub && r.super === sup);
+    for (const s of supers) edges.push(genEdge(main, s, relOf(x, s.entry), s, 1));
+    for (const s of subs) edges.push(genEdge(s, main, relOf(s.entry, x), s, -1));
 
     // übrige Beziehungen: je Nachbar ein Kästchen, links/rechts abwechselnd
     const inh = new Set([...x.supers, ...x.subs]);
@@ -151,13 +153,14 @@ AE.layout = (function () {
     return { type: 'rel', d, fromKey: main.key, toKey: main.key, relKey: r.rel.key,
       labels: [{ x: x + 50, y: y + 8, text: `${mult(r.me)} : ${mult(r.other)} ${r.me.assocText || ''}`.trim(), anchor: 'start', cls: 'd-assoc' }] };
   }
-  /** Generalisierung: vom Untertyp zum Obertyp, Spitze am Obertyp */
-  function genEdge(sub, sup, supAbove) {
+  /** Vererbung: von der erbenden Entität nach oben, Spitze oben. Text am Nachbarn nb (dir: 1 = darunter, -1 = darüber) */
+  function genEdge(sub, sup, rel, nb, dir) {
     const x1 = sub.x + sub.w / 2, x2 = sup.x + sup.w / 2;
-    const y1 = supAbove ? sub.y : sub.y;
-    const y2 = supAbove ? sup.y + sup.h : sup.y + sup.h;
+    const y1 = sub.y, y2 = sup.y + sup.h;
     const my = (y1 + y2) / 2;
-    return { type: 'gen', d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, fromKey: sub.key, toKey: sup.key, labels: [] };
+    const kind = (rel && rel.kind) || 'open';
+    return { type: 'gen', kind, d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`, fromKey: sub.key, toKey: sup.key,
+      labels: [{ x: nb.x + nb.w / 2 + 10, y: dir > 0 ? nb.y + nb.h + 24 : nb.y - 12, text: { sub: FY.inherit.LABELS.subOf, role: FY.inherit.LABELS.roleOf, open: 'erbt, weder noch' }[kind], anchor: 'start', cls: 'd-assoc' }] };
   }
 
   function finish(mode, nodes, edges, main) {

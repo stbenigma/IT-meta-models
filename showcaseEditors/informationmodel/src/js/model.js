@@ -5,8 +5,13 @@
  * direkt bearbeitet, unbekannte Eigenschaften und die Reihenfolge der Eigenschaften bleiben erhalten.
  *
  * Abbildung des Informationsmodells (InformationModel-schema.json 0.9):
- *   Subtyp        = Beziehung, deren eines Ende „inherits: true“ trägt: die Entität an diesem Ende ist Subtyp der
- *                   Entität am anderen Ende. Im Diagramm steckt der Subtyp im Kasten des Supertyps (Barker).
+ *   Vererbung     = Beziehung, deren eines Ende „inherits: true“ trägt: die Entität an diesem Ende erbt von der anderen.
+ *                   Was sie ist, folgt allein aus der Beziehung (r.kind, Regel in common/js/inherit.js):
+ *     Subtyp        1:1, beide Enden Pflicht. Bei mehreren Subtypen liegt das Supertyp-Ende in einem Bogen (arcNumber);
+ *                   ein einziger Subtyp braucht keinen Bogen, er ist zu nichts exklusiv.
+ *     Rolle         1:1, erbendes Ende (Rolle) Pflicht, anderes Ende optional (mit oder ohne Bogen).
+ *     offen         alles andere mit inherits – M.inheritIssue(r) nennt den Grund.
+ *                   Mit inboxArc am Supertyp-Ende steckt der Subtyp im Diagramm im Kasten des Supertyps (Barker).
  *   Bogen (arc)   = Beziehungsenden an derselben Entität mit gleicher arcNumber (exklusives Oder).
  *                   inboxArc markiert die Hauptgruppe der Subtypen – sie wird als Kasten-im-Kasten gezeichnet, nicht als Bogen.
  *   Kardinalität  = wie in der Beispieldatei: cardinality „M“ an einem Ende heisst „viele Instanzen der Entität an
@@ -16,10 +21,11 @@
  *
  * Beziehungen nach jedem Reindex (nur lokale, auflösbare Verweise):
  *   Entität    x.attrs (eigene, nach displaySeq), x.category, x.rels [{rel, side, me, other, otherEnt}],
- *              x.supers / x.subs (über inherits), x.sup (Supertyp, in dem x gezeichnet wird – nur über inboxArc; zyklenfest), x.kids,
+ *              x.supers / x.subs (über inherits, jede Art), x.inh {subOf, superOf, roleOf, hasRoles, openOf, openSubs}:
+ *              [{ent, rel}] nach r.kind, x.sup (Supertyp, in dem x gezeichnet wird – nur über inboxArc; zyklenfest), x.kids,
  *              x.keyAttrs (Set der Attribute in keys)
  *   Attribut   a.owner, a.dom
- *   Beziehung  r.a / r.b (Entitäten an fwd / bwd), r.sub / r.super (bei inherits), r.subSide
+ *   Beziehung  r.a / r.b (Entitäten an fwd / bwd), r.sub / r.super (bei inherits), r.subSide, r.kind ('sub' | 'role' | 'open' | null)
  *   Kategorie  c.parent
  */
 window.IM = window.IM || {};
@@ -49,9 +55,7 @@ IM.model = (function () {
       const o = r.obj;
       const ent = en => { const t = en && typeof en === 'object' && M.resolve(en.entity); return t && t.coll === 'Entities' ? t : null; };
       r.a = ent(o.fwd); r.b = ent(o.bwd);
-      r.sub = r.super = r.subSide = null;
-      if (o.fwd && o.fwd.inherits === true && !(o.bwd && o.bwd.inherits === true)) { r.subSide = 'fwd'; r.sub = r.a; r.super = r.b; }
-      else if (o.bwd && o.bwd.inherits === true && !(o.fwd && o.fwd.inherits === true)) { r.subSide = 'bwd'; r.sub = r.b; r.super = r.a; }
+      FY.inherit.ends(r, r.a, r.b);
       for (const side of ['fwd', 'bwd']) {
         const me = side === 'fwd' ? r.a : r.b;
         if (me) me.rels.push({ rel: r, side, me: o[side] || {}, other: o[side === 'fwd' ? 'bwd' : 'fwd'] || {}, otherEnt: side === 'fwd' ? r.b : r.a });
@@ -64,6 +68,8 @@ IM.model = (function () {
         if (!r.super.subs.includes(r.sub)) r.super.subs.push(r.sub);
       }
     }
+    // Art der Vererbung: erst alle Beziehungen verknüpfen, dann entscheiden (ein einziger Subtyp braucht keinen Bogen)
+    FY.inherit.classify(M.list('Relations'), ents);
     // Supertyp zum Zeichnen (Kasten im Kasten): der erste mit inboxArc am Supertyp-Ende, solange kein Zyklus entsteht.
     // Vererbungen ohne inboxArc bleiben eigene Kästen mit Verbindungslinie.
     for (const x of ents) {
@@ -81,6 +87,9 @@ IM.model = (function () {
     }
     for (const x of ents) if (x.sup) x.sup.kids.push(x);
   }
+
+  /** Supertyp-Enden aller (möglichen) Subtyp-Beziehungen von sup: [{rel, side, me, …}] */
+  const subEnds = sup => sup.rels.filter(z => z.rel.super === sup && FY.inherit.isFull(z.rel));
 
   /** Reihenfolge der Attribute: displaySeq aufsteigend, ohne displaySeq dahinter in Dateireihenfolge */
   function bySeq(a, b) {
@@ -108,17 +117,40 @@ IM.model = (function () {
     })
   });
 
+  /* Bleibt in einem Bogen nach einer Änderung nur noch eine Vererbung übrig, entfällt der Bogen: sie ist zu nichts mehr
+   * exklusiv. Bögen, die schon vorher nur ein Ende hatten, bleiben unangetastet (Befund). */
+  function arcEnds(doc) {
+    const m = new Map();
+    for (const r of doc && Array.isArray(doc.Relations) ? doc.Relations : []) for (const [side, os] of [['fwd', 'bwd'], ['bwd', 'fwd']]) {
+      const me = r && r[side];
+      if (!me || !Number.isInteger(me.arcNumber)) continue;
+      const k = me.entity + '|' + me.arcNumber;
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push({ me, other: r[os] || {} });
+    }
+    return m;
+  }
+  function dropLoneArcs(doc, before) {
+    if (!before.size) return;
+    for (const [k, ends] of arcEnds(doc))
+      if (ends.length === 1 && ends[0].other.inherits === true && (before.get(k) || []).length > 1) delete ends[0].me.arcNumber;
+  }
+
   /* Gespeicherte Verb-Positionen (labelPos) wandern im selben Undo-Schritt mit, wenn sich die automatische Lage ändert. */
   const rawMutate = M.mutate;
   M.mutate = (fn, opts) => rawMutate(doc => {
     const snap = IM.dg && doc && Array.isArray(doc.Diagrams) && doc.Diagrams.length ? IM.dg.labelSnapshot() : null;
+    const arcs0 = arcEnds(doc);
     const res = fn(doc);
+    dropLoneArcs(doc, arcs0);
     if (snap && snap.size) { M.reindex(); IM.dg.followLabels(snap); }
     if (opts && opts.sync) { M.reindex(); opts.sync(); }
     return res;
   }, opts);
 
   M.bySeq = bySeq;
+  /** Warum eine Vererbung weder Subtyp noch Rolle ist (Text), sonst null */
+  M.inheritIssue = r => r.kindIssue;
   M.short = e => (e && (e.obj.name || e.id)) || '(ohne Namen)';
   M.sortByName = (a, b) => cfg.collator.compare(M.short(a), M.short(b)) || cfg.collator.compare(a.id || '', b.id || '');
   M.qualified = a => (a.owner ? M.short(a.owner) + '.' : '') + M.short(a);
@@ -162,12 +194,12 @@ IM.model = (function () {
   /** Subtyp-Beziehung zwischen sub und sup */
   M.subRel = (sub, sup) => M.list('Relations').find(r => r.sub === sub && r.super === sup) || null;
 
-  /** Bögen an einer Entität: [{no, ends: [{rel, side}]}] (ohne inboxArc) */
-  M.arcsAt = x => {
+  /** Bögen an einer Entität: [{no, ends: [{rel, side}]}] ; ohne die Hauptgruppe (inboxArc), ausser mit all */
+  M.arcsAt = (x, all) => {
     const m = new Map();
     for (const z of x.rels) {
       const n = z.me.arcNumber;
-      if (!Number.isInteger(n) || z.me.inboxArc === true) continue;
+      if (!Number.isInteger(n) || (!all && z.me.inboxArc === true)) continue;
       if (!m.has(n)) m.set(n, []);
       m.get(n).push({ rel: z.rel, side: z.side });
     }
@@ -241,43 +273,69 @@ IM.model = (function () {
     return M.refOf('Relations', obj.elementId);
   };
 
-  /** Subtyp-Beziehung im Dokument anlegen (innerhalb eines mutate). Hauptgruppe des Supertyps: gleiche arcNumber, inboxArc. */
-  function addSubRel(doc, sub, sup, extraIds) {
-    const id = uniq('Relations', extraIds);
-    const group = sup.rels.find(z => z.rel.sub && z.rel.super === sup && z.me.inboxArc === true);
-    const no = group ? group.me.arcNumber : M.nextArcNo(sup);
-    const supEnd = { cardinality: '1', mandatory: group ? group.me.mandatory !== false : true, arcNumber: no, inboxArc: true };
-    const obj = { elementId: id,
-      fwd: newEnd(sub, { assocText: cfg.subtypeTexts.sub, cardinality: '1', mandatory: true, inherits: true }),
-      bwd: newEnd(sup, Object.assign({ assocText: cfg.subtypeTexts.sup }, supEnd)) };
+  /**
+   * Supertyp-Ende en der Beziehung rel in die Hauptgruppe (Kasten) von sup aufnehmen (innerhalb eines mutate).
+   * Ohne weitere Subtypen kein Bogen. Sonst: Bogen der Hauptgruppe, sonst ein vorhandener Subtyp-Bogen, sonst ein neuer,
+   * der die bisherigen Subtypen ohne Bogen mit aufnimmt.
+   */
+  function joinBox(sup, rel, en) {
+    const others = subEnds(sup).filter(z => z.rel !== rel);
+    const boxed = others.filter(z => z.me.inboxArc === true);
+    const has = z => Number.isInteger(z.me.arcNumber);
+    const shared = Number.isInteger(en.arcNumber) && sup.rels.some(z => z.me !== en && z.me.arcNumber === en.arcNumber);
+    const ref = boxed.find(has) || (shared ? null : others.find(has));
+    const no = ref ? ref.me.arcNumber : shared ? en.arcNumber : others.length ? M.nextArcNo(sup) : null;
+    const set = e => M.insertOrdered(e, 'arcNumber', no, cfg.endOrder);
+    if (no === null) delete en.arcNumber; else set(en);
+    if (no !== null) for (const z of ref || shared ? boxed : others) if (!has(z)) set(z.me);
+    M.insertOrdered(en, 'inboxArc', true, cfg.endOrder);
+  }
+  /** Bestehende Vererbung zum Subtyp im Kasten von sup machen (innerhalb eines mutate) */
+  function boxRel(r, sup) {
+    const s = r.obj[r.subSide], u = r.obj[M.otherSide(r.subSide)];
+    for (const en of [s, u]) { en.cardinality = '1'; en.mandatory = true; }
+    joinBox(sup, r, u);
+  }
+  /** Subtyp-Beziehung im Dokument anlegen (innerhalb eines mutate) */
+  function addSubRel(doc, sub, sup) {
+    const supEnd = newEnd(sup, { assocText: cfg.subtypeTexts.sup, cardinality: '1', mandatory: true });
+    joinBox(sup, null, supEnd);
     if (!Array.isArray(doc.Relations)) doc.Relations = [];
-    doc.Relations.push(obj);
-    return id;
+    doc.Relations.push({ elementId: uniq('Relations'),
+      fwd: newEnd(sub, { assocText: cfg.subtypeTexts.sub, cardinality: '1', mandatory: true, inherits: true }), bwd: supEnd });
   }
 
   /**
-   * Obertyp ändern (Zeichen-Hierarchie): bisherige Subtyp-Beziehung zu x.sup entfernen bzw. umhängen, neue anlegen.
-   * supKey null = kein Supertyp. place(docDiagramObj) setzt danach die Knotenposition (im selben Undo-Schritt).
+   * Kasten im Kasten ändern: sub in den Kasten von sup setzen bzw. (supKey null) herausnehmen. Ausgelöst durch Ziehen im
+   * Diagramm. Gibt es schon eine Vererbung sub → sup (Linie, Rolle), wird sie verwendet statt einer zweiten angelegt.
+   * place(docDiagramObj) setzt danach die Knotenposition (im selben Undo-Schritt).
    */
   M.setSupertype = function (subKey, supKey, place, opts) {
     const x = M.entry(subKey), s = supKey ? M.entry(supKey) : null;
     if (!x || (s && (s === x || M.nestedAll(x).includes(s)))) return false;
     const old = x.sup ? M.subRel(x, x.sup) : null;
+    const have = s ? M.subRel(x, s) : null;
     M.mutate(doc => {
-      if (old && s) {
-        // vorhandene Beziehung umhängen (Texte, Bogen der Hauptgruppe des neuen Supertyps)
-        const o = old.obj, side = M.otherSide(old.subSide);
-        o[side].entity = M.ref(s);
-        const group = s.rels.find(z => z.rel.sub && z.rel.super === s && z.me.inboxArc === true && z.rel !== old);
-        o[side].arcNumber = group ? group.me.arcNumber : M.nextArcNo(s);
-        o[side].inboxArc = true;
-      } else if (old) {
-        doc.Relations.splice(doc.Relations.indexOf(old.obj), 1);
-        IM.dg.dropEdges(doc, [M.ref(old)]);
-      } else if (s) addSubRel(doc, x, s);
+      const drop = r => { doc.Relations.splice(doc.Relations.indexOf(r.obj), 1); IM.dg.dropEdges(doc, [M.ref(r)]); };
+      if (have) {
+        boxRel(have, s);
+        if (old && old !== have) drop(old);
+      } else if (old && s) {
+        // vorhandene Beziehung umhängen (Texte bleiben, Bogen des neuen Supertyps)
+        const u = old.obj[M.otherSide(old.subSide)];
+        u.entity = M.ref(s);
+        delete u.arcNumber;
+        boxRel(old, s);
+      } else if (old) drop(old);
+      else if (s) addSubRel(doc, x, s);
       if (place) place(doc);
     }, Object.assign({ supertype: subKey }, opts || {}));
     return true;
+  };
+  /** Subtyp bleibt Subtyp, steht aber nicht mehr im Kasten (eigener Kasten mit Linie) */
+  M.unbox = function (relKey, place) {
+    const r = M.entry(relKey);
+    if (r && r.sub) M.mutate(doc => { delete r.obj[M.otherSide(r.subSide)].inboxArc; if (place) place(doc); }, { supertype: r.sub.key });
   };
 
   /* ---------------- Löschen ---------------- */

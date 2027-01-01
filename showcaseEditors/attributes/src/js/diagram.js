@@ -70,7 +70,7 @@ AE.diagram = (function () {
     if (lay.mode === 'overview' && lay.nodes.length) gNodes.append(s('text', { x: L.margin, y: L.margin - 14, class: 'd-band' }, `Übersicht: ${M.list('Entities').length} Entitäten, ${M.list('Attributes').length} Attribute`));
     for (const n of lay.nodes) gNodes.append(n.type === 'nb' ? nbEl(n) : n.type === 'lnk' ? AE.links.nodeEl(n) : boxEl(n, sel, rel, fl));
     for (const e of lay.edges) {
-      const g = s('g', { class: `d-edge d-edge-${e.type}`, 'data-from': e.toKey === lay.main.key ? e.fromKey : e.toKey });
+      const g = s('g', { class: `d-edge d-edge-${e.type}${e.kind ? ' k-' + e.kind : ''}`, 'data-from': e.toKey === lay.main.key ? e.fromKey : e.toKey });
       g.append(s('path', { d: e.d, class: 'd-edge-hit' }), s('path', { d: e.d, class: 'd-edge-line', 'marker-end': e.type === 'gen' ? 'url(#arrowGen)' : e.type === 'lnk' ? 'url(#arrowLnk)' : null }));
       for (const lb of e.labels) if (lb.text) g.append(s('text', { x: lb.x, y: lb.y, class: lb.cls, 'text-anchor': lb.anchor }, lb.text));
       gEdges.append(g);
@@ -198,8 +198,7 @@ AE.diagram = (function () {
     } else if (e.coll === 'Entities') {
       row('Kategorie', M.catPath(e.category).map(c => M.short(c)).join(' › '));
       row('Attribute', String(e.attrs.length));
-      row('Obertyp', e.supers.map(x => M.short(x)).join(', '));
-      row('Untertypen', e.subs.map(x => M.short(x)).join(', '));
+      for (const [k, label] of Object.entries(FY.inherit.LABELS)) row(label, e.inh[k].map(z => M.short(z.ent)).join(', '));
       row('Beziehungen', String(e.rels.length || ''));
       if (Array.isArray(o.keys) && o.keys.length) row('Schlüssel', o.keys.map(k => (k && k.name) || '?').join(', '));
     } else if (e.coll === 'Domains') {

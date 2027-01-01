@@ -499,9 +499,8 @@ IM.diagram = (function () {
       else if (e.obj.description) out.push(h('p', null, e.obj.description.length > 220 ? e.obj.description.slice(0, 219) + '…' : e.obj.description));
       row('Kategorie', e.category ? M.short(e.category) : null);
       row('Attribute', String(e.attrs.length));
-      row('Beziehungen', String(M.plainRels(e).length));
-      row('Supertyp', e.supers.map(M.short).join(', ') || null);
-      row('Subtypen', e.subs.map(M.short).join(', ') || null);
+      row('Beziehungen', String(e.rels.length));
+      for (const [k, label] of Object.entries(IM.config.inheritLabels)) row(label, e.inh[k].map(z => M.short(z.ent)).join(', ') || null);
       row('Beispiele', Array.isArray(e.obj.examples) ? e.obj.examples.join(', ') : null);
     } else if (e.coll === 'Relations') {
       for (const side of ['fwd', 'bwd']) {

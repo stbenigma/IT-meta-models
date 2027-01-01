@@ -35,10 +35,15 @@ Additional functions (only if Entities/Relations are present):
     (may = entity not mandatory, must = mandatory; verb in base form,
      is -> be; cardinality from the other end; plural for “one or several”)
     Arcs (arcNumber): one statement per group “One X must <verb> either one A or one B.”
-    Subtypes (relation is 1:1 or entity-property supertypeId):
-    ‘One Sub must be one Super.’ and
-    ‘One Super must be either one A or one B or ...’.
-    Subtypes in the current schema: relation end with inherits=true (= subtype).
+    Inheritance (relation end with inherits=true), same rule as in the editors
+    (showcaseEditors/common/js/inherit.js), shown in the last column “Inheritance”:
+      Subtype: 1:1, both ends mandatory; several subtypes need an arc at the supertype end,
+        a single one does not. ‘One Sub must be one Super.’ and, per arc,
+        ‘One Super must be either one A or one B or ...’ (single subtype: ‘must be one A’).
+      Role: 1:1, inheriting end mandatory, other end optional.
+        ‘One Role must be one X.’ and ‘One X may be one Role.’ (in an arc: ‘may be either ...’).
+      Neither: ordinary statements for both directions, marked in column “Inheritance”.
+    Old files (entityId): relation “is” 1:1 or entity-property supertypeId = subtype.
     German template (automatic if the verbs are German; --lang de|en forces it):
       ‘Every instance of <E1> <verb> <quantity> of <E2>.’
       Quantity: exactly one / at most one / one or more / any number of instances,
@@ -438,20 +443,47 @@ def base_verb(verb):
     return " ".join(w)
 
 
-def _subtype_ends(r):
-    """(Subtyp-Ende, Supertyp-Ende) oder None.
-    Aktuelles Schema: das Ende mit inherits=true ist der Subtyp.
-    Altes Schema: fwd 'is/ist' (mandatory, 1) auf bwd (1) ohne eigenes bwd-Verb."""
+KIND_TEXT = {"sub": ("is Subtype of", "is Supertype of"), "role": ("is Role of", "has Roles"),
+             "open": ("inherits (neither Subtype nor Role)", "inherited by (neither Subtype nor Role)")}
+
+
+def _inherit_ends(r):
+    """(erbendes Ende, anderes Ende) oder None. Aktuelles Schema: genau ein Ende mit inherits=true.
+    Altes Schema (entityId): fwd 'is/ist' (mandatory, 1) auf bwd (1) ohne eigenes bwd-Verb."""
     f, b = r["fwd"], r["bwd"]
-    if f.get("inherits"):
-        return f, b
-    if b.get("inherits"):
-        return b, f
-    if ((f.get("assocText") or "").lower() in ("is", "ist") and f.get("mandatory")
+    fi, bi = f.get("inherits") is True, b.get("inherits") is True
+    if fi != bi:
+        return (f, b) if fi else (b, f)
+    if (not fi and "entityId" in f and (f.get("assocText") or "").lower() in ("is", "ist") and f.get("mandatory")
             and f.get("cardinality") == "1" and b.get("cardinality") == "1"
             and not b.get("assocText")):
         return f, b
     return None
+
+
+def _inherit_kinds(rels):
+    """id(Relation) -> (Art, erbendes Ende, anderes Ende); Art: 'sub', 'role' oder 'open' (weder noch).
+    Gleiche Regel wie showcaseEditors/common/js/inherit.js – bei Änderungen beide anpassen."""
+    found = [(r, _inherit_ends(r)) for r in rels]
+    found = [(r, *st) for r, st in found if st]
+
+    def full(s, u):
+        return (_eid(s) != _eid(u) and s.get("cardinality") == u.get("cardinality") == "1"
+                and s.get("mandatory") is True and u.get("mandatory") is True)
+    fulls = Counter(_eid(u) for _, s, u in found if full(s, u))
+    out = {}
+    for r, s, u in found:
+        if "entityId" in s:                                  # altes Schema: kennt weder Rolle noch Bogenpflicht
+            kind = "sub"
+        elif full(s, u):
+            kind = "sub" if u.get("arcNumber") is not None or fulls[_eid(u)] == 1 else "open"
+        elif (_eid(s) != _eid(u) and s.get("cardinality") == u.get("cardinality") == "1"
+                and s.get("mandatory") is True and u.get("inboxArc") is not True):
+            kind = "role"
+        else:
+            kind = "open"
+        out[id(r)] = (kind, s, u)
+    return out
 
 
 def _modal(end):
@@ -644,8 +676,8 @@ def de_arc_sentence(n1, mem, names):
 
 
 def sentence_rows(data, lang=None):
-    """Zeilen [Entity 1, Entity 2, Satz, ids1, ids2]: normale Relationen (beide Richtungen),
-    Arc-Gruppen (either ... or) und Subtyp/Supertyp-Sätze.
+    """Zeilen [Entity 1, Entity 2, Satz, ids1, ids2, Vererbung]: normale Relationen (beide Richtungen),
+    Arc-Gruppen (either ... or) und Sätze zu Subtypen und Rollen (Vererbung: Text aus KIND_TEXT, sonst None).
     lang: 'de', 'en' oder None (automatisch aus den Verben, siehe detect_language)."""
     lang = lang or detect_language(data)
     de = lang == "de"
@@ -655,14 +687,29 @@ def sentence_rows(data, lang=None):
             if isinstance(r, dict) and r.get("fwd") and r.get("bwd")
             and _eid(r["fwd"]) in names and _eid(r["bwd"]) in names]
 
-    subs, arcs = {}, {}      # supertype-id -> [Subtyp-ids]; (entity-id, arc) -> [(Relation, end, other)]
+    # Vererbung braucht kein Verb: ohne assocText gilt „ist“ / „is“; „ist ein(e)“ passt nicht vor eine Mengenangabe
+    def is_end(e, missing):
+        text = (e.get("assocText") or "").strip()
+        return {**e, "assocText": "ist" if de else "is"} if missing or text.lower() in ("ist ein(e)", "ist ein", "ist eine") else e
+    for i, r in enumerate(rels):
+        if _inherit_ends(r):
+            missing = not _verb_text(r["fwd"], r["bwd"])
+            rels[i] = {**r, "fwd": is_end(r["fwd"], missing), "bwd": is_end(r["bwd"], missing)}
+    kinds = _inherit_kinds(rels)
+    groups, arcs = {}, {}    # (Art, supertype-id, arc) -> [erbende ids]; (entity-id, arc) -> [(Relation, end, other)]
+
+    def add_group(kind, sub, sup, arc):
+        g = groups.setdefault((kind, sup, arc), [])
+        if sub not in g:
+            g.append(sub)
+
     for r in rels:
         f, b = r["fwd"], r["bwd"]
-        st = _subtype_ends(r)
-        if st:
-            subs.setdefault(_eid(st[1]), [])
-            if _eid(st[0]) not in subs[_eid(st[1])]:
-                subs[_eid(st[1])].append(_eid(st[0]))
+        kind, s, u = kinds.get(id(r), (None, None, None))
+        if kind in ("sub", "role"):
+            # Rollen ohne Bogen schliessen sich nicht aus: je Rolle eine eigene Gruppe; alte Dateien ohne Bogen: eine Gruppe
+            arc = u.get("arcNumber")
+            add_group(kind, _eid(s), _eid(u), (None, _eid(s)) if kind == "role" and arc is None else arc)
             continue
         for end, other in ((f, b), (b, f)):
             if end.get("arcNumber") is not None and not end.get("inboxArc"):
@@ -676,39 +723,39 @@ def sentence_rows(data, lang=None):
         eid = "#/Entities/" + e["elementId"]
         if sid in names and eid != sid:
             ent_subs.append((eid, sid))
-            if eid not in subs.setdefault(sid, []):
-                subs[sid].append(eid)
+            add_group("sub", eid, sid, None)
     arcs = {k: v for k, v in arcs.items() if len(v) > 1}
     arc_end = {(id(r), id(end)) for v in arcs.values() for r, end, _ in v}
     done_sup, done_arc, done_sub, rows = set(), set(), set(), []
 
-    def subtype_sentences(sub, sup):
-        if (sub, sup) in done_sub:
+    def inherit_sentences(kind, sub, sup, arc):
+        """Je erbende Entität ein Satz, je Gruppe (Bogen) ein Satz aus Sicht der anderen Seite"""
+        if (kind, sub, sup) not in done_sub:
+            done_sub.add((kind, sub, sup))
+            text = f"{_de_subject(names[sub])} ist ein {DE_ITEM} von {names[sup]}." if de else \
+                f"One {names[sub]} must be one {names[sup]}."
+            rows.append([names[sub], names[sup], text, [sub], [sup], KIND_TEXT[kind][0]])
+        key = (kind, sup, arc)
+        if key in done_sup:
             return
-        done_sub.add((sub, sup))
+        done_sup.add(key)
+        mem = groups[key]
         if de:
-            text = f"{_de_subject(names[sub])} ist ein {DE_ITEM} von {names[sup]}."
+            alts = [f"ein {DE_ITEM} von {names[i]}" for i in mem]
+            body = "entweder " + " oder ".join(alts) if len(alts) > 1 else alts[0]
+            text = f"{_de_subject(names[sup])} " + (f"kann {body} sein." if kind == "role" else f"ist {body}.")
         else:
-            text = f"One {names[sub]} must be one {names[sup]}."
-        rows.append([names[sub], names[sup], text, [sub], [sup]])
-        if sup not in done_sup:
-            done_sup.add(sup)
-            if de:
-                alts = [f"ein {DE_ITEM} von {names[i]}" for i in subs[sup]]
-                text = f"{_de_subject(names[sup])} ist " + \
-                       ("entweder " + " oder ".join(alts) if len(alts) > 1 else alts[0]) + "."
-            else:
-                alts = [f"one {names[i]}" for i in subs[sup]]
-                text = f"One {names[sup]} must be " + \
-                       ("either " + " or ".join(alts) if len(alts) > 1 else alts[0]) + "."
-            rows.append([names[sup], ", ".join(names[i] for i in subs[sup]), text,
-                         [sup], list(subs[sup])])
+            alts = [f"one {names[i]}" for i in mem]
+            body = "either " + " or ".join(alts) if len(alts) > 1 else alts[0]
+            text = f"One {names[sup]} {'may' if kind == 'role' else 'must'} be {body}."
+        rows.append([names[sup], ", ".join(names[i] for i in mem), text, [sup], list(mem), KIND_TEXT[kind][1]])
 
     for r in rels:
         f, b = r["fwd"], r["bwd"]
-        st = _subtype_ends(r)
-        if st:
-            subtype_sentences(_eid(st[0]), _eid(st[1]))
+        kind, s, u = kinds.get(id(r), (None, None, None))
+        if kind in ("sub", "role"):
+            arc = u.get("arcNumber")
+            inherit_sentences(kind, _eid(s), _eid(u), (None, _eid(s)) if kind == "role" and arc is None else arc)
             continue
         for end, other in ((f, b), (b, f)):
             n1, n2 = names[_eid(end)], names[_eid(other)]
@@ -729,14 +776,15 @@ def sentence_rows(data, lang=None):
                         body = "either " + " or ".join(f"{_verb(e, o)} {_target(o, names)}" for _, e, o in mem)
                     text = f"One {n1} {_modal(end)} {body}."
                 rows.append([n1, ", ".join(names[_eid(o)] for _, _, o in mem), text,
-                             [_eid(end)], [_eid(o) for _, _, o in mem]])
+                             [_eid(end)], [_eid(o) for _, _, o in mem], None])
                 continue
             text = de_sentence(n1, end, other, names) if de else \
                 f"One {n1} {_modal(end)} {_verb(end, other)} {_target(other, names)}."
-            rows.append([n1, n2, text, [_eid(end)], [_eid(other)]])
+            rows.append([n1, n2, text, [_eid(end)], [_eid(other)],
+                         KIND_TEXT["open"][0 if end.get("inherits") is True else 1] if kind == "open" else None])
 
     for sub, sup in ent_subs:
-        subtype_sentences(sub, sup)
+        inherit_sentences("sub", sub, sup, None)
     return rows
 
 
@@ -779,11 +827,11 @@ def write_json_sheet(wb, used, key, value, show):
 def write_sentence_sheet(ws, rows, data):
     ed, ec = entity_diagrams(data), entity_categories(data)
     write_header(ws, ["Entity 1", "Entity 2", "Satz",
-                      "Diagrams 1", "Diagrams 2", "Category 1", "Category 2"])
-    for n1, n2, text, ids1, ids2 in rows:
+                      "Diagrams 1", "Diagrams 2", "Category 1", "Category 2", "Inheritance"])
+    for n1, n2, text, ids1, ids2, kind in rows:
         append_row(ws, [n1, n2, text,
                         "\n".join(_union(ids1, ed)) or None, "\n".join(_union(ids2, ed)) or None,
-                        "\n".join(_union(ids1, ec)) or None, "\n".join(_union(ids2, ec)) or None])
+                        "\n".join(_union(ids1, ec)) or None, "\n".join(_union(ids2, ec)) or None, kind])
     finish_sheet(ws)
 
 

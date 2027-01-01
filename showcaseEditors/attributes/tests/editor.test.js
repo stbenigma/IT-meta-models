@@ -10,7 +10,7 @@
  * gelöscht, Berechnungen bleiben, displaySeq ans Ende; Abbrechen ändert nichts; Umhängen ohne Betroffenes ohne Rückfrage;
  * ausserhalb des Erwarteten bleibt die Datei unverändert; Umbenennen zieht Verweise nach; Löschen mit Aufräumen;
  * Anlegen; Befunde (geerbtes Attribut im Schlüssel erlaubt, fremdes nicht); Layout (geerbte Zeilen, Obertyp oben);
- * Klick im Diagramm; Tooltip; Undo bis zum Original; keine Skriptfehler.
+ * Klick im Diagramm; Tooltip; Subtyp/Rolle/weder noch (Anzeige nach common/js/inherit.js); Undo bis zum Original; keine Skriptfehler.
  */
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), assert = require('assert');
@@ -209,6 +209,19 @@ function fixture(verlag) {
   // 9) Undo bis zum Original
   const undo = await ev(() => { const M = AE.model; while (M.state.undo.length) M.undo(); return AE.io.serialize(); });
   assert.strictEqual(undo === fix, true, 'Undo bis zum Original');
+
+  // 10) Subtyp, Rolle, weder noch
+  const kinds = await ev(t => {
+    const d = JSON.parse(t);
+    const rel = (id, sub, sup, supMand) => ({ elementId: id, fwd: { entity: sub, assocText: 'ist', cardinality: '1', mandatory: true, inherits: true }, bwd: { entity: sup, assocText: null, cardinality: '1', mandatory: supMand } });
+    d.Entities = ['S', 'A', 'B', 'C'].map(x => ({ elementId: x, name: x })); d.Attributes = []; d.Domains = []; delete d.Diagrams;
+    const E = x => '#/Entities/' + x, run = rels => { d.Relations = rels; AE.io.parse(JSON.stringify(d), 'k.json', null); return AE.model.list('Relations').map(r => r.kind).join(); };
+    return [run([rel('R1', E('A'), E('S'), true)]), run([rel('R1', E('A'), E('S'), true), rel('R2', E('B'), E('S'), true), rel('R3', E('C'), E('S'), false)])];
+  }, fix);
+  assert.deepStrictEqual(kinds, ['sub', 'open,open,role']);
+  await ev(() => AE.app.showEntity('#/Entities/S')); await p.waitForTimeout(200);
+  assert.deepStrictEqual(await p.$$eval('.d-edge-gen', x => x.map(e => e.getAttribute('class').split('k-')[1] + ':' + e.querySelector('text').textContent)), ['open:erbt, weder noch', 'open:erbt, weder noch', 'role:is Role of']);
+  assert.match(await p.$eval('.insp', x => x.innerText), /has Roles[\s\S]*keinem Bogen/);
   assert.deepStrictEqual(errs, [], 'keine Skriptfehler');
   console.log('OK – alle Prüfungen bestanden');
   await b.close();

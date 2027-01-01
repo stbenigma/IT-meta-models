@@ -67,7 +67,7 @@ IM.sidebar = (function () {
         h('span', { class: 'csw', style: color ? { background: color } : null }),
         h('span', { class: 'nm' }, highlight(M.short(x), q)),
         P.mark(x, open),
-        h('span', { class: 'ct', title: 'Attribute · Beziehungen' }, `${x.attrs.length} · ${M.plainRels(x).length}`)),
+        h('span', { class: 'ct', title: 'Attribute · Beziehungen' }, `${x.attrs.length} · ${x.rels.length}`)),
         selection && !inDia && !IM.app.readOnly ? h('button', { class: 'ibtn ent-add', title: 'ins Diagramm setzen', onclick: () => IM.app.addToDiagram(x.key) }, '+') : null);
       listEl.append(row);
     };

@@ -153,33 +153,39 @@ IM.app = (function () {
     const syncOpt = { sync: () => { const dd = M.list('Diagrams').find(z => z.obj === dia.obj); if (dd) DG.sync(dd); } };
     if (into === par) { drawEdit(place); return; }
     if (!into && !par) { drawEdit(place); return; }
+    if (into && M.supersAll(into).includes(x)) { noCycle(x, into); return; }
     const old = x.sup ? M.subRel(x, x.sup) : null;
-    if (old) {
-      const ok = await confirmList(into ? `„${M.short(x)}“ Subtyp von „${M.short(into)}“ machen?` : `„${M.short(x)}“ aus „${M.short(x.sup)}“ herausnehmen?`,
-        'Die Vererbung ist eine Beziehung mit inherits. Rückgängig mit Ctrl+Z.',
-        into ? [{ head: 'Wird geändert', tone: 'chg', items: [`Beziehung ${old.id}: Supertyp „${M.short(x.sup)}“ → „${M.short(into)}“`] }]
-          : [{ head: 'Wird gelöscht', tone: 'del', items: [`Beziehung ${old.id} „${M.relLabel(old)}“ (${M.short(x)} ${IM.config.subtypeTexts.sub} ${M.short(x.sup)})`] }],
+    const have = into ? M.subRel(x, into) : null; // schon als Linie oder Rolle verbunden
+    if (old || have) {
+      const chg = have ? `Beziehung ${have.id} „${M.relLabel(have)}“: ${have.kind === 'role' ? 'Rolle wird Subtyp (Supertyp-Ende Pflicht)' : 'Subtyp'} im Kasten (inboxArc)`
+        : into ? `Beziehung ${old.id}: Supertyp „${M.short(x.sup)}“ → „${M.short(into)}“` : null;
+      const del = old && (have || !into) ? `Beziehung ${old.id} „${M.relLabel(old)}“` : null;
+      const ok = await confirmList(into ? `„${M.short(x)}“ als Subtyp in „${M.short(into)}“ setzen?` : `„${M.short(x)}“ aus „${M.short(x.sup)}“ herausnehmen?`,
+        into ? 'Rückgängig mit Ctrl+Z.' : 'Die Subtyp-Beziehung wird gelöscht. Soll sie bleiben und nur als Linie erscheinen: abbrechen, die Beziehung wählen (→ bei der Entität) und „im Kasten (inboxArc)“ ausschalten. Rückgängig mit Ctrl+Z.',
+        [chg && { head: 'Wird geändert', tone: 'chg', items: [chg] }, del && { head: 'Wird gelöscht', tone: 'del', items: [del] }].filter(Boolean),
         into ? 'Ändern' : 'Herausnehmen', !into);
       if (!ok) { renderAll(false); return; }
     }
     M.setSupertype(key, into ? into.key : null, place, syncOpt);
   }
 
-  function setSupertype(key, supKey) {
-    const x = M.entry(key);
-    if (!x) return;
-    if (supKey && (supKey === key || M.nestedAll(x).some(y => y.key === supKey))) { note('error', 'Zyklus', ['Eine Entität kann nicht Subtyp ihres eigenen Subtyps sein.']); return; }
-    const dia = diagram();
-    M.setSupertype(key, supKey || null, () => {
-      // Position: im neuen Supertyp automatisch einreihen, ausserhalb absolut an der bisherigen Stelle
-      if (!dia) return;
-      const L = IM.diagram.layout();
-      const n = DG.nodeMap(dia.obj).get(key);
+  /** Subtyp im Kasten des Supertyps zeichnen oder als eigenen Kasten mit Linie (Beziehung bleibt) */
+  function setBoxed(relKey, on) {
+    const r = M.entry(relKey);
+    if (!r || !r.sub || !r.super) return;
+    const key = r.sub.key;
+    if (on && M.supersAll(r.super).includes(r.sub)) { noCycle(r.sub, r.super); return; }
+    const dia = diagram(), L = dia && IM.diagram.layout();
+    const place = () => {
+      // im Kasten automatisch einreihen, ausserhalb absolut an der bisherigen Stelle
+      const n = dia && DG.nodeMap(dia.obj).get(key);
       if (!n) return;
-      if (supKey) delete n.position;
-      else if (L && L.boxes.get(key)) { const b = L.boxes.get(key); n.position = { x: Math.round(b.x), y: Math.round(b.y) }; }
-    });
+      if (on) delete n.position;
+      else if (L && L.boxes.get(key)) { const b = L.boxes.get(key); ins(n, 'position', { x: Math.round(b.x), y: Math.round(b.y) }, IM.config.nodeOrder); }
+    };
+    if (on) M.setSupertype(key, r.super.key, place); else M.unbox(relKey, place);
   }
+  const noCycle = (x, s) => { note('error', 'Zyklus', [`„${M.short(s)}“ erbt bereits von „${M.short(x)}“ und kann nicht ihr Supertyp werden.`]); renderAll(false); };
 
   function setRelEnd(relKey, end, toKey, anchor) {
     const r = M.entry(relKey);
@@ -187,7 +193,11 @@ IM.app = (function () {
     const side = end === 'a' ? 'fwd' : 'bwd', point = end === 'a' ? 'startPoint' : 'endPoint';
     const to = toKey ? M.entry(toKey) : null;
     const changes = to && to !== M.endEnt(r, side);
-    if (changes && r.sub) { note('error', 'Vererbung nicht umhängen', ['Supertyp ändern: Kasten in den anderen ziehen oder im Inspector wählen.']); renderAll(false); return; }
+    if (changes && r.sub) {
+      if (r.sub.sup === r.super) { note('error', 'Subtyp im Kasten nicht umhängen', ['Kasten im Diagramm in den anderen ziehen.']); renderAll(false); return; }
+      const sub = side === r.subSide ? to : r.sub, sup = side === r.subSide ? r.super : to;
+      if (sub && sup && (sub === sup || M.supersAll(sup).includes(sub))) { noCycle(sub, sup); return; }
+    }
     drawEdit((doc, dObj) => {
       if (changes) {
         const en = r.obj[side];
@@ -406,7 +416,7 @@ IM.app = (function () {
   return {
     init, select, selected, pick, highlight, highlighted, openAttribute, setOpenAttr: k => { openAttr = k; }, diagram, showDiagram, findings, openFindings, renderAll,
     note, confirmDiscard, confirmList, newModel, loadExample, chooseFolder, rescan, openFolder,
-    createEntityAt, createRelation, dropEntity, setSupertype, setRelEnd, reattach, setRoute, setRouteMode, resetEdge, setLabel, setSize, resetSize,
+    createEntityAt, createRelation, dropEntity, setBoxed, setRelEnd, reattach, setRoute, setRouteMode, resetEdge, setLabel, setSize, resetSize,
     toggleCollapsed, setView, newDiagram, duplicateDiagram, renameDiagram, removeDiagram, resetDrawing, addToDiagram, removeFromDiagram,
     removeElement, syncAll, exportReadOnly, get readOnly() { return !!RO; }
   };

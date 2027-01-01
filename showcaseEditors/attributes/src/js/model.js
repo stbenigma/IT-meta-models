@@ -12,7 +12,9 @@
  *              a.calcFrom (Elemente aus calculated.elements), a.calcBy (Attribute, die aus diesem berechnet werden),
  *              a.groupKeyOf (Domänen mit key = dieses Attribut)
  *   Entität    x.attrs (eigene Attribute, sortiert), x.category, x.rels [{rel, me, other, otherEnt}],
- *              x.supers / x.subs (über RelationEnd.inherits: dieses Ende erbt vom anderen)
+ *              x.supers / x.subs (über RelationEnd.inherits, jede Art: dieses Ende erbt vom anderen),
+ *              x.inh {subOf, superOf, roleOf, hasRoles, openOf, openSubs}: [{ent, rel}] (Regel: common/js/inherit.js)
+ *   Beziehung  r.sub / r.super, r.kind ('sub' | 'role' | 'open' | null), r.kindIssue
  *   Domäne     d.parts (Attribute mit parent = diese Domäne), d.attrs (Attribute mit domain = diese Domäne)
  *   Kategorie  c.parent
  */
@@ -55,6 +57,7 @@ AE.model = (function () {
     for (const r of M.list('Relations')) {
       const o = r.obj, ends = [o.fwd, o.bwd];
       const ent = ends.map(en => { const t = en && M.resolve(en.entity); return t && t.coll === 'Entities' ? t : null; });
+      FY.inherit.ends(r, ent[0], ent[1]);
       ends.forEach((en, i) => {
         const me = ent[i], other = ent[1 - i];
         if (!me) return;
@@ -62,6 +65,7 @@ AE.model = (function () {
         if (en && en.inherits === true && other && other !== me) { if (!me.supers.includes(other)) me.supers.push(other); if (!other.subs.includes(me)) other.subs.push(me); }
       });
     }
+    FY.inherit.classify(M.list('Relations'), ents);
   }
 
   /** Reihenfolge der Attribute in einer Entität: displaySeq aufsteigend, ohne displaySeq dahinter in Dateireihenfolge */

@@ -1,9 +1,9 @@
 /*
  * inspector.js – rechte Spalte.
- *   Entität gewählt     Name, ID, Supertyp, Kategorie, Diagramm (zeigen, in Ausschnitt aufnehmen/entfernen,
+ *   Entität gewählt     Name, ID, Kategorie, Subtyp/Supertyp/Rolle (Information aus den Beziehungen), Diagramm (zeigen, in Ausschnitt aufnehmen/entfernen,
  *                       Grösse zurücksetzen), Kurzbeschreibung, Beschreibung, Synonyme, Beispiele; Attribute direkt in
  *                       Zeilen (Pflicht, Name, Schlüssel, Domäne, aufklappbar: Details); geerbte Attribute; Schlüssel
- *                       (Attribute und funktionale Beziehungen); Beziehungen in beiden Leserichtungen; Bögen; Subtypen;
+ *                       (Attribute und funktionale Beziehungen); Beziehungen in beiden Leserichtungen; Bögen;
  *                       Version, Status, Tags, Notizen, Quellen, zusätzliche Eigenschaften; Befunde; Löschen.
  *   Beziehung gewählt   Vorschau, Enden (umhängen), beide Leserichtungen, Vererbung, Darstellung im Diagramm
  *                       (gerade/rechtwinklig, Andockpunkte/Knicke/Verben zurücksetzen), Beschreibung, Beispiele …
@@ -74,7 +74,9 @@ IM.inspector = (function () {
         x.category ? h('span', { class: 'chip', style: { background: IM.diagram.tint(M.catColor(x.category), 0.35) } }, M.short(x.category)) : null,
         h('span', { class: 'ed-id' }, 'ID ', h('span', { class: 'muted' }, x.id || '–')))));
     wrap.append(F.idField(x, 'Änderung zieht alle lokalen Verweise nach (Attribute, Beziehungen, Diagramme, Schlüssel).'));
-    wrap.append(h('div', { class: 'ed-grid2' }, fld('Supertyp', supertypeSelect(x)), fld('Kategorie', categorySelect(x))));
+    wrap.append(fld('Kategorie', categorySelect(x)));
+    const inhInfo = inheritInfo(x);
+    if (inhInfo) wrap.append(inhInfo);
     wrap.append(diagramRow(x));
     wrap.append(fld('Beschreibung', textarea(x.key, 'description', o.description, 'Was ist das? Wann gehört etwas dazu, wann nicht?')));
     wrap.append(fld('Kurzbeschreibung (shortDescr)', F.input(x.key, 'shortDescr', o.shortDescr, { placeholder: 'ein Satz, z. B. für Tooltips und Listen' })));
@@ -85,11 +87,9 @@ IM.inspector = (function () {
     if (inh.length) wrap.append(section('inherited', 'Geerbte Attribute', inh.reduce((n, z) => n + z.attrs.length, 0), h('div', null, inh.map(z => h('div', { class: 'inh' },
       h('span', { class: 'small muted' }, 'von '), link(z.from), h('span', { class: 'small' }, ': ' + z.attrs.map(a => (x.keyAttrs.has(a) ? '#' : a.obj.mandatory === true ? '*' : '') + M.short(a)).join(', ')))))));
     wrap.append(section('keys', 'Schlüssel', (o.keys || []).length, keysEditor(x), true));
-    wrap.append(section('rels', 'Beziehungen', M.plainRels(x).length, relationsEditor(x), true));
+    wrap.append(section('rels', 'Beziehungen', x.rels.length, relationsEditor(x), true));
     const arcs = M.arcsAt(x);
     wrap.append(section('arcs', 'Bögen (exklusives Oder)', arcs.length, arcsEditor(x, arcs), arcs.length > 0));
-    wrap.append(section('subs', 'Subtypen', x.subs.length, h('div', null, F.chips(x.subs, 'chip-sub', M.short),
-      h('div', { class: 'fld-hint' }, 'Neuer Subtyp: Kasten im Diagramm in diesen Kasten ziehen oder beim Subtyp den Supertyp wählen.')), x.subs.length > 0));
     tail(x, wrap, known);
     wrap.append(...[F.incomingSection(x), F.findingsSection(x)].filter(Boolean));
     wrap.append(h('div', { class: 'ed-foot' },
@@ -99,15 +99,14 @@ IM.inspector = (function () {
     return wrap;
   }
 
-  function supertypeSelect(x) {
-    const banned = new Set([x, ...M.nestedAll(x)]);
-    const opts = M.list('Entities').filter(y => y.id && !banned.has(y)).sort(M.sortByName);
-    const cur = x.sup;
-    return h('div', null,
-      h('select', { class: 'inp sel', 'data-f': 'super', onchange: ev => IM.app.setSupertype(x.key, ev.target.value || null) },
-        h('option', { value: '' }, '– keiner –'),
-        opts.map(y => h('option', { value: y.key, selected: cur === y }, M.short(y)))),
-      x.supers.length > 1 ? h('div', { class: 'fld-hint' }, 'weitere: ' + x.supers.filter(y => y !== cur).map(M.short).join(', ')) : null);
+  /** Subtyp, Supertyp, Rolle: reine Information, abgeleitet aus den Beziehungen. Name wählt die Entität, → die Beziehung. */
+  function inheritInfo(x) {
+    const rows = Object.entries(CFG.inheritLabels).filter(([k]) => x.inh[k].length);
+    if (!rows.length) return null;
+    return h('div', { class: 'inh-info', 'data-f': 'inherit-info' }, rows.map(([k, label]) => h('div', { class: 'fld inh-row' + (k.startsWith('open') ? ' inh-open' : ''), 'data-kind': k },
+      h('span', { class: 'lbl' }, label),
+      h('div', { class: 'chips' }, x.inh[k].map(z => h('span', { class: 'inh-chip' }, F.chips([z.ent], 'chip-sub', M.short),
+        h('button', { class: 'ibtn', type: 'button', title: 'Beziehung wählen' + (k.startsWith('open') ? ' – ' + M.inheritIssue(z.rel) : ''), onclick: () => IM.app.select(z.rel.key, { center: true }) }, '→')))))));
   }
   function categorySelect(x) {
     const opts = M.entityCats().filter(c => c.id).sort(M.sortByName).map(c => ({ value: M.ref(c), label: M.short(c) }));
@@ -234,18 +233,21 @@ IM.inspector = (function () {
   function relationsEditor(x) {
     const box = h('div', null);
     const open = IM.app.openFindings();
-    for (const z of M.plainRels(x)) {
+    // Vererbungen gehören dazu (mit Kennzeichen), nach den übrigen Beziehungen
+    for (const z of [...M.plainRels(x), ...x.rels.filter(y => y.rel.sub)]) {
       const r = z.rel;
       const first = z.side, second = M.otherSide(first);
       // rekursive Beziehung erscheint zweimal in x.rels – nur einmal zeigen
       if (r.a === r.b && first === 'bwd') continue;
       box.append(h('div', { class: 'relc' + (IM.app.selected() === r.key ? ' is-sel' : '') },
-        h('div', { class: 'relc-s' }, sentence(r, first, '-c'), sentence(r, second, '-c')),
+        h('div', { class: 'relc-s' },
+          r.kind ? h('div', { class: 'small muted' }, CFG.inheritLabels[{ sub: ['subOf', 'superOf'], role: ['roleOf', 'hasRoles'], open: ['openOf', 'openSubs'] }[r.kind][first === r.subSide ? 0 : 1]]) : null,
+          sentence(r, first, '-c'), sentence(r, second, '-c')),
         h('div', { class: 'relc-a' }, P.mark(r, open),
           h('button', { class: 'ibtn', type: 'button', title: 'Beziehung wählen (Darstellung, Beschreibung …)', onclick: () => IM.app.select(r.key, { center: true }) }, '→'),
           h('button', { class: 'ibtn', type: 'button', title: 'Beziehung löschen', onclick: () => IM.app.removeElement(r.key) }, '×'))));
     }
-    if (!M.plainRels(x).length) box.append(h('p', { class: 'small muted' }, 'Keine Beziehungen. Im Diagramm das ■ am Kasten auf eine andere Entität ziehen.'));
+    if (!x.rels.length) box.append(h('p', { class: 'small muted' }, 'Keine Beziehungen. Im Diagramm das ■ am Kasten auf eine andere Entität ziehen.'));
     const add = h('select', { class: 'inp sel sel-add', 'data-f': 'rel-add', onchange: ev => { if (ev.target.value) IM.app.createRelation(x.key, ev.target.value); } },
       h('option', { value: '' }, '+ Beziehung zu …'),
       M.list('Entities').filter(y => y.id).sort(M.sortByName).map(y => h('option', { value: y.key }, M.short(y) + (y === x ? ' (rekursiv)' : ''))));
@@ -287,18 +289,19 @@ IM.inspector = (function () {
     const known = new Set(['elementId', 'description', 'fwd', 'bwd', 'tags', 'notes', 'examples', 'additionalProps']);
     const wrap = h('div', { class: 'ed' });
     wrap.append(h('div', { class: 'ed-head' },
-      h('span', { class: 'lbl' }, r.sub ? 'Vererbung' : 'Beziehung'),
+      h('span', { class: 'lbl' }, { sub: 'Subtyp', role: 'Rolle', open: 'Vererbung' }[r.kind] || 'Beziehung'),
       h('h2', { class: 'rel-title' }, r.a ? M.short(r.a) : '?', h('span', { class: 'muted' }, ' — '), r.b ? M.short(r.b) : '?'),
       h('div', { class: 'ed-sup' }, h('span', { class: 'kind kind-rel' }, 'Beziehung'), h('span', { class: 'ed-id' }, 'ID ', h('span', { class: 'muted' }, r.id || '–')))));
     wrap.append(preview(r));
     wrap.append(F.idField(r, 'Änderung zieht alle lokalen Verweise nach (Schlüssel, Diagramme).'));
-    if (r.sub) {
-      const sub = M.end(r, r.subSide), sup = M.end(r, M.otherSide(r.subSide));
-      wrap.append(fld('Vererbung', h('div', { class: 'small' }, link(r.sub), ` ist Subtyp von `, link(r.super),
-        sup.inboxArc === true ? h('div', { class: 'fld-hint' }, `Hauptgruppe (inboxArc) Nr. ${sup.arcNumber === undefined ? '–' : sup.arcNumber} – im Diagramm Kasten im Kasten.`) : null),
-      'Supertyp ändern: beim Subtyp wählen oder den Kasten im Diagramm in einen anderen ziehen.'));
-      void sub;
-    } else {
+    const nested = !!r.sub && r.sub.sup === r.super;
+    if (r.kind) {
+      const L = CFG.inheritLabels, why = M.inheritIssue(r);
+      wrap.append(fld('Vererbung', h('div', { class: 'small', 'data-f': 'rel-kind' }, link(r.sub), ` ${{ sub: L.subOf, role: L.roleOf, open: L.openOf }[r.kind]} `, link(r.super)),
+        why ? 'Grund: ' + why : undefined));
+    }
+    if (nested) wrap.append(h('div', { class: 'fld-hint' }, 'Kasten im Kasten (inboxArc). Anderer Supertyp: Kasten im Diagramm in einen anderen ziehen.'));
+    else {
       const ents = M.list('Entities').filter(y => y.id).sort(M.sortByName);
       const endSel = side => {
         const cur = M.endEnt(r, side);
@@ -315,9 +318,10 @@ IM.inspector = (function () {
       return h('div', { class: 'end-flags' }, h('span', { class: 'small' }, (ent ? M.short(ent) : '?') + ': '),
         h('label', { class: 'flag' }, h('input', { type: 'checkbox', checked: en.historicised === true, onchange: ev => setEnd(r, side, 'historicised', ev.target.checked ? true : undefined) }), 'historisiert'),
         inheritsFlag(r, side),
+        boxFlag(r, side),
         Number.isInteger(en.arcNumber) ? h('span', { class: 'small muted' }, ` Bogen ${en.arcNumber}${en.inboxArc ? ' (inboxArc)' : ''}`) : null);
     })), r.sub || (M.end(r, 'fwd').cardinality === '1' && M.end(r, 'bwd').cardinality === '1')));
-    if (!(r.sub && r.sub.sup === r.super)) wrap.append(section('look', 'Darstellung im Diagramm', 0, lookEditor(r), true));
+    if (!nested) wrap.append(section('look', 'Darstellung im Diagramm', 0, lookEditor(r), true));
     wrap.append(fld('Beschreibung', textarea(r.key, 'description', o.description)));
     wrap.append(section('rel-examples', 'Beispiele', (o.examples || []).length, F.examplesEditor(r), (o.examples || []).length > 0));
     tail(r, wrap, known, { meta: false, sourceRefs: false });
@@ -338,6 +342,14 @@ IM.inspector = (function () {
         if (ev.target.checked) M.insertOrdered(o[side], 'inherits', true, CFG.endOrder);
         else { delete o[side].inherits; delete o[M.otherSide(side)].inboxArc; }
       }) }), 'erbt (inherits)');
+  }
+  /** „im Kasten“ (inboxArc) am Supertyp-Ende eines Subtyps. Aus: Beziehung und Bogen bleiben, gezeichnet wird eine Linie. */
+  function boxFlag(r, side) {
+    const on = M.end(r, side).inboxArc === true;
+    if (!r.sub || !r.super || side === r.subSide || !(on || M.end(r, side).mandatory === true)) return null;
+    const elsewhere = !on && r.sub.sup && r.sub.sup !== r.super;
+    return h('label', { class: 'flag', title: elsewhere ? `${M.short(r.sub)} steht schon im Kasten von ${M.short(r.sub.sup)}` : 'Subtyp im Diagramm im Kasten des Supertyps zeichnen' },
+      h('input', { type: 'checkbox', 'data-f': 'boxed', checked: on, disabled: !!elsewhere, onchange: ev => IM.app.setBoxed(r.key, ev.target.checked) }), 'im Kasten (inboxArc)');
   }
   function lookEditor(r) {
     const dia = IM.app.diagram();
