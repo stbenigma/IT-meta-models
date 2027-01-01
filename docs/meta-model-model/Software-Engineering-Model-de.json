@@ -641,6 +641,26 @@
       "elementId": "E63",
       "name": "Organisationsmodell",
       "category": "#/Categories/c_uppsztl"
+    },
+    {
+      "elementId": "E64",
+      "name": "Quellenreferenz",
+      "category": "#/Categories/c_7fps0mf",
+      "description": "Referenz auf eine Quelle, die semantisch etwas beisteuert zum aktuellen Modellelement",
+      "examples": [
+        "ISO-7731 definiert Sprachcode"
+      ],
+      "keys": [
+        {
+          "name": "E64-key",
+          "elements": [
+            "#/Attributes/A153",
+            "#/Relations/R136",
+            "#/Relations/R137",
+            "#/Relations/R138"
+          ]
+        }
+      ]
     }
   ],
   "Attributes": [
@@ -1739,9 +1759,21 @@
       "parent": "#/Entities/E16",
       "shortDescr": "Welche Art von Elementen werden gruppiert",
       "mandatory": true,
+      "descriptive": true,
       "examples": [
         "Informationsmodell",
         "Datenmodell"
+      ]
+    },
+    {
+      "elementId": "A153",
+      "name": "Referenztyp",
+      "parent": "#/Entities/E64",
+      "shortDescr": "Welcher Art ist die Referenz",
+      "domain": "#/Domains/DOM-18",
+      "examples": [
+        "definiert",
+        "erklärt"
       ]
     }
   ],
@@ -3601,6 +3633,53 @@
         "arcNumber": 1,
         "inboxArc": true
       }
+    },
+    {
+      "elementId": "R136",
+      "fwd": {
+        "entity": "#/Entities/E64",
+        "assocText": "ist für",
+        "cardinality": "M",
+        "mandatory": true
+      },
+      "bwd": {
+        "entity": "#/Entities/E12",
+        "assocText": "nutzt",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R137",
+      "fwd": {
+        "entity": "#/Entities/E64",
+        "assocText": "verweist auf",
+        "cardinality": "M",
+        "mandatory": true,
+        "arcNumber": 1
+      },
+      "bwd": {
+        "entity": "#/Entities/E7",
+        "assocText": "verwendet als",
+        "cardinality": "1",
+        "mandatory": false
+      }
+    },
+    {
+      "elementId": "R138",
+      "fwd": {
+        "entity": "#/Entities/E64",
+        "assocText": "verweist auf",
+        "cardinality": "M",
+        "mandatory": true,
+        "arcNumber": 1
+      },
+      "bwd": {
+        "entity": "#/Entities/E6",
+        "assocText": "verwendet als",
+        "cardinality": "1",
+        "mandatory": false
+      }
     }
   ],
   "Domains": [
@@ -3761,6 +3840,38 @@
           "value": "published",
           "sortOrder": 4
         }
+      ]
+    },
+    {
+      "elementId": "DOM-18",
+      "name": "Quellenreferenztyp",
+      "category": "#/Categories/CAT-9",
+      "domainType": "LOV",
+      "values": [
+        {
+          "value": "defines",
+          "displayValue": "definiert",
+          "sortOrder": 1
+        },
+        {
+          "value": "restricts",
+          "sortOrder": 2,
+          "displayValue": "schränkt ein"
+        },
+        {
+          "value": "explains",
+          "sortOrder": 3,
+          "displayValue": "erläutert"
+        },
+        {
+          "value": "supplements",
+          "sortOrder": 4,
+          "displayValue": "ergänzt"
+        }
+      ],
+      "examples": [
+        "definiert",
+        "erläutert"
       ]
     }
   ],
@@ -4518,6 +4629,18 @@
             "w": 198,
             "h": 42
           }
+        },
+        {
+          "elementRef": "#/Entities/E64",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 26,
+            "y": 2995
+          },
+          "size": {
+            "w": 250,
+            "h": 83
+          }
         }
       ],
       "edges": [
@@ -4782,7 +4905,7 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid",
+            "lineType": "dashed",
             "labelPos": {
               "x": 584,
               "y": -201
@@ -4794,8 +4917,12 @@
               "pos": 77.9,
               "auto": true
             },
-            "lineEndType": "crow's foot",
-            "lineType": "dashed"
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 305,
+              "y": 44
+            }
           }
         },
         {
@@ -4935,8 +5062,12 @@
               "pos": 37,
               "auto": true
             },
-            "lineEndType": "crow's foot",
-            "lineType": "dashed"
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 640,
+              "y": -175
+            }
           }
         },
         {
@@ -5047,8 +5178,12 @@
               "pos": 8.2,
               "auto": true
             },
-            "lineEndType": "crow's foot",
-            "lineType": "dashed"
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 627,
+              "y": 172
+            }
           }
         },
         {
@@ -5101,8 +5236,12 @@
               "pos": 92.9,
               "auto": true
             },
-            "lineEndType": "crow's foot",
-            "lineType": "dashed"
+            "lineEndType": "none",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 985,
+              "y": 82
+            }
           }
         },
         {
@@ -5687,7 +5826,11 @@
               "pos": 48.3
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 207,
+              "y": 2148
+            }
           },
           "route": [
             {
@@ -5740,7 +5883,11 @@
               "pos": 28.5
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 910,
+              "y": 1419
+            }
           },
           "route": [
             {
@@ -5896,7 +6043,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1300,
+              "y": 442
+            }
           }
         },
         {
@@ -5921,7 +6072,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 514,
+              "y": 454
+            }
           }
         },
         {
@@ -5975,7 +6130,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1372,
+              "y": 537
+            }
           }
         },
         {
@@ -6000,7 +6159,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1365,
+              "y": 302
+            }
           }
         },
         {
@@ -6025,7 +6188,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 976,
+              "y": 493
+            }
           }
         },
         {
@@ -6050,7 +6217,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 364,
+              "y": 485
+            }
           }
         },
         {
@@ -6075,7 +6246,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1586,
+              "y": 472
+            }
           }
         },
         {
@@ -6100,7 +6275,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 810,
+              "y": 503
+            }
           }
         },
         {
@@ -6299,7 +6478,11 @@
               "pos": 9.8
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 799,
+              "y": 1464
+            }
           },
           "route": [
             {
@@ -6331,7 +6514,11 @@
               "pos": 19.3
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1311,
+              "y": 1434
+            }
           },
           "route": [
             {
@@ -6410,7 +6597,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1245,
+              "y": 753
+            }
           }
         },
         {
@@ -6435,7 +6626,11 @@
               "auto": true
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 633,
+              "y": 422
+            }
           }
         },
         {
@@ -7760,6 +7955,93 @@
               "y": 2713
             }
           }
+        },
+        {
+          "elementRef": "#/Relations/R136",
+          "startPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 55.1,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 180,
+              "y": 2972
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 32.2,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 746,
+              "y": 1082
+            }
+          }
+        },
+        {
+          "elementRef": "#/Relations/R137",
+          "startPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 57.4,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 188,
+              "y": 2973
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 38.4,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 1418,
+              "y": 174
+            }
+          }
+        },
+        {
+          "elementRef": "#/Relations/R138",
+          "startPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 56.2,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 184,
+              "y": 2973
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 40,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 1213,
+              "y": 192
+            }
+          }
         }
       ]
     },
@@ -8151,6 +8433,18 @@
           "size": {
             "w": 220,
             "h": 121
+          }
+        },
+        {
+          "elementRef": "#/Entities/E64",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 472,
+            "y": 767
+          },
+          "size": {
+            "w": 250,
+            "h": 83
           }
         }
       ],
@@ -8811,7 +9105,11 @@
               "pos": 15.2
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1146,
+              "y": 1487
+            }
           },
           "route": [
             {
@@ -8843,7 +9141,11 @@
               "pos": 20.2
             },
             "lineEndType": "none",
-            "lineType": "solid"
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1558,
+              "y": 1621
+            }
           },
           "route": [
             {
@@ -9055,27 +9357,26 @@
           "startPoint": {
             "anchor": {
               "side": "E",
-              "pos": 67.9,
+              "pos": 51,
               "auto": true
             },
             "lineEndType": "crow's foot",
             "lineType": "solid",
             "labelPos": {
               "x": 821,
-              "y": 962
+              "y": 943
             }
           },
           "endPoint": {
             "anchor": {
               "side": "W",
-              "pos": 45.1,
-              "auto": true
+              "pos": 22.5
             },
             "lineEndType": "none",
             "lineType": "dashed",
             "labelPos": {
               "x": 1115,
-              "y": 1019
+              "y": 968
             }
           }
         },
@@ -9238,6 +9539,43 @@
               "lineType": "solid"
             }
           ]
+        },
+        {
+          "elementRef": "#/Relations/R136",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 50,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 746,
+              "y": 812
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 23.7
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 1202,
+              "y": 883
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 1183,
+                "y": 809
+              },
+              "lineType": "dashed"
+            }
+          ]
         }
       ]
     },
@@ -9333,6 +9671,18 @@
           "size": {
             "w": 346,
             "h": 188
+          }
+        },
+        {
+          "elementRef": "#/Entities/E64",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 871,
+            "y": 2
+          },
+          "size": {
+            "w": 250,
+            "h": 83
           }
         }
       ],
@@ -9762,6 +10112,130 @@
               "lineType": "solid"
             }
           ]
+        },
+        {
+          "elementRef": "#/Relations/R136",
+          "startPoint": {
+            "anchor": {
+              "side": "N",
+              "pos": 45.6
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 966,
+              "y": -25
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 50,
+              "auto": true
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 1005,
+              "y": -153
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 1012,
+                "y": -162
+              },
+              "lineType": "solid"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R137",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 50,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1141,
+              "y": 35
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 33.5
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 1414,
+              "y": 37
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 1248,
+                "y": 44
+              },
+              "lineType": "dashed"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R138",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 83.2
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 1141,
+              "y": 64
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "S",
+              "pos": 78.6
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 1725,
+              "y": -213
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 1527,
+                "y": 71
+              },
+              "lineType": "solid"
+            },
+            {
+              "point": {
+                "x": 1527,
+                "y": 71
+              },
+              "lineType": "solid"
+            },
+            {
+              "point": {
+                "x": 1725,
+                "y": 71
+              },
+              "lineType": "dashed"
+            }
+          ]
         }
       ]
     },
@@ -9791,8 +10265,8 @@
           "elementRef": "#/Entities/E13",
           "nodeType": "rounded rectangle",
           "position": {
-            "x": 368,
-            "y": -376
+            "x": 366,
+            "y": -352
           },
           "size": {
             "w": 320,
@@ -9906,6 +10380,18 @@
             "w": 198,
             "h": 42
           }
+        },
+        {
+          "elementRef": "#/Entities/E64",
+          "nodeType": "rounded rectangle",
+          "position": {
+            "x": 369,
+            "y": -455
+          },
+          "size": {
+            "w": 250,
+            "h": 83
+          }
         }
       ],
       "edges": [
@@ -9914,27 +10400,27 @@
           "startPoint": {
             "anchor": {
               "side": "E",
-              "pos": 58.6,
+              "pos": 50.3,
               "auto": true
             },
             "lineEndType": "crow's foot",
             "lineType": "solid",
             "labelPos": {
-              "x": 708,
-              "y": -323
+              "x": 706,
+              "y": -308
             }
           },
           "endPoint": {
             "anchor": {
               "side": "W",
-              "pos": 47.6,
+              "pos": 49.9,
               "auto": true
             },
             "lineEndType": "none",
             "lineType": "dashed",
             "labelPos": {
               "x": 863,
-              "y": -291
+              "y": -285
             }
           }
         },
@@ -10550,6 +11036,50 @@
                 "y": -547
               },
               "lineType": "solid"
+            }
+          ]
+        },
+        {
+          "elementRef": "#/Relations/R136",
+          "startPoint": {
+            "anchor": {
+              "side": "E",
+              "pos": 50,
+              "auto": true
+            },
+            "lineEndType": "crow's foot",
+            "lineType": "solid",
+            "labelPos": {
+              "x": 645,
+              "y": -413
+            }
+          },
+          "endPoint": {
+            "anchor": {
+              "side": "W",
+              "pos": 21.1
+            },
+            "lineEndType": "none",
+            "lineType": "dashed",
+            "labelPos": {
+              "x": 862,
+              "y": -363
+            }
+          },
+          "route": [
+            {
+              "point": {
+                "x": 774,
+                "y": -413
+              },
+              "lineType": "dashed"
+            },
+            {
+              "point": {
+                "x": 774,
+                "y": -368
+              },
+              "lineType": "dashed"
             }
           ]
         }
