@@ -57,6 +57,8 @@ IM.config = {
   /* Vorgaben für eine neue Beziehung bzw. einen neuen Subtyp */
   newRelation: { fwd: { cardinality: 'M', mandatory: false }, bwd: { cardinality: '1', mandatory: true } },
   subtypeTexts: { sub: 'ist ein(e)', sup: 'kann sein' },
+  /* Aus den Beziehungen abgeleitete Angaben an der Entität (r.kind); Texte gemeinsam für alle Editoren */
+  inheritLabels: FY.inherit.LABELS,
 
   /* Schwache Verben (Whitepaper: beschreiben keinen präzisen Zustand) → Warnung */
   weakVerbs: ['hat', 'haben', 'ist', 'sind', 'gehört', 'gehört zu', 'gehören zu', 'verbunden mit', 'verknüpft mit', 'zugeordnet', 'zugeordnet zu',

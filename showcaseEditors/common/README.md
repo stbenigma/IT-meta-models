@@ -20,6 +20,7 @@ einbindet; `build.py` des Editors setzt sie in die Einzeldatei ein. Namensraum: 
 | `js/ui.js` | Kopfzeile mit Modellmenü, Meldungen, Auswahl-Dialog, Rückfrage mit Liste |
 | `js/shell.js` | Gerüst je Editor: Menü (inkl. „derivations → sourceRefs umbenennen“), Neues Modell/Beispiel, Ordner öffnen/wählen/neu einlesen mit Bericht, Tastatur, Ereignisse, Start nach dem Laden der Schrift |
 | `js/sidepanel.js` | linke Spalte: Suche (ohne Akzente), Hervorhebung, Reiter, Suche über alle Typen, Reiter „Befunde“ |
+| `js/inherit.js` | Vererbungen im InformationModel: Subtyp, Rolle oder weder noch, abgeleitet aus der Beziehung (`FY.inherit`; Informationsmodell- und Attribute-Editor) |
 | `js/diagramkit.js` | Diagramm-Spalte: Werkzeugleiste (Zoom, Schalter, Ordner-Knöpfe), Befund-Marker, Tooltip-Gerüst und -Schluss, Verweis-Beschriftung, Linien-Hover, Leer-Ansicht |
 | `styles/*.css`, `assets/fonts/` | Tokens und Layout gemäss Informationsmodell-Editor.html, Zeichenfläche, Schrift Mulish (SIL OFL) |
 

@@ -6,7 +6,7 @@
  * Prüft: Laden/Speichern des Verlag-Beispiels byte-identisch; gespeicherte Knotengrössen werden reproduziert;
  * Klick wählt aus; Verschieben ändert position und zieht gespeicherte labelPos mit; Subtyp aus dem Obertyp ziehen
  * (mit Rückfrage, Vererbungsbeziehung wird gelöscht); Subtyp in eine andere Entität ziehen (neue Beziehung mit
- * inherits/inboxArc); Undo; neue Beziehung über den Verbindungsgriff; Löschen mit Aufräumen (Beziehungen, Attribute,
+ * inherits/inboxArc, ohne Bogen); Subtyp/Rolle/offen aus den Beziehungen; Bogen entsteht und entfällt; Undo; neue Beziehung über den Verbindungsgriff; Löschen mit Aufräumen (Beziehungen, Attribute,
  * Knoten, Kanten); neues Diagramm um eine Entität; nach Abgleich schemagültig (Browser-Validator); keine Skriptfehler.
  */
 const { chromium } = require('playwright');
@@ -95,8 +95,8 @@ const FILE = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles', 't
   assert.strictEqual(supEnd.entity, '#/Entities/E4');
   assert.strictEqual(d3.Relations.length, nRel + 1);
   assert.strictEqual(supEnd.inboxArc, true, 'Obertyp-Ende ist Hauptgruppe (inboxArc)');
-  assert.ok(Number.isInteger(supEnd.arcNumber));
-  ok(`Subtyp hineinziehen erzeugt Vererbung ${sr.elementId} (inboxArc, arcNumber ${supEnd.arcNumber})`);
+  assert.ok(!('arcNumber' in supEnd), 'einziger Subtyp: kein Bogen');
+  ok(`Subtyp hineinziehen erzeugt Vererbung ${sr.elementId} (inboxArc, ohne Bogen)`);
   await p.keyboard.press('Control+z'); await wait(300);
   assert.strictEqual((await doc()).Relations.length, nRel); ok('Undo');
 
@@ -172,6 +172,64 @@ const FILE = path.join(HERE, '..', '..', '..', 'metamodel-spec', 'testfiles', 't
   });
   assert.deepStrictEqual(cyc, { Baumfalse: '', Rautefalse: '', Zyklusfalse: 'ABC', Baumtrue: '', Rautetrue: '', Zyklustrue: 'ABC', gemischt: 'AB' });
   ok('Supertyp-Zyklus: nur echte Zyklen');
+
+  // Subtyp / Rolle / weder noch: nur aus den Beziehungen
+  const loadRels = rels => p.evaluate(rels => {
+    const E = ['S', 'A', 'B', 'C', 'D'].map(x => ({ elementId: x, name: x }));
+    IM.io.parse(JSON.stringify({ $id: 'z.json', $schema: 'InformationModel-schema.json', elementId: 'Z', name: 'Z', modelType: 'InformationModel', Entities: E,
+      Relations: rels.map(([id, sub, sup, supMand, arc, box]) => ({ elementId: id, fwd: { entity: '#/Entities/' + sub, assocText: 'ist', cardinality: '1', mandatory: true, inherits: true },
+        bwd: Object.assign({ entity: '#/Entities/' + sup, assocText: 'ist', cardinality: '1', mandatory: supMand }, arc ? { arcNumber: arc } : {}, box ? { inboxArc: true } : {}) })),
+      Diagrams: [{ elementId: 'D1', name: 'G', diagramType: 'Information model', scope: 'all', nodes: E.map((e, i) => ({ elementRef: '#/Entities/' + e.elementId, nodeType: 'rounded rectangle', position: { x: i * 400, y: 0 } })) }] }), 'z.json', null);
+  }, rels);
+  const kinds = () => p.evaluate(() => Object.fromEntries(IM.model.list('Relations').map(r => [r.id, r.kind])));
+  const supOf = async id => (await doc()).Relations.find(r => r.elementId === id).bwd;
+  await loadRels([['R1', 'A', 'S', true]]);
+  assert.deepStrictEqual(await kinds(), { R1: 'sub' });
+  await loadRels([['R1', 'A', 'S', true, 1], ['R2', 'B', 'S', true, 1], ['R3', 'C', 'S', true], ['R4', 'D', 'S', false], ['R5', 'D', 'A', false, 1], ['R6', 'D', 'B', false, 0, true]]);
+  assert.deepStrictEqual(await kinds(), { R1: 'sub', R2: 'sub', R3: 'open', R4: 'role', R5: 'role', R6: 'open' });
+  assert.deepStrictEqual(await p.evaluate(() => IM.app.findings().filter(f => /weder Subtyp noch Rolle/.test(f.message)).map(f => f.key)), ['#/Relations/R3', '#/Relations/R6']);
+  await p.evaluate(() => IM.app.select('#/Entities/S')); await wait();
+  assert.strictEqual(await p.locator('#insp [data-f=super]').count(), 0, 'kein Auswahlfeld Supertyp');
+  const info = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#insp .inh-row')].map(e => [e.dataset.kind, e.querySelector('.lbl').textContent + ':' + [...e.querySelectorAll('.chip')].map(c => c.textContent)])));
+  assert.deepStrictEqual(Object.keys(info), ['superOf', 'hasRoles', 'openSubs']);
+  assert.strictEqual(info.superOf, 'is Supertype of:A,B'); assert.strictEqual(info.hasRoles, 'has Roles:D');
+  assert.deepStrictEqual(await p.$$eval('#insp .relc', x => x.map(e => (e.querySelector('.relc-s > .muted') || {}).textContent)), ['is Supertype of', 'is Supertype of', 'vererbt an (weder Subtyp noch Rolle)', 'has Roles']);
+  ok('Subtyp, Rolle und offene Vererbung abgeleitet und angezeigt, kein Supertyp-Feld');
+
+  // Bogen entsteht beim zweiten Subtyp und entfällt beim letzten; im Kasten bleibt inboxArc
+  await loadRels([]);
+  await p.evaluate(() => { IM.model.setSupertype('#/Entities/A', '#/Entities/S'); });
+  let e1 = await supOf('R1'); assert.ok(e1.inboxArc === true && !('arcNumber' in e1));
+  await p.evaluate(() => { IM.model.setSupertype('#/Entities/B', '#/Entities/S'); });
+  e1 = await supOf('R1'); assert.ok(e1.arcNumber === 1 && (await supOf('R2')).arcNumber === 1, 'Bogen für beide');
+  await p.evaluate(() => IM.model.undo()); assert.ok(!('arcNumber' in await supOf('R1')), 'ein Undo-Schritt');
+  await p.evaluate(() => { IM.model.redo(); IM.model.removeElements(['#/Entities/B']); });
+  e1 = await supOf('R1'); assert.ok(e1.inboxArc === true && !('arcNumber' in e1), 'letzter Subtyp: Bogen entfällt');
+  assert.deepStrictEqual(await kinds(), { R1: 'sub' });
+  assert.deepStrictEqual(await p.evaluate(() => IM.app.findings().filter(f => f.level === 'error' && /schema/i.test(f.source || '')).map(f => f.message)), []);
+  ok('Bogen entsteht mit dem zweiten Subtyp und entfällt beim letzten');
+
+  // Linie in den Kasten: dieselbe Beziehung, kein Duplikat; Häkchen „im Kasten“ aus: Beziehung und Bogen bleiben
+  await loadRels([['R1', 'A', 'S', true, 7], ['R2', 'B', 'S', true, 7], ['R3', 'C', 'S', false]]);
+  const fire = (key, into) => p.evaluate(([key, into]) => { const L = IM.diagram.layout(), b = L.boxes.get(into || key); IM.app.dropEntity(key, { into, x: b.x + 20, y: b.y + (into ? 20 : 900) }, L); }, [key, into]);
+  await fire('#/Entities/A', '#/Entities/S'); await wait();
+  await p.click('.modal [data-act=ok]'); await wait(300);
+  let q = await doc(); assert.strictEqual(q.Relations.length, 3);
+  assert.ok((await supOf('R1')).inboxArc === true && (await supOf('R1')).arcNumber === 7 && (await supOf('R2')).arcNumber === 7);
+  await fire('#/Entities/C', '#/Entities/S'); await wait();
+  assert.ok(/Rolle wird Subtyp/.test(await p.textContent('.modal')));
+  await p.click('.modal [data-act=ok]'); await wait(300);
+  const e3 = await supOf('R3'); assert.ok(e3.mandatory === true && e3.inboxArc === true && e3.arcNumber === 7); assert.strictEqual((await doc()).Relations.length, 3);
+  await p.evaluate(() => IM.app.select('#/Relations/R1')); await wait();
+  await p.click('#insp [data-f=boxed]'); await wait();
+  e1 = await supOf('R1'); assert.ok(!('inboxArc' in e1) && e1.arcNumber === 7); assert.strictEqual((await kinds()).R1, 'sub');
+  ok('Hineinziehen verwendet die vorhandene Beziehung; „im Kasten“ ausschalten behält sie');
+  // Herausziehen: abbrechen lässt alles, bestätigen löscht die Beziehung
+  const before = JSON.stringify((await doc()).Relations);
+  await fire('#/Entities/C', null); await wait();
+  await p.click('.modal [data-act=cancel]'); await wait(); assert.strictEqual(JSON.stringify((await doc()).Relations), before);
+  await fire('#/Entities/C', null); await wait(); await p.click('.modal [data-act=ok]'); await wait(300);
+  assert.ok(!(await doc()).Relations.some(r => r.elementId === 'R3')); ok('Herausziehen löscht nur nach Bestätigung');
 
   assert.deepStrictEqual(errs, [], 'keine Skriptfehler'); ok('keine Skriptfehler');
   await b.close();
