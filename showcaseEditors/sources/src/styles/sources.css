@@ -1,0 +1,39 @@
+/* sources.css – nur was der Sources-Editor zusätzlich braucht (Grundlage: common/styles/base.css, canvas.css, picker.css). */
+
+/* Typ-Kennzeichen (Inspector-Kopf, Suche über alle Typen) */
+.kind-org { background: var(--fyayc-teal-tint); border-color: var(--fyayc-teal); }
+.kind-src { border-color: var(--fyayc-ink); }
+.kind-cat { border-style: dashed; }
+
+/* Legende */
+.lg-cat { border: 1px dashed #b9b9b6; background: rgba(255, 255, 255, .6); }
+.lg-org { border: 1px solid var(--fyayc-ink); background: linear-gradient(90deg, var(--fyayc-teal) 0 4px, #fff 4px); }
+.lg-src { border: 1px solid var(--fyayc-ink); background: #fff; }
+.lg-line { height: 1px; background: var(--fyayc-ink); }
+.lg-use { height: 0; border-top: 1.5px solid #6C8EBF; }
+
+/* Diagramm: Kategorien, Organisationen, Sources */
+.d-cat .d-box { fill: rgba(255, 255, 255, .55); stroke: #b9b9b6; stroke-dasharray: 5 3; }
+.d-cat:hover .d-box { stroke: var(--fyayc-ink); }
+.d-cat-title { font-family: var(--font-sans); font-size: 12px; font-weight: 800; fill: var(--fyayc-fg); }
+.d-org .d-box, .d-src .d-box { fill: #fff; stroke: var(--fyayc-ink); stroke-width: 1; }
+.d-org:hover .d-box, .d-src:hover .d-box { stroke-width: 1.6; }
+.d-org-bar { fill: var(--fyayc-teal); }
+.d-container .d-box { fill: rgba(255, 255, 255, .62); }
+.d-head { fill: #fff; stroke: none; }
+.d-sep { stroke: var(--fyayc-surface-2); }
+.d-node.sel .d-box { stroke: var(--fyayc-teal); stroke-width: 2.5; stroke-dasharray: none; }
+
+/* Kanten: Source → Organisation */
+.d-edge-org.hot .d-edge-line, .d-edge-org.hover .d-edge-line { stroke: var(--fyayc-teal-dark); }
+.d-dot { fill: var(--fyayc-ink); }
+
+/* Band „Verwendung“ */
+.d-model .d-box { fill: rgba(255, 255, 255, .55); stroke: #6C8EBF; stroke-width: 1.2; }
+.d-model:hover .d-box { stroke-width: 2; }
+.d-use .d-box { fill: #fff; stroke: #6C8EBF; stroke-width: 1; }
+.d-use:hover .d-box { stroke-width: 1.8; }
+.d-type { font-family: var(--font-sans); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; fill: #6C8EBF; }
+.d-edge-use .d-edge-line { stroke: #6C8EBF; opacity: .6; }
+.d-edge-use.hot .d-edge-line, .d-edge-use.hover .d-edge-line { opacity: 1; }
+.d-arrowhead-use { fill: #6C8EBF; }

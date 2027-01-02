@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# my local environment
+generated/
+checkjsonfile
+checkjsonfiles
+checkschemata
+checksemantic
+checkjsonfilesverbose
+local-testmodels
